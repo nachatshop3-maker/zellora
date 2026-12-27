@@ -318,15 +318,25 @@ function initMegaMenu(){
     item.className = 'nav-item';
     link.parentNode.insertBefore(item, link);
     item.appendChild(link);
+    const picks = zProductsByRoom(slug).slice(0,2);
     const panel = document.createElement('div');
-    panel.className = 'mega-panel';
+    panel.className = 'mega-panel' + (picks.length ? ' has-picks' : '');
     panel.innerHTML = `
-      <p class="eyebrow i18n-fr">${room.name_fr}</p>
-      <p class="eyebrow i18n-ar">${room.name_ar}</p>
-      <a class="mega-link mega-link-strong" href="${slug}.html"><span class="i18n-fr">Tout voir — ${room.name_fr}</span><span class="i18n-ar">عرض الكل — ${room.name_ar}</span></a>
-      ${ZELLORA_COLLECTIONS.map(function(c){
-        return `<a class="mega-link" href="collection-${c.slug}.html"><span class="i18n-fr">${c.name_fr}</span><span class="i18n-ar">${c.name_ar}</span></a>`;
-      }).join('')}`;
+      <div class="mega-links">
+        <p class="eyebrow i18n-fr">${room.name_fr}</p>
+        <p class="eyebrow i18n-ar">${room.name_ar}</p>
+        <a class="mega-link mega-link-strong" href="${slug}.html"><span class="i18n-fr">Tout voir — ${room.name_fr}</span><span class="i18n-ar">عرض الكل — ${room.name_ar}</span></a>
+        ${ZELLORA_COLLECTIONS.map(function(c){
+          return `<a class="mega-link" href="collection-${c.slug}.html"><span class="i18n-fr">${c.name_fr}</span><span class="i18n-ar">${c.name_ar}</span></a>`;
+        }).join('')}
+      </div>
+      ${picks.length ? `<div class="mega-picks">` + picks.map(function(p){
+        return `<a class="mega-pick" href="produit.html?slug=${p.slug}">
+          <div class="ph-shot tone-${p.tone||'a'}">${icon(p.icon)}</div>
+          <span class="p-name"><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></span>
+          <span class="p-price">${formatPrice(p.price)}</span>
+        </a>`;
+      }).join('') + `</div>` : ''}`;
     item.appendChild(panel);
   });
 }
