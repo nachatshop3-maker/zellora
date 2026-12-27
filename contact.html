@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact — ZELLORA</title>
-<meta name="description" content="Contactez ZELLORA par WhatsApp ou par message pour toute question sur nos meubles et notre décoration.">
+<title>Contact — Écrivez-nous | ZELLORA</title>
+<meta name="description" content="Une question sur une pièce, une mesure ou une commande ZELLORA ? Écrivez-nous directement ou contactez notre équipe sur WhatsApp.">
 <link rel="canonical" href="https://zellora-n2vb.vercel.app/contact.html">
+<meta property="og:type" content="website">
 <meta property="og:site_name" content="ZELLORA">
 <meta property="og:image" content="https://zellora-n2vb.vercel.app/assets/og-image.png">
 <meta name="theme-color" content="#38251E">
@@ -61,58 +62,48 @@
 <main id="main">
   <div class="page-hero">
     <div class="container">
-      <h1><span class="i18n-fr">Contactez-nous</span><span class="i18n-ar">اتصلوا بنا</span></h1>
-      <p class="lede i18n-fr">Une question sur un meuble, une mesure, une couleur ? Écrivez-nous, nous répondons vite.</p>
-      <p class="lede i18n-ar">سؤال عن قطعة أثاث، مقاس أو لون؟ راسلونا، نجيبكم بسرعة.</p>
+      <div class="breadcrumb">
+        <a href="index.html" class="i18n-fr">Accueil</a><a href="index.html" class="i18n-ar">الرئيسية</a>
+        <svg class="icon icon-sm"><use href="#i-chevron"></use></svg>
+        <span class="i18n-fr">Contact</span><span class="i18n-ar">اتصل بنا</span>
+      </div>
+      <h1><span class="i18n-fr">Parlons de votre intérieur.</span><span class="i18n-ar">لنتحدث عن منزلكم.</span></h1>
+      <p class="lede i18n-fr">Une question sur une pièce, une mesure, une commande ? Écrivez-nous, nous répondons vite.</p>
+      <p class="lede i18n-ar">سؤال عن قطعة أو قياس أو طلب؟ راسلونا، نرد بسرعة.</p>
     </div>
   </div>
   <div class="container section">
     <div class="two-col">
       <div>
-        <p class="eyebrow i18n-fr">Écrivez-nous</p>
-        <p class="eyebrow i18n-ar">راسلونا</p>
         <form id="zl-contact-form">
           <div class="field">
             <label for="cf-name"><span class="i18n-fr">Nom</span><span class="i18n-ar">الاسم</span></label>
-            <input type="text" id="cf-name" name="name" required autocomplete="name">
+            <input type="text" id="cf-name" name="name" required>
           </div>
           <div class="field">
             <label for="cf-phone"><span class="i18n-fr">Téléphone</span><span class="i18n-ar">الهاتف</span></label>
-            <input type="tel" id="cf-phone" name="phone" required autocomplete="tel" placeholder="+212 6 00 00 00 00">
+            <input type="tel" id="cf-phone" name="phone" required>
           </div>
           <div class="field">
-            <label for="cf-message"><span class="i18n-fr">Votre message</span><span class="i18n-ar">رسالتكم</span></label>
-            <textarea id="cf-message" name="message" rows="5" required placeholder="Dites-nous-en plus sur votre projet…"></textarea>
+            <label for="cf-message"><span class="i18n-fr">Message</span><span class="i18n-ar">الرسالة</span></label>
+            <textarea id="cf-message" name="message" rows="5" required></textarea>
           </div>
           <button type="submit" class="btn btn-whatsapp btn-block">
-            <svg class="icon"><use href="#i-whatsapp"></use></svg>
-            <span class="i18n-fr">Envoyer sur WhatsApp</span><span class="i18n-ar">إرسال عبر واتساب</span>
+            <svg class="icon icon-sm"><use href="#i-whatsapp"></use></svg>
+            <span class="i18n-fr">Envoyer via WhatsApp</span><span class="i18n-ar">إرسال عبر واتساب</span>
           </button>
-          <p style="margin-top:var(--space-3);font-size:.85rem;color:var(--stone)">
-            <span class="i18n-fr">En envoyant, votre message s'ouvre dans WhatsApp, prêt à être envoyé.</span>
-            <span class="i18n-ar">عند الإرسال، تُفتح رسالتكم في واتساب جاهزة للإرسال.</span>
-          </p>
         </form>
       </div>
       <div>
-        <p class="eyebrow i18n-fr">Nos coordonnées</p>
-        <p class="eyebrow i18n-ar">معلومات التواصل</p>
-        <div class="stat-row" style="flex-direction:column;align-items:flex-start;gap:var(--space-5)">
-          <div style="display:flex;align-items:center;gap:var(--space-3)">
-            <svg class="icon" style="width:1.5rem;height:1.5rem;color:var(--bronze)"><use href="#i-whatsapp"></use></svg>
-            <a id="zl-contact-whatsapp" href="#" target="_blank" rel="noopener">+212 6 00 00 00 00</a>
-          </div>
-          <div style="display:flex;align-items:center;gap:var(--space-3)">
-            <svg class="icon" style="width:1.5rem;height:1.5rem;color:var(--bronze)"><use href="#i-maison"></use></svg>
-            <span><span class="i18n-fr">Casablanca, Maroc</span><span class="i18n-ar">الدار البيضاء، المغرب</span></span>
-          </div>
-          <div style="display:flex;align-items:center;gap:var(--space-3)">
-            <svg class="icon" style="width:1.5rem;height:1.5rem;color:var(--bronze)"><use href="#i-bag"></use></svg>
-            <a href="mailto:contact@zellora.ma">contact@zellora.ma</a>
-          </div>
-        </div>
-        <p style="margin-top:var(--space-6)" class="i18n-fr">Il y a toujours une place — y compris pour votre question.</p>
-        <p style="margin-top:var(--space-6)" class="i18n-ar">كاين ديما بلاصة — حتى لسؤالكم.</p>
+        <h3 class="i18n-fr">Nous joindre directement</h3><h3 class="i18n-ar">تواصلوا معنا مباشرة</h3>
+        <p style="margin-top:var(--space-4)">
+          <a class="btn btn-whatsapp" target="_blank" rel="noopener" href="https://wa.me/212600000000">
+            <svg class="icon icon-sm"><use href="#i-whatsapp"></use></svg>
+            <span class="i18n-fr">Discuter sur WhatsApp</span><span class="i18n-ar">الدردشة عبر واتساب</span>
+          </a>
+        </p>
+        <p style="margin-top:var(--space-4)"><span class="i18n-fr">Email : </span><span class="i18n-ar">البريد الإلكتروني: </span><a href="mailto:contact@zellora.ma">contact@zellora.ma</a></p>
+        <p style="margin-top:var(--space-2)"><span class="i18n-fr">Casablanca, Maroc</span><span class="i18n-ar">الدار البيضاء، المغرب</span></p>
       </div>
     </div>
   </div>
@@ -157,18 +148,10 @@
   </div>
   <div class="container footer-bottom">
     <span>© 2026 ZELLORA. <span class="i18n-fr">Tous droits réservés.</span><span class="i18n-ar">جميع الحقوق محفوظة.</span></span>
+    <span class="i18n-fr">Casablanca, Maroc</span><span class="i18n-ar">الدار البيضاء، المغرب</span>
   </div>
 </footer>
 <script src="js/data.js"></script>
 <script src="js/app.js" defer></script>
-<script defer>
-document.addEventListener('DOMContentLoaded', function(){
-  var a = document.getElementById('zl-contact-whatsapp');
-  if (a && window.ZELLORA_CONTACT) {
-    a.textContent = ZELLORA_CONTACT.whatsappDisplay;
-    a.href = 'https://wa.me/' + ZELLORA_CONTACT.whatsapp;
-  }
-});
-</script>
 </body>
 </html>

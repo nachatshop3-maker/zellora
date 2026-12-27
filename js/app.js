@@ -25,6 +25,7 @@ const ICON_DEFS = `<svg aria-hidden="true" style="position:absolute;width:0;heig
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-13"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
 </defs></svg>`;
 
 function icon(name,cls){ return `<svg class="icon ${cls||''}"><use href="#i-${name}"></use></svg>`; }

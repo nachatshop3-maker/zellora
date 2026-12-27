@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Décoration — ZELLORA</title>
-<meta name="description" content="Vases, miroirs, tapis et paniers — les détails qui racontent une maison, signés ZELLORA.">
+<title>Décoration — Vases, miroirs, tapis, paniers | ZELLORA</title>
+<meta name="description" content="La collection Décoration ZELLORA : vases, miroirs, tapis et paniers artisanaux, les détails qui racontent une maison.">
 <link rel="canonical" href="https://zellora-n2vb.vercel.app/decoration.html">
+<meta property="og:type" content="website">
 <meta property="og:site_name" content="ZELLORA">
 <meta property="og:image" content="https://zellora-n2vb.vercel.app/assets/og-image.png">
 <meta name="theme-color" content="#38251E">
@@ -61,33 +62,36 @@
 <main id="main">
   <div class="page-hero">
     <div class="container">
-      <p class="breadcrumb"><a href="index.html"><span class="i18n-fr">Accueil</span><span class="i18n-ar">الرئيسية</span></a> / <span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></p>
-      <h1><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></h1>
-      <p class="lede i18n-fr">Les détails qui racontent une maison.</p>
-      <p class="lede i18n-ar">التفاصيل التي تروي حكاية البيت.</p>
-      <p class="i18n-fr">Vases, miroirs, tapis et paniers — les objets qui font qu'une maison ressemble enfin à soi.</p>
-      <p class="i18n-ar">مزهريات ومرايا وسجاد وسلال — الأشياء التي تجعل البيت يشبهكم أخيراً.</p>
+      <div class="breadcrumb">
+        <a href="index.html" class="i18n-fr">Accueil</a><a href="index.html" class="i18n-ar">الرئيسية</a>
+        <svg class="icon icon-sm"><use href="#i-chevron"></use></svg>
+        <span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span>
+      </div>
+      <h1><span class="i18n-fr">Les détails qui racontent une maison.</span><span class="i18n-ar">التفاصيل التي تروي حكاية البيت.</span></h1>
+      <p class="lede i18n-fr">Vases, miroirs, tapis et paniers — les objets qui font qu'une maison ressemble enfin à soi.</p>
+      <p class="lede i18n-ar">مزهريات ومرايا وسجاد وسلال — الأشياء التي تجعل البيت يشبهكم أخيراً.</p>
     </div>
   </div>
   <div class="container section">
     <div class="filter-bar">
-      <div class="filter-group">
-        <button class="chip" data-collection-filter="all" aria-pressed="true"><span class="i18n-fr">Tous</span><span class="i18n-ar">الكل</span></button>
-        <button class="chip" data-collection-filter="moderne" aria-pressed="false"><span class="i18n-fr">Moderne</span><span class="i18n-ar">عصري</span></button>
-        <button class="chip" data-collection-filter="traditionnel" aria-pressed="false"><span class="i18n-fr">Traditionnel</span><span class="i18n-ar">تقليدي</span></button>
-        <button class="chip" data-collection-filter="fusion" aria-pressed="false"><span class="i18n-fr">Décoration &amp; Fusion</span><span class="i18n-ar">ديكور وانصهار</span></button>
+      <div class="filter-group" role="group" aria-label="Filtrer par collection">
+        <button type="button" class="chip" aria-pressed="true" data-collection-filter="all"><span class="i18n-fr">Toutes les collections</span><span class="i18n-ar">كل المجموعات</span></button>
+        <button type="button" class="chip" aria-pressed="false" data-collection-filter="moderne"><span class="i18n-fr">Moderne</span><span class="i18n-ar">عصري</span></button>
+        <button type="button" class="chip" aria-pressed="false" data-collection-filter="traditionnel"><span class="i18n-fr">Traditionnel</span><span class="i18n-ar">تقليدي</span></button>
+        <button type="button" class="chip" aria-pressed="false" data-collection-filter="fusion"><span class="i18n-fr">Décoration &amp; Fusion</span><span class="i18n-ar">ديكور وانصهار</span></button>
       </div>
-      <div style="display:flex;align-items:center;gap:var(--space-4)">
-        <span class="result-count"><span id="zl-result-count"></span> <span class="i18n-fr">produits</span><span class="i18n-ar">منتج</span></span>
-        <select class="select-sort" id="zl-sort" aria-label="Trier">
-          <option value="default">Trier</option>
+      <div>
+        <label class="sr-only" for="zl-sort"><span class="i18n-fr">Trier par</span><span class="i18n-ar">ترتيب حسب</span></label>
+        <select class="select-sort" id="zl-sort">
+          <option value="default">Trier : recommandés</option>
           <option value="price-asc">Prix croissant</option>
           <option value="price-desc">Prix décroissant</option>
-          <option value="name">Nom</option>
+          <option value="name">Nom A-Z</option>
         </select>
       </div>
     </div>
-    <div class="product-grid" id="zl-grid-decoration"></div>
+    <p class="result-count" id="zl-result-count"></p>
+    <div class="product-grid" id="zl-grid"></div>
   </div>
 </main>
 <footer class="site-footer">
@@ -115,7 +119,7 @@
         <a href="salle-a-manger.html"><span class="i18n-fr">Salle à manger</span><span class="i18n-ar">غرفة الطعام</span></a>
         <a href="chambre.html"><span class="i18n-fr">Chambre</span><span class="i18n-ar">غرفة النوم</span></a>
         <a href="luminaires.html"><span class="i18n-fr">Luminaires</span><span class="i18n-ar">الإنارة</span></a>
-        <a href="decoration.html" aria-current="page"><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></a>
+        <a href="decoration.html"><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></a>
       </div>
     </div>
     <div>
@@ -130,14 +134,11 @@
   </div>
   <div class="container footer-bottom">
     <span>© 2026 ZELLORA. <span class="i18n-fr">Tous droits réservés.</span><span class="i18n-ar">جميع الحقوق محفوظة.</span></span>
+    <span class="i18n-fr">Casablanca, Maroc</span><span class="i18n-ar">الدار البيضاء، المغرب</span>
   </div>
 </footer>
 <script src="js/data.js"></script>
 <script src="js/app.js" defer></script>
-<script defer>
-document.addEventListener('DOMContentLoaded', function(){
-  if (window.ZL_initListingPage) ZL_initListingPage(zProductsByRoom('decoration'), '#zl-grid-decoration');
-});
-</script>
+<script defer>document.addEventListener('DOMContentLoaded', function(){ ZL_initListingPage(zProductsByRoom('decoration'), '#zl-grid'); });</script>
 </body>
 </html>

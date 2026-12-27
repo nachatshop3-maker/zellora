@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Collection Moderne — ZELLORA</title>
-<meta name="description" content="La collection Moderne ZELLORA : architecture nette, lumière naturelle, lignes droites et matière chaude.">
+<title>Collection Moderne — Lignes nettes, lumière naturelle | ZELLORA</title>
+<meta name="description" content="La collection Moderne ZELLORA : lignes droites, point de vue bas, une matière chaude par pièce. Un mobilier qui laisse respirer chaque intérieur.">
 <link rel="canonical" href="https://zellora-n2vb.vercel.app/collection-moderne.html">
+<meta property="og:type" content="website">
 <meta property="og:site_name" content="ZELLORA">
 <meta property="og:image" content="https://zellora-n2vb.vercel.app/assets/og-image.png">
 <meta name="theme-color" content="#38251E">
@@ -61,35 +62,39 @@
 <main id="main">
   <div class="page-hero">
     <div class="container">
-      <p class="breadcrumb"><a href="index.html"><span class="i18n-fr">Accueil</span><span class="i18n-ar">الرئيسية</span></a> / <span class="i18n-fr">Moderne</span><span class="i18n-ar">عصري</span></p>
-      <h1><span class="i18n-fr">Moderne</span><span class="i18n-ar">عصري</span></h1>
-      <p class="lede i18n-fr">Architecture nette, lumière naturelle.</p>
-      <p class="lede i18n-ar">عمارة نظيفة، ضوء طبيعي.</p>
-      <p class="i18n-fr">Des lignes droites, un point de vue bas, une seule matière chaude qui attire l'œil. Le moderne ZELLORA laisse respirer chaque pièce.</p>
-      <p class="i18n-ar">خطوط مستقيمة، زاوية رؤية منخفضة، مادة دافئة واحدة تجذب العين. التصميم العصري عند زيلورا يترك لكل قطعة مجالاً للتنفس.</p>
+      <div class="breadcrumb">
+        <a href="index.html" class="i18n-fr">Accueil</a><a href="index.html" class="i18n-ar">الرئيسية</a>
+        <svg class="icon icon-sm"><use href="#i-chevron"></use></svg>
+        <span class="i18n-fr">Moderne</span><span class="i18n-ar">عصري</span>
+      </div>
+      <p class="eyebrow i18n-fr">Collection</p><p class="eyebrow i18n-ar">مجموعة</p>
+      <h1><span class="i18n-fr">Architecture nette, lumière naturelle.</span><span class="i18n-ar">عمارة نظيفة، ضوء طبيعي.</span></h1>
+      <p class="lede i18n-fr">Des lignes droites, un point de vue bas, une seule matière chaude qui attire l'œil. Le moderne ZELLORA laisse respirer chaque pièce.</p>
+      <p class="lede i18n-ar">خطوط مستقيمة، زاوية رؤية منخفضة، مادة دافئة واحدة تجذب العين. التصميم العصري عند زيلورا يترك لكل قطعة مجالاً للتنفس.</p>
     </div>
   </div>
   <div class="container section">
     <div class="filter-bar">
-      <div class="filter-group">
-        <button class="chip" data-room-filter="all" aria-pressed="true"><span class="i18n-fr">Tous</span><span class="i18n-ar">الكل</span></button>
-        <button class="chip" data-room-filter="salon" aria-pressed="false"><span class="i18n-fr">Salon</span><span class="i18n-ar">الصالون</span></button>
-        <button class="chip" data-room-filter="salle-a-manger" aria-pressed="false"><span class="i18n-fr">Salle à manger</span><span class="i18n-ar">غرفة الطعام</span></button>
-        <button class="chip" data-room-filter="chambre" aria-pressed="false"><span class="i18n-fr">Chambre</span><span class="i18n-ar">غرفة النوم</span></button>
-        <button class="chip" data-room-filter="luminaires" aria-pressed="false"><span class="i18n-fr">Luminaires</span><span class="i18n-ar">الإنارة</span></button>
-        <button class="chip" data-room-filter="decoration" aria-pressed="false"><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></button>
+      <div class="filter-group" role="group" aria-label="Filtrer par pièce">
+        <button type="button" class="chip" aria-pressed="true" data-room-filter="all"><span class="i18n-fr">Toutes les pièces</span><span class="i18n-ar">كل الغرف</span></button>
+        <button type="button" class="chip" aria-pressed="false" data-room-filter="salon"><span class="i18n-fr">Salon</span><span class="i18n-ar">الصالون</span></button>
+        <button type="button" class="chip" aria-pressed="false" data-room-filter="salle-a-manger"><span class="i18n-fr">Salle à manger</span><span class="i18n-ar">غرفة الطعام</span></button>
+        <button type="button" class="chip" aria-pressed="false" data-room-filter="chambre"><span class="i18n-fr">Chambre</span><span class="i18n-ar">غرفة النوم</span></button>
+        <button type="button" class="chip" aria-pressed="false" data-room-filter="luminaires"><span class="i18n-fr">Luminaires</span><span class="i18n-ar">الإنارة</span></button>
+        <button type="button" class="chip" aria-pressed="false" data-room-filter="decoration"><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></button>
       </div>
-      <div style="display:flex;align-items:center;gap:var(--space-4)">
-        <span class="result-count"><span id="zl-result-count"></span> <span class="i18n-fr">produits</span><span class="i18n-ar">منتج</span></span>
-        <select class="select-sort" id="zl-sort" aria-label="Trier">
-          <option value="default">Trier</option>
+      <div>
+        <label class="sr-only" for="zl-sort"><span class="i18n-fr">Trier par</span><span class="i18n-ar">ترتيب حسب</span></label>
+        <select class="select-sort" id="zl-sort">
+          <option value="default">Trier : recommandés</option>
           <option value="price-asc">Prix croissant</option>
           <option value="price-desc">Prix décroissant</option>
-          <option value="name">Nom</option>
+          <option value="name">Nom A-Z</option>
         </select>
       </div>
     </div>
-    <div class="product-grid" id="zl-grid-moderne"></div>
+    <p class="result-count" id="zl-result-count"></p>
+    <div class="product-grid" id="zl-grid"></div>
   </div>
 </main>
 <footer class="site-footer">
@@ -105,7 +110,7 @@
     <div>
       <h4 class="i18n-fr">Collections</h4><h4 class="i18n-ar">المجموعات</h4>
       <div class="footer-links">
-        <a href="collection-moderne.html" aria-current="page"><span class="i18n-fr">Moderne</span><span class="i18n-ar">عصري</span></a>
+        <a href="collection-moderne.html"><span class="i18n-fr">Moderne</span><span class="i18n-ar">عصري</span></a>
         <a href="collection-traditionnel.html"><span class="i18n-fr">Traditionnel</span><span class="i18n-ar">تقليدي</span></a>
         <a href="collection-fusion.html"><span class="i18n-fr">Décoration &amp; Fusion</span><span class="i18n-ar">ديكور وانصهار</span></a>
       </div>
@@ -132,14 +137,11 @@
   </div>
   <div class="container footer-bottom">
     <span>© 2026 ZELLORA. <span class="i18n-fr">Tous droits réservés.</span><span class="i18n-ar">جميع الحقوق محفوظة.</span></span>
+    <span class="i18n-fr">Casablanca, Maroc</span><span class="i18n-ar">الدار البيضاء، المغرب</span>
   </div>
 </footer>
 <script src="js/data.js"></script>
 <script src="js/app.js" defer></script>
-<script defer>
-document.addEventListener('DOMContentLoaded', function(){
-  if (window.ZL_initListingPage) ZL_initListingPage(zProductsByCollection('moderne'), '#zl-grid-moderne');
-});
-</script>
+<script defer>document.addEventListener('DOMContentLoaded', function(){ ZL_initListingPage(zProductsByCollection('moderne'), '#zl-grid'); });</script>
 </body>
 </html>
