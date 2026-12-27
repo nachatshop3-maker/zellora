@@ -305,40 +305,43 @@ function initHeader(){
 }
 
 /* ---------------- filter / sort listing pages ---------------- */
-function initListingPage(baseProducts, gridSel){
-  let active = baseProducts.slice();
-  let roomFilter = 'all', collectionFilter = 'all', sort = 'default';
-  function apply(){
-    let list = baseProducts.filter(function(p){
-      return (roomFilter==='all'||p.room===roomFilter) && (collectionFilter==='all'||p.collection===collectionFilter);
+function initListingPage(spec, gridSel){
+  ZELLORA_READY.then(function(){
+    const baseProducts = spec.room ? zProductsByRoom(spec.room) : zProductsByCollection(spec.collection);
+    let roomFilter = 'all', collectionFilter = 'all', sort = 'default';
+    function apply(){
+      let list = baseProducts.filter(function(p){
+        return (roomFilter==='all'||p.room===roomFilter) && (collectionFilter==='all'||p.collection===collectionFilter);
+      });
+      if(sort==='price-asc') list = list.slice().sort(function(a,b){ return a.price-b.price; });
+      if(sort==='price-desc') list = list.slice().sort(function(a,b){ return b.price-a.price; });
+      if(sort==='name') list = list.slice().sort(function(a,b){ return a.name_fr.localeCompare(b.name_fr); });
+      renderGrid(gridSel, list);
+      const rc = qs('#zl-result-count'); if(rc) rc.textContent = list.length;
+    }
+    qsa('[data-room-filter]').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        roomFilter = chip.getAttribute('data-room-filter');
+        qsa('[data-room-filter]').forEach(function(c){ c.setAttribute('aria-pressed', c===chip); });
+        apply();
+      });
     });
-    if(sort==='price-asc') list = list.slice().sort(function(a,b){ return a.price-b.price; });
-    if(sort==='price-desc') list = list.slice().sort(function(a,b){ return b.price-a.price; });
-    if(sort==='name') list = list.slice().sort(function(a,b){ return a.name_fr.localeCompare(b.name_fr); });
-    renderGrid(gridSel, list);
-    const rc = qs('#zl-result-count'); if(rc) rc.textContent = list.length;
-  }
-  qsa('[data-room-filter]').forEach(function(chip){
-    chip.addEventListener('click', function(){
-      roomFilter = chip.getAttribute('data-room-filter');
-      qsa('[data-room-filter]').forEach(function(c){ c.setAttribute('aria-pressed', c===chip); });
-      apply();
+    qsa('[data-collection-filter]').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        collectionFilter = chip.getAttribute('data-collection-filter');
+        qsa('[data-collection-filter]').forEach(function(c){ c.setAttribute('aria-pressed', c===chip); });
+        apply();
+      });
     });
+    const sortSel = qs('#zl-sort');
+    if(sortSel){ sortSel.addEventListener('change', function(){ sort = sortSel.value; apply(); }); }
+    apply();
   });
-  qsa('[data-collection-filter]').forEach(function(chip){
-    chip.addEventListener('click', function(){
-      collectionFilter = chip.getAttribute('data-collection-filter');
-      qsa('[data-collection-filter]').forEach(function(c){ c.setAttribute('aria-pressed', c===chip); });
-      apply();
-    });
-  });
-  const sortSel = qs('#zl-sort');
-  if(sortSel){ sortSel.addEventListener('change', function(){ sort = sortSel.value; apply(); }); }
-  apply();
 }
 
 /* ---------------- product detail page ---------------- */
 function initProductPage(){
+  ZELLORA_READY.then(function(){
   const params = new URLSearchParams(location.search);
   const p = zGetProduct(params.get('slug'));
   const root = qs('#zl-product-root');
@@ -409,10 +412,12 @@ function initProductPage(){
   const related = zProductsByRoom(p.room).filter(function(r){ return r.slug!==p.slug; }).slice(0,4);
   renderGrid('#zl-related', related);
   qsa('[data-wish]').forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
+  });
 }
 
 /* ---------------- cart page ---------------- */
 function initCartPage(){
+  ZELLORA_READY.then(function(){
   const root = qs('#zl-cart-page-root');
   if(!root) return;
   function render(){
@@ -453,6 +458,7 @@ function initCartPage(){
     const dec = e.target.closest('[data-dec]'); if(dec){ const l=getCart().find(x=>x.slug===dec.getAttribute('data-dec')); if(l) setQty(l.slug,l.qty-1); render(); return; }
   });
   render();
+  });
 }
 
 /* ---------------- FAQ accordion ---------------- */

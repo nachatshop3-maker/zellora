@@ -225,7 +225,7 @@
 <script src="js/data.js"></script>
 <script src="js/app.js" defer></script>
 <script defer>
-document.addEventListener('DOMContentLoaded', function(){ ZL_renderGrid('#zl-featured-grid', zFeatured()); });
+document.addEventListener('DOMContentLoaded', function(){ ZELLORA_READY.then(function(){ ZL_renderGrid('#zl-featured-grid', zFeatured()); }); });
 </script>
 </body>
 </html>
