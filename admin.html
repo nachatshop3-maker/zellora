@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin catalogue — ZELLORA</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#38251E">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  #zl-admin-root{max-width:980px}
+  .admin-card{border:1px solid var(--line);border-radius:var(--radius-m);padding:var(--space-5);margin-block-end:var(--space-5);background:var(--ivory-soft)}
+  .admin-card h2{margin-block-start:0}
+  .admin-note{font-size:.85rem;opacity:.75;line-height:1.5}
+  .admin-row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+  .admin-row input[type="password"],.admin-row input[type="text"]{flex:1;min-width:260px;padding:.7rem 1rem;border:1.5px solid var(--espresso);border-radius:var(--radius-s);font-family:var(--font-body)}
+  .admin-status{font-size:.85rem;padding:.5rem .8rem;border-radius:var(--radius-s);display:none}
+  .admin-status.is-visible{display:block}
+  .admin-status.ok{background:#e4ead9;color:#2b4420}
+  .admin-status.err{background:#f3dede;color:#7a2a2a}
+  .admin-status.pending{background:var(--ivory);color:var(--espresso)}
+  table.admin-table{width:100%;border-collapse:collapse;font-size:.92rem}
+  table.admin-table th,table.admin-table td{text-align:start;padding:.6rem .5rem;border-bottom:1px solid var(--line)}
+  table.admin-table th{font-family:var(--font-body);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
+  .admin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .admin-form-grid .full{grid-column:1 / -1}
+  @media (max-width:640px){.admin-form-grid{grid-template-columns:1fr}}
+  .admin-form-grid label{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem}
+  .admin-form-grid input,.admin-form-grid select,.admin-form-grid textarea{padding:.65rem .8rem;border:1px solid var(--line);border-radius:var(--radius-s);font-family:var(--font-body);font-size:.95rem}
+  .admin-form-grid textarea{min-height:4.5rem;resize:vertical}
+  .variant-row-edit{display:flex;gap:.5rem;align-items:center;margin-block-end:.4rem}
+  .variant-row-edit input{padding:.5rem;border:1px solid var(--line);border-radius:var(--radius-s)}
+  .btn-small{padding:.4rem .8rem;font-size:.82rem}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="logo" aria-label="ZELLORA — accueil">
+      <svg class="logo-mark" viewBox="0 0 100 100"><path d="M30,86 L30,40 A20,20 0 0 1 70,40 L70,86" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path class="seat" d="M42,86 L42,60 M58,86 L58,60 M42,68 L58,68" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
+      <span class="logo-word">Zellora</span>
+    </a>
+    <nav class="nav-main" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a>
+    </nav>
+    <div class="header-actions">
+      <span class="lang-btn" style="pointer-events:none">Admin</span>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div class="container section" id="zl-admin-root">
+    <h1>Admin catalogue</h1>
+    <p class="admin-note">Cette page ajoute, modifie ou supprime des produits directement dans <code>data/products.json</code> sur GitHub (branche <code>main</code>) — le site se redéploie automatiquement sur Vercel 1 à 2 minutes après chaque changement. Aucun mot de passe n'est stocké dans le code : la page utilise un jeton (token) GitHub personnel que vous générez vous-même, gardé uniquement dans ce navigateur, envoyé uniquement à l'API de GitHub. Cette URL n'est pas listée publiquement mais n'est pas non plus un secret en soi — c'est votre jeton qui protège l'accès réel.</p>
+
+    <section class="admin-card" id="zl-admin-auth">
+      <h2>Connexion</h2>
+      <p class="admin-note">
+        1. Allez sur <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> (vous devrez vous connecter à GitHub).<br>
+        2. "Resource owner" : <strong>nachatshop3-maker</strong>. "Repository access" : "Only select repositories" → <strong>zellora</strong>.<br>
+        3. "Permissions" → "Repository permissions" → <strong>Contents : Read and write</strong>.<br>
+        4. Générez, copiez le jeton (il commence par <code>github_pat_</code>) et collez-le ci-dessous.
+      </p>
+      <div class="admin-row">
+        <input type="password" id="zl-admin-token-input" placeholder="github_pat_…" autocomplete="off">
+        <button class="btn btn-primary btn-small" id="zl-admin-connect">Se connecter</button>
+        <button class="btn btn-outline btn-small" id="zl-admin-disconnect" hidden>Déconnecter</button>
+      </div>
+      <p class="admin-status" id="zl-admin-auth-status"></p>
+    </section>
+
+    <section id="zl-admin-work" hidden>
+      <section class="admin-card">
+        <h2 id="zl-admin-form-title">Ajouter un produit</h2>
+        <form id="zl-admin-form">
+          <div class="admin-form-grid">
+            <label class="full">Nom (français)
+              <input type="text" id="f-name_fr" required>
+            </label>
+            <label>Identifiant (slug) <span class="admin-note">— ne change pas après création</span>
+              <input type="text" id="f-slug" required pattern="[a-z0-9-]+">
+            </label>
+            <label>Nom (arabe)
+              <input type="text" id="f-name_ar" dir="rtl">
+            </label>
+            <label>Pièce
+              <select id="f-room"></select>
+            </label>
+            <label>Collection
+              <select id="f-collection"></select>
+            </label>
+            <label>Icône
+              <select id="f-icon"></select>
+            </label>
+            <label>Teinte carte
+              <select id="f-tone"><option value="a">a (claire)</option><option value="b">b (moyenne)</option><option value="c">c (foncée)</option></select>
+            </label>
+            <label>Prix (DH)
+              <input type="number" id="f-price" required min="0" step="1">
+            </label>
+            <label><input type="checkbox" id="f-featured" style="width:auto;display:inline-block;margin-inline-end:.4rem">Mettre en vedette (page d'accueil)</label>
+            <label>Matière (français)
+              <input type="text" id="f-material_fr">
+            </label>
+            <label>Matière (arabe)
+              <input type="text" id="f-material_ar" dir="rtl">
+            </label>
+            <label>Dimensions <span class="admin-note">— format "L.. x P.. x H.. cm"</span>
+              <input type="text" id="f-dims">
+            </label>
+            <label>Origine (français)
+              <input type="text" id="f-origin_fr">
+            </label>
+            <label>Entretien (français)
+              <input type="text" id="f-care_fr">
+            </label>
+            <label>Entretien (arabe)
+              <input type="text" id="f-care_ar" dir="rtl">
+            </label>
+            <label>Origine (arabe)
+              <input type="text" id="f-origin_ar" dir="rtl">
+            </label>
+            <label class="full">Description (français)
+              <textarea id="f-desc_fr"></textarea>
+            </label>
+            <label class="full">Description (arabe)
+              <textarea id="f-desc_ar" dir="rtl"></textarea>
+            </label>
+          </div>
+          <div class="admin-row" style="margin-block-start:1rem">
+            <button type="submit" class="btn btn-primary" id="zl-admin-save">Enregistrer sur GitHub</button>
+            <button type="button" class="btn btn-outline" id="zl-admin-cancel-edit" hidden>Annuler la modification</button>
+          </div>
+          <p class="admin-status" id="zl-admin-form-status"></p>
+        </form>
+      </section>
+
+      <section class="admin-card">
+        <h2>Produits actuels (<span id="zl-admin-count">0</span>)</h2>
+        <p class="admin-status pending is-visible" id="zl-admin-list-status">Chargement…</p>
+        <table class="admin-table" id="zl-admin-table" hidden>
+          <thead><tr><th>Nom</th><th>Pièce</th><th>Prix</th><th></th></tr></thead>
+          <tbody id="zl-admin-tbody"></tbody>
+        </table>
+      </section>
+    </section>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="container footer-bottom">
+    <span>© 2026 ZELLORA — outil interne, non indexé.</span>
+    <a href="index.html" style="color:inherit">Retour au site</a>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script>
+(function(){
+"use strict";
+const OWNER = 'nachatshop3-maker';
+const REPO = 'zellora';
+const BRANCH = 'main';
+const DATA_PATH = 'data/products.json';
+const TOKEN_KEY = 'zl-admin-gh-token';
+const ICONS = ['canape','table','lit','lampe','vase','tapis','miroir','porte','mesures','maison'];
+
+let currentList = [];
+let currentSha = null;
+let editingSlug = null; // null = add mode, else editing this slug
+
+function qs(sel){ return document.querySelector(sel); }
+function getToken(){ return localStorage.getItem(TOKEN_KEY) || ''; }
+
+function setStatus(el, kind, text){
+  el.className = 'admin-status is-visible' + (kind ? (' ' + kind) : '');
+  el.textContent = text;
+}
+function clearStatus(el){ el.className = 'admin-status'; el.textContent = ''; }
+
+function b64DecodeUtf8(b64){
+  const bin = atob(b64.replace(/\n/g, ''));
+  const bytes = Uint8Array.from(bin, function(c){ return c.charCodeAt(0); });
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function b64EncodeUtf8(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  const chunk = 0x8000;
+  for(let i=0;i<bytes.length;i+=chunk){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i+chunk));
+  }
+  return btoa(bin);
+}
+
+async function ghRequest(path, opts){
+  opts = opts || {};
+  const headers = Object.assign({
+    'Authorization': 'Bearer ' + getToken(),
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  }, opts.headers || {});
+  const res = await fetch('https://api.github.com' + path, Object.assign({}, opts, { headers: headers }));
+  let body = null;
+  try { body = await res.json(); } catch(e){ /* no body */ }
+  if(!res.ok){
+    const err = new Error((body && body.message) || ('Erreur GitHub ' + res.status));
+    err.status = res.status; err.body = body;
+    throw err;
+  }
+  return body;
+}
+
+function slugify(s){
+  return (s||'').toString().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function populateSelects(){
+  const roomSel = qs('#f-room'), colSel = qs('#f-collection'), iconSel = qs('#f-icon');
+  roomSel.innerHTML = ZELLORA_ROOMS.map(function(r){ return '<option value="'+r.slug+'">'+r.name_fr+'</option>'; }).join('');
+  colSel.innerHTML = ZELLORA_COLLECTIONS.map(function(c){ return '<option value="'+c.slug+'">'+c.name_fr+'</option>'; }).join('');
+  iconSel.innerHTML = ICONS.map(function(i){ return '<option value="'+i+'">'+i+'</option>'; }).join('');
+}
+
+function resetForm(){
+  editingSlug = null;
+  qs('#zl-admin-form-title').textContent = 'Ajouter un produit';
+  qs('#zl-admin-form').reset();
+  qs('#f-slug').disabled = false;
+  qs('#zl-admin-cancel-edit').hidden = true;
+  clearStatus(qs('#zl-admin-form-status'));
+}
+
+function fillFormFor(p){
+  editingSlug = p.slug;
+  qs('#zl-admin-form-title').textContent = 'Modifier : ' + p.name_fr;
+  qs('#f-slug').value = p.slug; qs('#f-slug').disabled = true;
+  qs('#f-name_fr').value = p.name_fr || '';
+  qs('#f-name_ar').value = p.name_ar || '';
+  qs('#f-room').value = p.room || '';
+  qs('#f-collection').value = p.collection || '';
+  qs('#f-icon').value = p.icon || 'maison';
+  qs('#f-tone').value = p.tone || 'a';
+  qs('#f-price').value = p.price != null ? p.price : '';
+  qs('#f-featured').checked = !!p.featured;
+  qs('#f-material_fr').value = p.material_fr || '';
+  qs('#f-material_ar').value = p.material_ar || '';
+  qs('#f-dims').value = p.dims || '';
+  qs('#f-care_fr').value = p.care_fr || '';
+  qs('#f-care_ar').value = p.care_ar || '';
+  qs('#f-origin_fr').value = p.origin_fr || '';
+  qs('#f-origin_ar').value = p.origin_ar || '';
+  qs('#f-desc_fr').value = p.desc_fr || '';
+  qs('#f-desc_ar').value = p.desc_ar || '';
+  qs('#zl-admin-cancel-edit').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderTable(){
+  qs('#zl-admin-count').textContent = currentList.length;
+  const tbody = qs('#zl-admin-tbody');
+  tbody.innerHTML = currentList.map(function(p){
+    return '<tr>'
+      + '<td>' + p.name_fr + '</td>'
+      + '<td>' + (p.room||'') + '</td>'
+      + '<td>' + (p.price!=null ? p.price.toLocaleString('fr-FR') + ' DH' : '') + '</td>'
+      + '<td style="white-space:nowrap">'
+      +   '<button type="button" class="btn btn-outline btn-small" data-edit="' + p.slug + '">Modifier</button> '
+      +   '<button type="button" class="btn btn-outline btn-small" data-delete="' + p.slug + '">Supprimer</button>'
+      + '</td></tr>';
+  }).join('');
+  qs('#zl-admin-table').hidden = false;
+  qs('#zl-admin-list-status').classList.remove('is-visible');
+}
+
+async function loadProducts(){
+  const listStatus = qs('#zl-admin-list-status');
+  setStatus(listStatus, 'pending', 'Chargement du catalogue depuis GitHub…');
+  const data = await ghRequest('/repos/'+OWNER+'/'+REPO+'/contents/'+DATA_PATH+'?ref='+BRANCH);
+  currentSha = data.sha;
+  currentList = JSON.parse(b64DecodeUtf8(data.content));
+  renderTable();
+}
+
+async function saveList(newList, commitMessage){
+  const content = b64EncodeUtf8(JSON.stringify(newList, null, 2) + '\n');
+  const result = await ghRequest('/repos/'+OWNER+'/'+REPO+'/contents/'+DATA_PATH, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: commitMessage, content: content, sha: currentSha, branch: BRANCH })
+  });
+  currentSha = result.content.sha;
+  currentList = newList;
+}
+
+async function tryConnect(token){
+  const authStatus = qs('#zl-admin-auth-status');
+  setStatus(authStatus, 'pending', 'Vérification du jeton…');
+  localStorage.setItem(TOKEN_KEY, token);
+  try {
+    const repoInfo = await ghRequest('/repos/'+OWNER+'/'+REPO);
+    setStatus(authStatus, 'ok', 'Connecté — accès confirmé à ' + repoInfo.full_name + '.');
+    qs('#zl-admin-disconnect').hidden = false;
+    qs('#zl-admin-work').hidden = false;
+    populateSelects();
+    await loadProducts();
+  } catch(err){
+    localStorage.removeItem(TOKEN_KEY);
+    if(err.status === 401){
+      setStatus(authStatus, 'err', 'Jeton invalide ou expiré. Générez-en un nouveau et réessayez.');
+    } else if(err.status === 404 || err.status === 403){
+      setStatus(authStatus, 'err', 'Jeton valide mais sans accès au dépôt "zellora" avec la permission Contents (read/write). Vérifiez le "Resource owner" et les permissions lors de la création du jeton.');
+    } else {
+      setStatus(authStatus, 'err', 'Erreur : ' + err.message);
+    }
+  }
+}
+
+qs('#zl-admin-connect').addEventListener('click', function(){
+  const token = qs('#zl-admin-token-input').value.trim();
+  if(!token) return;
+  tryConnect(token);
+});
+qs('#zl-admin-disconnect').addEventListener('click', function(){
+  localStorage.removeItem(TOKEN_KEY);
+  qs('#zl-admin-token-input').value = '';
+  qs('#zl-admin-work').hidden = true;
+  qs('#zl-admin-disconnect').hidden = true;
+  clearStatus(qs('#zl-admin-auth-status'));
+});
+qs('#zl-admin-cancel-edit').addEventListener('click', resetForm);
+
+qs('#f-name_fr').addEventListener('input', function(){
+  if(editingSlug) return; // never touch slug while editing an existing product
+  const slugField = qs('#f-slug');
+  if(!slugField.dataset.touched) slugField.value = slugify(this.value);
+});
+qs('#f-slug').addEventListener('input', function(){ this.dataset.touched = '1'; });
+
+qs('#zl-admin-tbody').addEventListener('click', async function(e){
+  const editBtn = e.target.closest('[data-edit]');
+  if(editBtn){
+    const p = currentList.find(function(x){ return x.slug === editBtn.getAttribute('data-edit'); });
+    if(p) fillFormFor(p);
+    return;
+  }
+  const delBtn = e.target.closest('[data-delete]');
+  if(delBtn){
+    const slug = delBtn.getAttribute('data-delete');
+    const p = currentList.find(function(x){ return x.slug === slug; });
+    if(!p) return;
+    if(!confirm('Supprimer "' + p.name_fr + '" du catalogue ? Cette action commite directement sur GitHub.')) return;
+    const listStatus = qs('#zl-admin-list-status');
+    listStatus.classList.add('is-visible');
+    setStatus(listStatus, 'pending', 'Suppression en cours…');
+    try {
+      const newList = currentList.filter(function(x){ return x.slug !== slug; });
+      await saveList(newList, 'Remove product: ' + p.name_fr + ' (via admin)');
+      renderTable();
+      setStatus(listStatus, 'ok', '"' + p.name_fr + '" supprimé. Le site se redéploie dans 1-2 minutes.');
+      setTimeout(function(){ listStatus.classList.remove('is-visible'); }, 4000);
+    } catch(err){
+      setStatus(listStatus, 'err', 'Échec de la suppression : ' + err.message);
+    }
+  }
+});
+
+qs('#zl-admin-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const formStatus = qs('#zl-admin-form-status');
+  const slug = qs('#f-slug').value.trim();
+  if(!/^[a-z0-9-]+$/.test(slug)){
+    setStatus(formStatus, 'err', 'Identifiant invalide — lettres minuscules, chiffres et tirets uniquement.');
+    return;
+  }
+  const product = {
+    slug: slug,
+    room: qs('#f-room').value,
+    collection: qs('#f-collection').value,
+    icon: qs('#f-icon').value,
+    tone: qs('#f-tone').value,
+    name_fr: qs('#f-name_fr').value.trim(),
+    name_ar: qs('#f-name_ar').value.trim(),
+    price: Number(qs('#f-price').value) || 0,
+    material_fr: qs('#f-material_fr').value.trim(),
+    material_ar: qs('#f-material_ar').value.trim(),
+    dims: qs('#f-dims').value.trim(),
+    care_fr: qs('#f-care_fr').value.trim(),
+    care_ar: qs('#f-care_ar').value.trim(),
+    origin_fr: qs('#f-origin_fr').value.trim(),
+    origin_ar: qs('#f-origin_ar').value.trim(),
+    desc_fr: qs('#f-desc_fr').value.trim(),
+    desc_ar: qs('#f-desc_ar').value.trim()
+  };
+  if(qs('#f-featured').checked) product.featured = true;
+
+  if(!editingSlug && currentList.some(function(x){ return x.slug === slug; })){
+    setStatus(formStatus, 'err', 'Cet identifiant existe déjà — choisissez-en un autre.');
+    return;
+  }
+
+  setStatus(formStatus, 'pending', 'Enregistrement sur GitHub…');
+  try {
+    let newList;
+    if(editingSlug){
+      newList = currentList.map(function(x){ return x.slug === editingSlug ? product : x; });
+    } else {
+      newList = currentList.concat([product]);
+    }
+    await saveList(newList, (editingSlug ? 'Update product: ' : 'Add product: ') + product.name_fr + ' (via admin)');
+    renderTable();
+    setStatus(formStatus, 'ok', 'Enregistré. Le site se redéploie automatiquement dans 1-2 minutes.');
+    resetForm();
+  } catch(err){
+    if(err.status === 409){
+      setStatus(formStatus, 'err', 'Le fichier a changé entretemps sur GitHub — rechargement du catalogue, réessayez.');
+      try { await loadProducts(); } catch(e2){}
+    } else {
+      setStatus(formStatus, 'err', 'Échec de l\'enregistrement : ' + err.message);
+    }
+  }
+});
+
+(function init(){
+  const token = getToken();
+  if(token){
+    qs('#zl-admin-token-input').value = token;
+    tryConnect(token);
+  }
+})();
+})();
+</script>
+</body>
+</html>
