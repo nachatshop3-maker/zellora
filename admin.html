@@ -209,6 +209,17 @@
         </div>
         <p class="admin-status" id="zl-site-form-status"></p>
       </section>
+
+      <section class="admin-card">
+        <h2>Contenu des pages</h2>
+        <p class="admin-note">Le titre et le texte d'intro en haut de chaque page. Laisser un champ vide garde le texte par défaut du site.</p>
+        <p class="admin-status pending is-visible" id="zl-pages-status">Chargement…</p>
+        <div id="zl-pages-form" hidden></div>
+        <div class="admin-row" style="margin-block-start:.5rem">
+          <button type="button" class="btn btn-primary" id="zl-pages-save">Enregistrer le contenu sur GitHub</button>
+        </div>
+        <p class="admin-status" id="zl-pages-form-status"></p>
+      </section>
     </section>
   </div>
 </main>
@@ -228,6 +239,17 @@ const BRANCH = 'main';
 const DATA_PATH = 'data/products.json';
 const OFFERS_PATH = 'data/offers.json';
 const SITE_PATH = 'data/site.json';
+const PAGES_PATH = 'data/pages.json';
+const PAGE_KEYS = [
+  { key: 'salon', label: 'Salon' },
+  { key: 'chambre', label: 'Chambre' },
+  { key: 'salle-a-manger', label: 'Salle à manger' },
+  { key: 'decoration', label: 'Décoration' },
+  { key: 'luminaires', label: 'Luminaires' },
+  { key: 'a-propos', label: 'À propos' },
+  { key: 'contact', label: 'Contact' },
+  { key: 'faq', label: 'FAQ' }
+];
 const TOKEN_KEY = 'zl-admin-gh-token';
 const ICONS = ['canape','table','lit','lampe','vase','tapis','miroir','porte','mesures','maison'];
 const OFFER_SLOTS = [
@@ -244,6 +266,8 @@ let currentOffers = [];
 let offersSha = null;
 let currentSite = {};
 let siteSha = null;
+let currentPages = {};
+let pagesSha = null;
 
 function qs(sel){ return document.querySelector(sel); }
 function getToken(){ return localStorage.getItem(TOKEN_KEY) || ''; }
@@ -457,6 +481,52 @@ async function loadSite(){
   renderSiteForm();
 }
 
+function renderPagesForm(){
+  const wrap = qs('#zl-pages-form');
+  wrap.innerHTML = PAGE_KEYS.map(function(pg){
+    const c = currentPages[pg.key] || {};
+    return '<fieldset class="admin-offer-block" data-page-key="'+pg.key+'">'
+      + '<legend>'+pg.label+'</legend>'
+      + '<div class="admin-form-grid">'
+      +   '<label>Titre (français)<input type="text" class="pg-h1_fr" value="'+escAttr(c.h1_fr)+'"></label>'
+      +   '<label>Titre (arabe)<input type="text" class="pg-h1_ar" dir="rtl" value="'+escAttr(c.h1_ar)+'"></label>'
+      +   '<label>Texte d\'intro (français)<input type="text" class="pg-text_fr" value="'+escAttr(c.text_fr)+'"></label>'
+      +   '<label>Texte d\'intro (arabe)<input type="text" class="pg-text_ar" dir="rtl" value="'+escAttr(c.text_ar)+'"></label>'
+      + '</div>'
+      + '</fieldset>';
+  }).join('');
+  wrap.hidden = false;
+  qs('#zl-pages-status').classList.remove('is-visible');
+}
+
+function collectPagesForm(){
+  const result = {};
+  PAGE_KEYS.forEach(function(pg){
+    const block = document.querySelector('.admin-offer-block[data-page-key="'+pg.key+'"]');
+    const entry = {};
+    const h1Fr = block.querySelector('.pg-h1_fr').value.trim(); if(h1Fr) entry.h1_fr = h1Fr;
+    const h1Ar = block.querySelector('.pg-h1_ar').value.trim(); if(h1Ar) entry.h1_ar = h1Ar;
+    const textFr = block.querySelector('.pg-text_fr').value.trim(); if(textFr) entry.text_fr = textFr;
+    const textAr = block.querySelector('.pg-text_ar').value.trim(); if(textAr) entry.text_ar = textAr;
+    result[pg.key] = entry;
+  });
+  return result;
+}
+
+async function loadPages(){
+  const status = qs('#zl-pages-status');
+  setStatus(status, 'pending', 'Chargement du contenu des pages depuis GitHub…');
+  try {
+    const data = await ghRequest('/repos/'+OWNER+'/'+REPO+'/contents/'+PAGES_PATH+'?ref='+BRANCH);
+    pagesSha = data.sha;
+    currentPages = JSON.parse(b64DecodeUtf8(data.content));
+  } catch(err){
+    if(err.status === 404){ currentPages = {}; pagesSha = null; }
+    else { setStatus(status, 'err', 'Erreur : ' + err.message); return; }
+  }
+  renderPagesForm();
+}
+
 async function tryConnect(token){
   const authStatus = qs('#zl-admin-auth-status');
   setStatus(authStatus, 'pending', 'Vérification du jeton…');
@@ -470,6 +540,7 @@ async function tryConnect(token){
     await loadProducts();
     await loadOffers();
     await loadSite();
+    await loadPages();
   } catch(err){
     localStorage.removeItem(TOKEN_KEY);
     if(err.status === 401){
@@ -649,6 +720,32 @@ qs('#zl-site-save').addEventListener('click', async function(){
     if(err.status === 409){
       setStatus(formStatus, 'err', 'Le fichier a changé entretemps sur GitHub — rechargement, réessayez.');
       try { await loadSite(); } catch(e2){}
+    } else {
+      setStatus(formStatus, 'err', 'Échec de l\'enregistrement : ' + err.message);
+    }
+  }
+});
+
+qs('#zl-pages-save').addEventListener('click', async function(){
+  const formStatus = qs('#zl-pages-form-status');
+  const newPages = collectPagesForm();
+  setStatus(formStatus, 'pending', 'Enregistrement sur GitHub…');
+  try {
+    const content = b64EncodeUtf8(JSON.stringify(newPages, null, 2) + '\n');
+    const body = { message: 'Update page content (via admin)', content: content, branch: BRANCH };
+    if(pagesSha) body.sha = pagesSha;
+    const result = await ghRequest('/repos/'+OWNER+'/'+REPO+'/contents/'+PAGES_PATH, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    pagesSha = result.content.sha;
+    currentPages = newPages;
+    setStatus(formStatus, 'ok', 'Enregistré. Le site se redéploie automatiquement dans 1-2 minutes.');
+  } catch(err){
+    if(err.status === 409){
+      setStatus(formStatus, 'err', 'Le fichier a changé entretemps sur GitHub — rechargement, réessayez.');
+      try { await loadPages(); } catch(e2){}
     } else {
       setStatus(formStatus, 'err', 'Échec de l\'enregistrement : ' + err.message);
     }

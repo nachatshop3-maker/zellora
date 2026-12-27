@@ -553,6 +553,21 @@ function initContactForm(){
   });
 }
 
+function applyPageContent(){
+  const pageKey = document.body.dataset.page;
+  if(!pageKey) return; // homepage and admin aren't covered here (see data/offers.json for the homepage)
+  fetch('data/pages.json').then(function(r){ return r.json(); }).then(function(pages){
+    const c = pages[pageKey];
+    if(!c) return;
+    const h1Fr = qs('h1 .i18n-fr'), h1Ar = qs('h1 .i18n-ar');
+    const leadFr = qs('h1 + p.lede.i18n-fr'), leadAr = qs('h1 + p.lede.i18n-fr + p.lede.i18n-ar');
+    if(c.h1_fr && h1Fr) h1Fr.textContent = c.h1_fr;
+    if(c.h1_ar && h1Ar) h1Ar.textContent = c.h1_ar;
+    if(c.text_fr && leadFr) leadFr.textContent = c.text_fr;
+    if(c.text_ar && leadAr) leadAr.textContent = c.text_ar;
+  }).catch(function(){ /* data/pages.json missing or invalid: keep the page's own default wording */ });
+}
+
 function initContactInfo(){
   const waLinks = qsa('[data-contact-wa]');
   const emailLinks = qsa('[data-contact-email]');
@@ -579,6 +594,7 @@ initHeader();
 initFAQ();
 initContactForm();
 initContactInfo();
+applyPageContent();
 window.ZL_renderGrid = renderGrid;
 window.ZL_initListingPage = initListingPage;
 window.ZL_initProductPage = initProductPage;
