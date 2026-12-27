@@ -1,0 +1,6 @@
+[
+  { "slot": "hero-main", "enabled": false },
+  { "slot": "hero-tile-a", "enabled": false },
+  { "slot": "hero-tile-b", "enabled": false },
+  { "slot": "promo-panel", "enabled": false }
+]
