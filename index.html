@@ -245,6 +245,46 @@
     .z-hero-tile p { font-size:12px;opacity:.8;margin:0 0 14px;max-width:22ch; }
     .z-hero-tile .z-btn { min-height:38px;padding:0 18px;font-size:10px;background:white;color:var(--brown);border-color:white; }
 
+    /* ROOM CATEGORY BANNER — 4-card 12-column grid, 8+4 then 4+8, each a full-bleed
+       lifestyle photo with a short label, a 2-line title and a "Je découvre" pill. */
+    .z-furniture-section { padding:56px 0; }
+    .z-furniture-grid { display:grid;grid-template-columns:repeat(12,1fr);gap:16px; }
+    .z-furniture-card {
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      grid-column:span 8;
+      min-height:360px;
+      border-radius:4px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      padding:28px;
+      color:white;
+      background-position:center;
+      background-size:cover;
+    }
+    .z-furniture-card.span-4 { grid-column:span 4; }
+    .z-furniture-card::before {
+      content:"";position:absolute;inset:0;z-index:-1;
+      background:linear-gradient(190deg,rgba(23,21,21,.22) 0%,rgba(23,21,21,.08) 35%,rgba(23,21,21,.75) 100%);
+    }
+    .z-furniture-label { letter-spacing:1.5px;text-transform:uppercase;font-size:11px;color:var(--champagne);font-weight:600;text-shadow:0 1px 6px rgba(23,21,21,.5); }
+    .z-furniture-title { font-family:"Playfair Display",serif;font-size:clamp(22px,2.4vw,30px);font-weight:500;line-height:1.25;margin:10px 0 0;max-width:14ch;text-shadow:0 1px 8px rgba(23,21,21,.45); }
+    .z-furniture-title .accent { color:var(--champagne); }
+    .z-furniture-btn { align-self:flex-start;margin-top:18px;min-height:38px;padding:0 20px;display:inline-flex;align-items:center;border-radius:999px;background:white;color:var(--brown);font-size:11px;font-weight:600; }
+    @media(prefers-reduced-motion:no-preference) {
+      .z-furniture-card { transition:transform .5s ease; }
+      .z-furniture-card:hover { transform:translateY(-3px); }
+    }
+    @media(max-width:1024px) {
+      .z-furniture-card, .z-furniture-card.span-4 { grid-column:span 6;min-height:300px; }
+    }
+    @media(max-width:600px) {
+      .z-furniture-grid { gap:12px; }
+      .z-furniture-card, .z-furniture-card.span-4 { grid-column:span 12;min-height:220px; }
+    }
+
     /* BANNER ROW — centered uppercase title + 2 large cards, matching KITEA's section under the hero */
     .z-banner-head { text-align:center;padding:50px 0 25px; }
     .z-banner-head h2 {
@@ -849,6 +889,41 @@
     Explorez nos univers <strong>— mobilier, décoration &amp; inspirations</strong>
   </div>
 
+  <section class="z-furniture-section">
+    <div class="z-container">
+      <div class="z-furniture-grid" id="zFurnitureGrid">
+        <a class="z-furniture-card" href="salon.html" id="zFbSalon" style="background-image:url('assets/category-banners/salon.jpg')">
+          <div>
+            <span class="z-furniture-label">Salon</span>
+            <h3 class="z-furniture-title">Un salon qui<br>vous ressemble<span class="accent">.</span></h3>
+          </div>
+          <span class="z-furniture-btn">Je découvre</span>
+        </a>
+        <a class="z-furniture-card span-4" href="chambre.html" id="zFbChambre" style="background-image:url('assets/category-banners/chambre.jpg')">
+          <div>
+            <span class="z-furniture-label">Chambre</span>
+            <h3 class="z-furniture-title">Un vrai cocon<br>pour bien dormir<span class="accent">.</span></h3>
+          </div>
+          <span class="z-furniture-btn">Je découvre</span>
+        </a>
+        <a class="z-furniture-card span-4" href="salle-a-manger.html" id="zFbSalleAManger" style="background-image:url('assets/category-banners/salle-a-manger.jpg')">
+          <div>
+            <span class="z-furniture-label">Salle à manger</span>
+            <h3 class="z-furniture-title">La table qui<br>réunit tout le monde<span class="accent">.</span></h3>
+          </div>
+          <span class="z-furniture-btn">Je découvre</span>
+        </a>
+        <a class="z-furniture-card" href="luminaires.html" id="zFbLuminaires" style="background-image:url('assets/category-banners/luminaires.jpg')">
+          <div>
+            <span class="z-furniture-label">Luminaires</span>
+            <h3 class="z-furniture-title">La lumière qui<br>change tout<span class="accent">.</span></h3>
+          </div>
+          <span class="z-furniture-btn">Je découvre</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <section class="z-section">
     <div class="z-container">
       <div class="z-cat2-head">
@@ -1219,6 +1294,21 @@ document.addEventListener('DOMContentLoaded', function(){
         if(promo.pct!=null) document.getElementById('zPromoCircle').innerHTML = 'PETIT PRIX<br>DE LA SEMAINE<br>-'+promo.pct+'%';
       }
     }).catch(function(){ /* offers.json missing or invalid: keep the default homepage content */ });
+
+    // Room category banner (4 cards): editable in admin.html, same safe-fallback
+    // pattern as offers.json above. A disabled or missing slot keeps the real
+    // default photo/title/link baked into the markup — nothing invented here.
+    fetch('data/category-banners.json').then(function(r){ return r.json(); }).then(function(banners){
+      function get(slot){ return banners.find(function(b){ return b.slot===slot && b.enabled; }); }
+      [['salon','zFbSalon'],['chambre','zFbChambre'],['salle-a-manger','zFbSalleAManger'],['luminaires','zFbLuminaires']].forEach(function(pair){
+        const o = get(pair[0]);
+        if(!o) return;
+        const el = document.getElementById(pair[1]);
+        if(o.title) el.querySelector('.z-furniture-title').innerHTML = o.title.replace(/\n/g,'<br>') + '<span class="accent">.</span>';
+        if(o.link) el.href = o.link;
+        if(o.image) el.style.backgroundImage = 'url("'+o.image+'")';
+      });
+    }).catch(function(){ /* category-banners.json missing or invalid: keep the default cards above */ });
 
     // Announcement bar: off by default, same safe-fallback pattern as offers above.
     ZELLORA_SITE_READY.then(function(site){

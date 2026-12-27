@@ -1,0 +1,6 @@
+[
+  { "slot": "salon", "enabled": false },
+  { "slot": "chambre", "enabled": false },
+  { "slot": "salle-a-manger", "enabled": false },
+  { "slot": "luminaires", "enabled": false }
+]
