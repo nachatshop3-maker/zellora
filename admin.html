@@ -103,6 +103,19 @@
             <label>Prix (DH)
               <input type="number" id="f-price" required min="0" step="1">
             </label>
+            <label>Ancien prix (DH) <span class="admin-note">— optionnel, affiche un badge de réduction</span>
+              <input type="number" id="f-old_price" min="0" step="1">
+            </label>
+            <label>Stock <span class="admin-note">— optionnel, laisser "non précisé" si inconnu</span>
+              <select id="f-in_stock">
+                <option value="">Non précisé (aucune pastille)</option>
+                <option value="true">En stock</option>
+                <option value="false">Rupture de stock</option>
+              </select>
+            </label>
+            <label class="full">Photo (URL) <span class="admin-note">— optionnel, sinon une icône de remplacement s'affiche</span>
+              <input type="text" id="f-image" placeholder="assets/products/mon-produit.jpg">
+            </label>
             <label><input type="checkbox" id="f-featured" style="width:auto;display:inline-block;margin-inline-end:.4rem">Mettre en vedette (page d'accueil)</label>
             <label>Matière (français)
               <input type="text" id="f-material_fr">
@@ -247,6 +260,9 @@ function fillFormFor(p){
   qs('#f-icon').value = p.icon || 'maison';
   qs('#f-tone').value = p.tone || 'a';
   qs('#f-price').value = p.price != null ? p.price : '';
+  qs('#f-old_price').value = p.old_price != null ? p.old_price : '';
+  qs('#f-in_stock').value = p.in_stock === true ? 'true' : (p.in_stock === false ? 'false' : '');
+  qs('#f-image').value = p.image || '';
   qs('#f-featured').checked = !!p.featured;
   qs('#f-material_fr').value = p.material_fr || '';
   qs('#f-material_ar').value = p.material_ar || '';
@@ -268,7 +284,10 @@ function renderTable(){
     return '<tr>'
       + '<td>' + p.name_fr + '</td>'
       + '<td>' + (p.room||'') + '</td>'
-      + '<td>' + (p.price!=null ? p.price.toLocaleString('fr-FR') + ' DH' : '') + '</td>'
+      + '<td>' + (p.price!=null ? p.price.toLocaleString('fr-FR') + ' DH' : '')
+      +   (p.old_price!=null && p.old_price>p.price ? ' <span class="admin-note">(-' + Math.round((1-p.price/p.old_price)*100) + '%)</span>' : '')
+      +   (p.in_stock===true ? ' <span class="admin-note">· en stock</span>' : (p.in_stock===false ? ' <span class="admin-note">· rupture</span>' : ''))
+      + '</td>'
       + '<td style="white-space:nowrap">'
       +   '<button type="button" class="btn btn-outline btn-small" data-edit="' + p.slug + '">Modifier</button> '
       +   '<button type="button" class="btn btn-outline btn-small" data-delete="' + p.slug + '">Supprimer</button>'
@@ -398,6 +417,12 @@ qs('#zl-admin-form').addEventListener('submit', async function(e){
     desc_ar: qs('#f-desc_ar').value.trim()
   };
   if(qs('#f-featured').checked) product.featured = true;
+  const oldPriceVal = qs('#f-old_price').value;
+  if(oldPriceVal !== '') product.old_price = Number(oldPriceVal);
+  const inStockVal = qs('#f-in_stock').value;
+  if(inStockVal !== '') product.in_stock = inStockVal === 'true';
+  const imageVal = qs('#f-image').value.trim();
+  if(imageVal !== '') product.image = imageVal;
 
   if(!editingSlug && currentList.some(function(x){ return x.slug === slug; })){
     setStatus(formStatus, 'err', 'Cet identifiant existe déjà — choisissez-en un autre.');
