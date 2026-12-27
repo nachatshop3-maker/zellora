@@ -1,18 +1,18 @@
 /* ZELLORA — design system. Tokens follow ZELLORA_Visual_Identity.pdf (pages 3-6, 13). */
 
 :root{
-  --ivory:#EEE7DC;
-  --ivory-soft:#F6F2EA;
+  --ivory:#EAE2D5;
+  --ivory-soft:#F7F4EF;
   --espresso:#38251E;
   --stone:#C7B8A2;
-  --walnut:#806044;
-  --black:#171513;
+  --walnut:#70503B;
+  --black:#171615;
   --bronze:#AD8962;
   --line:rgba(56,37,30,.14);
   --shadow:0 20px 48px -24px rgba(23,21,19,.35);
 
-  --font-display:'Cormorant Garamond',serif;
-  --font-body:'Jost',sans-serif;
+  --font-display:'Playfair Display',serif;
+  --font-body:'DM Sans',sans-serif;
   --font-arabic:'Amiri',serif;
 
   --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;
