@@ -5,5 +5,7 @@
   "address_fr": "Casablanca, Maroc",
   "address_ar": "الدار البيضاء، المغرب",
   "announcement_enabled": false,
-  "announcement_text": ""
+  "announcement_text": "",
+  "delivery_text_fr": "",
+  "delivery_text_ar": ""
 }

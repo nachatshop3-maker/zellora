@@ -290,6 +290,8 @@
     .z-stock-flag { display:block;width:fit-content;font-size:10px;margin-top:5px;padding:2px 8px;border-radius:20px;border:1px solid; }
     .z-stock-flag.is-in { color:#2f6b3f;border-color:rgba(47,107,63,.35);background:rgba(47,107,63,.08); }
     .z-stock-flag.is-out { color:#a33;border-color:rgba(170,51,51,.35);background:rgba(170,51,51,.08); }
+    .z-corner-badge { position:absolute;top:8px;inset-inline-end:8px;z-index:2;background:#a33;color:#fff;font-size:9px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:4px 8px;border-radius:4px;box-shadow:0 2px 6px rgba(23,21,19,.2); }
+    .z-corner-badge-new { inset-inline-end:auto;inset-inline-start:8px;background:var(--brown); }
     .z-promo-circle {
       width:140px;height:140px;border-radius:50%;background:white;color:var(--brown);
       display:flex;align-items:center;justify-content:center;text-align:center;
@@ -1070,11 +1072,24 @@ document.addEventListener('DOMContentLoaded', function(){
     // Real photo when the catalog has one (captioned, since these are stock photos standing
     // in for real Zellora photography), otherwise the existing icon placeholder.
     function zPhotoHTML(p){
+      const ribbon = p.badge_fr ? '<span class="z-corner-badge">'+p.badge_fr+'</span>' : '';
+      const newTag = p.is_new ? '<span class="z-corner-badge z-corner-badge-new">Nouveauté</span>' : '';
       if(p.image){
-        return '<img src="'+p.image+'" alt="'+p.name_fr+'" loading="lazy">'
+        return newTag + ribbon + '<img src="'+p.image+'" alt="'+p.name_fr+'" loading="lazy">'
           + '<span class="z-photo-cap">Photo d\'illustration</span>';
       }
-      return ZL_icon(p.icon);
+      return newTag + ribbon + ZL_icon(p.icon);
+    }
+    // Discount%/stock-status row, shown above the name — only when that data actually
+    // exists on the product (discount % is always computed from price/old_price, never stored).
+    function zBadgesRowHTML(p){
+      const hasOld = p.old_price != null && p.old_price > p.price;
+      const pct = hasOld ? Math.round((1 - p.price/p.old_price)*100) : null;
+      let html = '';
+      if(pct!=null) html += '<span class="z-discount">-'+pct+'%</span>';
+      if(p.in_stock===true) html += '<span class="z-stock-flag is-in">En stock</span>';
+      else if(p.in_stock===false) html += '<span class="z-stock-flag is-out">Rupture de stock</span>';
+      return html ? '<div class="z-badges-row">'+html+'</div>' : '';
     }
     // Price + optional old-price/discount/stock-status, only when that data actually exists
     // on the product (discount % is always computed from price/old_price, never stored).
@@ -1139,6 +1154,8 @@ document.addEventListener('DOMContentLoaded', function(){
     grid.innerHTML = items.map(function(p){
       return '<article class="z-product-card">'
         + '<div class="z-product-image">'
+        + (p.is_new ? '<span class="z-corner-badge z-corner-badge-new">Nouveauté</span>' : '')
+        + (p.badge_fr ? '<span class="z-corner-badge">'+p.badge_fr+'</span>' : '')
         + (p.image
             ? '<img class="z-photo" src="'+p.image+'" alt="'+p.name_fr+'" loading="lazy"><span class="z-photo-cap">Photo d\'illustration</span>'
             : '<div class="z-ph">'+ZL_icon(p.icon)+'</div>')
