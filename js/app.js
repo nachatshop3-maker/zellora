@@ -43,7 +43,7 @@ function setLang(lang){ localStorage.setItem('zl-lang', lang); applyLang(lang); 
 function toggleLang(){ setLang(getLang()==='ar' ? 'fr' : 'ar'); }
 
 /* ---------------- price / small helpers ---------------- */
-function formatPrice(n){ return n.toLocaleString('fr-FR').replace(/\u202F|\u00A0/g,' ') + ' DH'; }
+function formatPrice(n){ return '<bdi>' + n.toLocaleString('fr-FR').replace(/\u202F|\u00A0/g,' ') + ' DH</bdi>'; }
 function qs(sel,root){ return (root||document).querySelector(sel); }
 function qsa(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 
@@ -393,8 +393,8 @@ function initProductPage(){
       <div class="product-grid" id="zl-related"></div>
     </section>`;
   let qty = 1;
-  qs('#zl-pdp-inc').addEventListener('click', function(){ qty++; qs('#zl-pdp-qty span').textContent = qty; });
-  qs('#zl-pdp-dec').addEventListener('click', function(){ qty = Math.max(1,qty-1); qs('#zl-pdp-qty span').textContent = qty; });
+  qs('[data-pdp-inc]', root).addEventListener('click', function(){ qty++; qs('#zl-pdp-qty span').textContent = qty; });
+  qs('[data-pdp-dec]', root).addEventListener('click', function(){ qty = Math.max(1,qty-1); qs('#zl-pdp-qty span').textContent = qty; });
   qs('#zl-pdp-add').addEventListener('click', function(){ addToCart(p.slug, qty); });
   qsa('[data-wish]', root).forEach(function(b){ b.addEventListener('click', function(){ toggleWishlist(p.slug); }); });
   if(p.variants){
@@ -481,16 +481,23 @@ function initContactForm(){
   });
 }
 
-/* ---------------- boot ---------------- */
-document.addEventListener('DOMContentLoaded', function(){
-  document.body.insertAdjacentHTML('afterbegin', ICON_DEFS);
-  applyLang(getLang());
-  initHeader();
-  initFAQ();
-  initContactForm();
-  window.ZL_renderGrid = renderGrid;
-  window.ZL_initListingPage = initListingPage;
-  window.ZL_initProductPage = initProductPage;
-  window.ZL_initCartPage = initCartPage;
-});
+/* ---------------- boot ----------------
+   This file is loaded with <script defer>, which only takes effect on scripts
+   with a src attribute — so it already runs after the document is fully
+   parsed, same guarantee DOMContentLoaded would give. Run the boot steps and
+   the window.ZL_* exports right here, synchronously: each page's own inline
+   <script defer> (defer has NO effect on inline scripts, so it actually runs
+   during parsing) wraps its ZL_init*() call in its own DOMContentLoaded
+   listener, and that listener only fires once this deferred script has
+   finished — so the exports below must already be in place by then, not
+   queued behind a second DOMContentLoaded listener of our own. */
+document.body.insertAdjacentHTML('afterbegin', ICON_DEFS);
+applyLang(getLang());
+initHeader();
+initFAQ();
+initContactForm();
+window.ZL_renderGrid = renderGrid;
+window.ZL_initListingPage = initListingPage;
+window.ZL_initProductPage = initProductPage;
+window.ZL_initCartPage = initCartPage;
 })();
