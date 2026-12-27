@@ -1,292 +1,1013 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZELLORA — Il y a toujours une place | Meubles &amp; décoration marocaine contemporaine</title>
-<meta name="description" content="ZELLORA, l'âme marocaine, l'élégance contemporaine. Meubles et décoration pour le salon, la salle à manger, la chambre et plus — moderne, traditionnel et fusion.">
-<link rel="canonical" href="https://zellora-n2vb.vercel.app/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="ZELLORA">
-<meta property="og:title" content="ZELLORA — Il y a toujours une place">
-<meta property="og:description" content="Des meubles pour vivre bien et recevoir simplement. L'âme marocaine, l'élégance contemporaine.">
-<meta property="og:image" content="https://zellora-n2vb.vercel.app/assets/og-image.png">
-<meta property="og:url" content="https://zellora-n2vb.vercel.app/">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#38251E">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"ZELLORA","url":"https://zellora-n2vb.vercel.app/","description":"Meubles et décoration marocaine contemporaine.","slogan":"Il y a toujours une place."}
-</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#38251e">
+  <meta name="description" content="Découvrez ZELLORA : mobilier, salle à manger, salon, chambre et décoration pour un intérieur élégant.">
+  <title>ZELLORA | Mobilier &amp; décoration</title>
+  <link rel="canonical" href="https://zellora-n2vb.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ZELLORA">
+  <meta property="og:title" content="ZELLORA | Mobilier &amp; décoration">
+  <meta property="og:description" content="Découvrez ZELLORA : mobilier, salle à manger, salon, chambre et décoration pour un intérieur élégant.">
+  <meta property="og:url" content="https://zellora-n2vb.vercel.app/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"ZELLORA","url":"https://zellora-n2vb.vercel.app/","description":"Meubles et décoration marocaine contemporaine.","slogan":"Il y a toujours une place."}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --brown:#38251e;
+      --dark:#171615;
+      --walnut:#70503b;
+      --ivory:#f7f4ef;
+      --beige:#eae2d5;
+      --champagne:#ad8962;
+      --muted:#81776f;
+      --white:#fff;
+      --border:#e9e4dd;
+      --container:1440px;
+    }
+
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0;
+      color:var(--dark);
+      background:#fff;
+      font-family:"DM Sans",sans-serif;
+    }
+    a { color:inherit;text-decoration:none; }
+    button,input { font:inherit; }
+    button { cursor:pointer; }
+    img { display:block;width:100%;object-fit:cover; }
+    .z-container { width:min(calc(100% - 64px),var(--container));margin:auto; }
+    .z-announcement {
+      background:var(--brown);
+      color:white;
+      text-align:center;
+      padding:10px 15px;
+      font-size:11px;
+      letter-spacing:1.5px;
+      text-transform:uppercase;
+    }
+
+    /* HEADER */
+    .z-header {
+      background:#fff;
+      position:sticky;
+      top:0;
+      z-index:100;
+      border-bottom:1px solid var(--border);
+    }
+    .z-header-main {
+      min-height:85px;
+      display:grid;
+      grid-template-columns:1fr 2fr 1fr;
+      align-items:center;
+      gap:25px;
+    }
+    .z-logo {
+      font-family:"Playfair Display",serif;
+      font-size:34px;
+      letter-spacing:5px;
+      font-weight:700;
+      color:var(--brown);
+      white-space:nowrap;
+    }
+    .z-search {
+      display:flex;
+      border:1px solid #d9d2c9;
+      height:44px;
+      max-width:590px;
+      width:100%;
+      margin:auto;
+      position:relative;
+    }
+    .z-search input {
+      width:100%;
+      border:0;
+      outline:0;
+      padding:0 15px;
+      font-size:13px;
+    }
+    .z-search button {
+      border:0;
+      background:var(--brown);
+      color:white;
+      width:52px;
+    }
+    .z-search-results {
+      display:none;
+      position:absolute;
+      top:calc(100% + 1px);
+      left:0;
+      right:0;
+      background:white;
+      border:1px solid var(--border);
+      box-shadow:0 15px 30px #00000014;
+      max-height:60vh;
+      overflow:auto;
+      z-index:50;
+    }
+    .z-search-results.is-open { display:block; }
+    .z-search-results a {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:10px 15px;
+      font-size:13px;
+      border-bottom:1px solid var(--border);
+    }
+    .z-search-results a:hover { background:var(--ivory); }
+    .z-search-results .z-sr-thumb { flex:none;width:34px;height:34px;border-radius:4px;background:linear-gradient(155deg,var(--beige),var(--ivory));display:flex;align-items:center;justify-content:center; }
+    .z-search-results .z-sr-thumb svg { width:18px;height:18px;color:var(--walnut); }
+    .z-search-results .z-sr-empty { padding:12px 15px;font-size:12px;color:var(--muted); }
+    .z-actions {
+      display:flex;
+      justify-content:flex-end;
+      align-items:center;
+      gap:22px;
+    }
+    .z-action {
+      background:none;
+      border:0;
+      color:var(--brown);
+      font-size:12px;
+      position:relative;
+    }
+    .z-action span { font-size:19px;display:block;margin-bottom:3px; }
+    .z-cart-count {
+      position:absolute;
+      top:-5px;
+      right:-8px;
+      background:var(--champagne);
+      color:white;
+      border-radius:50%;
+      width:17px;height:17px;
+      display:grid;place-items:center;
+      font-size:10px;
+    }
+    .z-cart-count[hidden] { display:none; }
+
+    .z-nav {
+      border-top:1px solid var(--border);
+      position:relative;
+    }
+    .z-nav-inner {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:34px;
+      min-height:48px;
+    }
+    .z-nav-item {
+      font-size:12px;
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:.35px;
+      height:48px;
+      display:flex;
+      align-items:center;
+      cursor:pointer;
+      position:relative;
+    }
+    .z-nav-item:hover { color:var(--champagne); }
+    .z-mega {
+      position:absolute;
+      top:100%;
+      left:0;
+      width:100%;
+      background:white;
+      border-top:1px solid var(--border);
+      box-shadow:0 15px 30px #00000012;
+      padding:35px 0;
+      display:none;
+    }
+    .z-nav-item:hover .z-mega,
+    .z-nav-item:focus-within .z-mega { display:block; }
+    .z-mega-grid {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:30px;
+    }
+    .z-mega h4 {
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:1px;
+      color:var(--brown);
+    }
+    .z-mega a {
+      display:block;
+      font-size:13px;
+      color:#716960;
+      margin:13px 0;
+    }
+    .z-mega a:hover { color:var(--champagne); }
+    .z-mobile-toggle { display:none; }
+
+    /* HERO — big tile + 2 stacked side tiles, matching KITEA's top-of-homepage layout */
+    .z-hero-grid { display:grid;grid-template-columns:1.7fr 1fr;gap:16px;padding:16px 0 0; }
+    .z-hero {
+      position:relative;
+      min-height:560px;
+      display:flex;
+      align-items:flex-end;
+      background:
+        linear-gradient(0deg,#171615d9 8%,#17161540 60%,transparent 100%),
+        url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2200&q=90") center/cover;
+      color:white;
+    }
+    .z-hero-content { max-width:620px;padding:48px; }
+    .z-hero-side { display:grid;grid-template-rows:1fr 1fr;gap:16px; }
+    .z-hero-tile {
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      min-height:272px;
+      display:flex;
+      align-items:flex-end;
+      padding:26px;
+      color:white;
+    }
+    .z-hero-tile::before { content:"";position:absolute;inset:0;z-index:-1; }
+    .z-hero-tile.tone-a::before { background:linear-gradient(150deg,#8a6a46,#3a2a20); }
+    .z-hero-tile.tone-b::before { background:linear-gradient(150deg,#38251e,#171615); }
+    .z-hero-tile small { letter-spacing:1.5px;text-transform:uppercase;font-size:9px;color:var(--champagne); }
+    .z-hero-tile h4 { font-family:"Playfair Display",serif;font-size:22px;font-weight:500;margin:7px 0 6px; }
+    .z-hero-tile p { font-size:12px;opacity:.8;margin:0 0 14px;max-width:22ch; }
+    .z-hero-tile .z-btn { min-height:38px;padding:0 18px;font-size:10px;background:white;color:var(--brown);border-color:white; }
+
+    /* BANNER ROW — centered uppercase title + 2 large cards, matching KITEA's section under the hero */
+    .z-banner-head { text-align:center;padding:50px 0 25px; }
+    .z-banner-head h2 {
+      font-family:"Playfair Display",serif;
+      text-transform:uppercase;
+      letter-spacing:1px;
+      font-size:clamp(20px,2.4vw,26px);
+      font-weight:600;
+      color:var(--brown);
+      margin:0;
+    }
+    .z-banner-row { display:grid;grid-template-columns:1fr 1fr;gap:16px; }
+    .z-banner-card {
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      min-height:300px;
+      display:flex;
+      align-items:flex-end;
+      padding:40px;
+      color:white;
+    }
+    .z-banner-card::before { content:"";position:absolute;inset:0;z-index:-1; }
+    .z-banner-card.tone-c::before { background:linear-gradient(150deg,#5c4536,#2a1b15); }
+    .z-banner-card.tone-d::before { background:linear-gradient(150deg,#c7b8a2,#977a53); }
+    .z-banner-card h3 { font-family:"Playfair Display",serif;font-size:clamp(22px,2.6vw,30px);font-weight:500;margin:0 0 16px; }
+    /* PROMO PANEL + PRODUCT ROW — matching KITEA's "Petit prix" + in-stock product row */
+    .z-promo-row2 { display:grid;grid-template-columns:1fr 2.2fr;gap:16px; }
+    .z-promo-panel { background:var(--brown);color:white;padding:36px;display:flex;flex-direction:column;justify-content:center; }
+    .z-promo-panel h3 { font-family:"Playfair Display",serif;font-size:24px;font-weight:500;margin:0 0 10px; }
+    .z-promo-panel p { font-size:13px;color:#e5dcd3;margin:0 0 16px;line-height:1.6; }
+    .z-promo-panel a { font-size:12px;text-decoration:underline;font-weight:600;color:white; }
+    .z-stock-row { display:grid;grid-template-columns:repeat(3,1fr);gap:16px; }
+    .z-stock-card .z-ph { aspect-ratio:1/.82;border-radius:8px;background:#f2f0ec;display:flex;align-items:center;justify-content:center;margin-bottom:14px; }
+    .z-stock-card .z-ph svg { width:36%;height:36%;color:var(--walnut);opacity:.55; }
+    .z-stock-card h4 { font-size:13px;font-weight:500;margin:12px 0 4px;line-height:1.4; }
+    .z-stock-card .z-dims { font-size:11px;color:var(--muted);margin:0 0 8px;display:block; }
+    .z-stock-card .z-price { font-size:19px; }
+    .z-promo-circle {
+      width:140px;height:140px;border-radius:50%;background:white;color:var(--brown);
+      display:flex;align-items:center;justify-content:center;text-align:center;
+      font-family:"Playfair Display",serif;font-weight:700;font-size:13px;line-height:1.3;
+      margin-bottom:22px;padding:10px;
+    }
+
+    /* TABBED PRODUCT CAROUSEL — pill tabs + scroll row + progress bar, matching KITEA's themed-deal rows */
+    .z-tabs { display:flex;justify-content:center;gap:12px;margin-bottom:34px;flex-wrap:wrap; }
+    .z-tab {
+      border:1px solid var(--brown);background:transparent;color:var(--brown);
+      padding:10px 22px;border-radius:999px;font-size:11px;font-weight:700;
+      text-transform:uppercase;letter-spacing:.5px;
+    }
+    .z-tab.is-active { background:var(--brown);color:white; }
+    .z-scroll-row { position:relative; }
+    .z-scroll-track { display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px; }
+    .z-scroll-track > .z-stock-card { flex:0 0 auto;width:min(250px,70vw);scroll-snap-align:start; }
+    .z-scroll-progress { height:2px;background:var(--border);margin-top:22px;position:relative; }
+    .z-scroll-bar { position:absolute;left:0;top:0;bottom:0;width:25%;background:var(--brown); }
+    .z-scroll-arrow {
+      position:absolute;top:34%;width:40px;height:40px;border-radius:50%;
+      background:var(--dark);color:white;display:flex;align-items:center;justify-content:center;
+      border:0;font-size:16px;z-index:2;cursor:pointer;
+    }
+    .z-scroll-arrow.prev { left:-18px; }
+    .z-scroll-arrow.next { right:-18px; }
+    @media(max-width:900px) { .z-scroll-arrow { display:none; } }
+
+    /* CATÉGORIES DU MOMENT — spaced heading + "Voir plus", 4 light-grey cards, photo-top / name / underlined link */
+    .z-cat2-head { display:flex;align-items:baseline;justify-content:space-between;margin-bottom:30px; }
+    .z-cat2-head h2 { font-family:"Playfair Display",serif;text-transform:uppercase;letter-spacing:2px;font-size:clamp(18px,2vw,22px);font-weight:600;color:var(--brown);margin:0; }
+    .z-cat2-head a { font-size:13px;text-decoration:underline;font-weight:600; }
+    .z-cat2-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:18px; }
+    .z-cat2-card { background:#f2f0ec;border-radius:10px;overflow:hidden;padding:22px 22px 26px; }
+    .z-cat2-card .z-ph { aspect-ratio:1/.85;border-radius:8px;margin-bottom:18px;display:flex;align-items:center;justify-content:center;background:linear-gradient(155deg,var(--beige),#fff); }
+    .z-cat2-card .z-ph svg { width:40%;height:40%;color:var(--walnut);opacity:.55; }
+    .z-cat2-card h3 { font-size:19px;font-weight:600;margin:0 0 8px; }
+    .z-cat2-card span { font-size:12px;text-decoration:underline;font-weight:600; }
+
+    @media(max-width:1000px) {
+      .z-cat2-grid { grid-template-columns:repeat(2,1fr); }
+      .z-stock-row { grid-template-columns:repeat(2,1fr); }
+      .z-promo-row2 { grid-template-columns:1fr; }
+    }
+    @media(max-width:700px) {
+      .z-hero-grid { grid-template-columns:1fr; }
+      .z-hero-side { grid-template-rows:1fr 1fr; }
+      .z-banner-row { grid-template-columns:1fr; }
+      .z-cat2-grid { grid-template-columns:1fr; }
+      .z-stock-row { grid-template-columns:1fr; }
+      .z-cat2-head { flex-direction:column;align-items:flex-start;gap:8px; }
+    }
+    .z-eyebrow {
+      font-size:11px;
+      letter-spacing:3px;
+      text-transform:uppercase;
+      margin-bottom:22px;
+    }
+    .z-hero h1 {
+      font-family:"Playfair Display",serif;
+      font-size:clamp(44px,6vw,78px);
+      line-height:1.06;
+      font-weight:500;
+      margin:0 0 22px;
+    }
+    .z-hero p {
+      font-size:15px;
+      line-height:1.8;
+      max-width:440px;
+      margin-bottom:32px;
+    }
+    .z-btn {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:49px;
+      padding:0 29px;
+      background:var(--brown);
+      color:white;
+      border:1px solid var(--brown);
+      text-transform:uppercase;
+      letter-spacing:1px;
+      font-size:11px;
+      font-weight:600;
+      transition:.25s;
+    }
+    .z-btn:hover { background:var(--champagne);border-color:var(--champagne); }
+    .z-btn-light { background:white;color:var(--brown);border-color:white; }
+
+    /* PROMOTION */
+    .z-promo-strip {
+      padding:19px 0;
+      background:var(--ivory);
+      text-align:center;
+      font-size:12px;
+      letter-spacing:1px;
+      text-transform:uppercase;
+    }
+    .z-promo-strip strong { color:var(--walnut); }
+
+    /* SECTIONS */
+    .z-section { padding:78px 0; }
+    .z-section-head {
+      text-align:center;
+      margin-bottom:38px;
+    }
+    .z-section-head small {
+      color:var(--champagne);
+      letter-spacing:2px;
+      font-size:10px;
+      text-transform:uppercase;
+    }
+    .z-section-head h2 {
+      font-family:"Playfair Display",serif;
+      font-size:clamp(30px,4vw,43px);
+      font-weight:500;
+      margin:12px 0;
+    }
+    .z-section-head p {
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* ASYMMETRIC CATEGORIES */
+    .z-category-grid {
+      display:grid;
+      grid-template-columns:1.25fr .85fr;
+      grid-template-rows:290px 290px;
+      gap:17px;
+    }
+    .z-category-card {
+      position:relative;
+      overflow:hidden;
+      color:white;
+      background:#ddd;
+    }
+    .z-category-card:nth-child(2),
+    .z-category-card:nth-child(3) { min-height:290px; }
+    .z-category-card img {
+      width:100%;
+      height:100%;
+      transition:transform .7s;
+    }
+    .z-category-card:hover img { transform:scale(1.055); }
+    .z-category-card::after {
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(0deg,#171615a6,transparent 70%);
+    }
+    .z-category-info {
+      position:absolute;
+      bottom:28px;
+      left:30px;
+      z-index:2;
+    }
+    .z-category-info small {
+      letter-spacing:2px;
+      text-transform:uppercase;
+      font-size:10px;
+    }
+    .z-category-info h3 {
+      font-family:"Playfair Display",serif;
+      font-size:32px;
+      margin:9px 0 13px;
+      font-weight:500;
+    }
+    .z-category-info span {
+      font-size:10px;
+      letter-spacing:1.5px;
+      text-transform:uppercase;
+      border-bottom:1px solid white;
+      padding-bottom:6px;
+    }
+
+    /* PRODUCT CARDS */
+    .z-products {
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:20px;
+    }
+    .z-product-image {
+      position:relative;
+      overflow:hidden;
+      aspect-ratio: .83;
+      background:var(--ivory);
+    }
+    .z-product-image img {
+      height:100%;
+      transition:transform .5s;
+    }
+    .z-product-image .z-ph {
+      position:relative;
+      width:100%;height:100%;
+      display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(155deg,var(--beige),var(--ivory));
+    }
+    .z-product-image .z-ph svg { width:32%;height:32%;color:var(--walnut);opacity:.6; }
+    .z-product-card:hover .z-product-image img { transform:scale(1.04); }
+    .z-product-tag {
+      position:absolute;
+      top:12px;
+      left:12px;
+      background:white;
+      padding:7px 10px;
+      font-size:9px;
+      text-transform:uppercase;
+      letter-spacing:1px;
+    }
+    .z-wishlist {
+      position:absolute;
+      top:10px;
+      right:10px;
+      background:white;
+      border:0;
+      border-radius:50%;
+      width:36px;height:36px;
+      font-size:18px;
+    }
+    .z-product-info { padding:15px 2px; }
+    .z-product-info h3 {
+      font-size:13px;
+      font-weight:500;
+      margin:0 0 9px;
+    }
+    .z-price { font-size:14px;font-weight:700;color:var(--brown); }
+    .z-old-price {
+      color:#999;
+      text-decoration:line-through;
+      font-size:12px;
+      margin-left:8px;
+    }
+    .z-add {
+      width:100%;
+      margin-top:13px;
+      height:40px;
+      background:white;
+      border:1px solid var(--brown);
+      color:var(--brown);
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:1px;
+    }
+    .z-add:hover { background:var(--brown);color:white; }
+
+    /* WIDE EDITORIAL */
+    .z-editorial {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      min-height:440px;
+      background:var(--ivory);
+    }
+    .z-editorial img { height:100%;min-height:440px; }
+    .z-editorial-content {
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:flex-start;
+      padding:65px 12%;
+    }
+    .z-editorial-content small {
+      color:var(--champagne);
+      text-transform:uppercase;
+      letter-spacing:2px;
+      font-size:10px;
+    }
+    .z-editorial-content h2 {
+      font-family:"Playfair Display",serif;
+      font-size:clamp(35px,4vw,52px);
+      font-weight:500;
+      line-height:1.15;
+    }
+    .z-editorial-content p {
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.9;
+      margin-bottom:25px;
+    }
+
+    /* BENEFITS */
+    .z-benefits {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      border-top:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+      padding:30px 0;
+      gap:20px;
+    }
+    .z-benefit { text-align:center; }
+    .z-benefit strong {
+      display:block;
+      font-family:"Playfair Display",serif;
+      font-size:18px;
+      margin-bottom:8px;
+    }
+    .z-benefit span { color:var(--muted);font-size:11px; }
+
+    /* NEWSLETTER */
+    .z-newsletter {
+      background:var(--brown);
+      color:white;
+      text-align:center;
+      padding:70px 20px;
+    }
+    .z-newsletter h2 {
+      font-family:"Playfair Display",serif;
+      font-size:38px;
+      font-weight:500;
+      margin:0 0 12px;
+    }
+    .z-newsletter p { color:#e5dcd3;font-size:13px; }
+    .z-newsletter-form {
+      display:flex;
+      max-width:470px;
+      margin:28px auto 0;
+    }
+    .z-newsletter-form input {
+      flex:1;
+      min-width:0;
+      height:48px;
+      padding:0 15px;
+      border:0;
+    }
+    .z-newsletter-form button {
+      background:var(--champagne);
+      color:white;
+      border:0;
+      padding:0 22px;
+      text-transform:uppercase;
+      font-size:10px;
+      letter-spacing:1px;
+    }
+
+    /* FOOTER */
+    .z-footer {
+      background:#171615;
+      color:white;
+      padding:60px 0 25px;
+    }
+    .z-footer-grid {
+      display:grid;
+      grid-template-columns:1.5fr 1fr 1fr 1fr;
+      gap:40px;
+      padding-bottom:45px;
+    }
+    .z-footer .z-logo { color:white; }
+    .z-footer p { color:#aaa29a;font-size:12px;line-height:1.9;max-width:300px; }
+    .z-footer h4 {
+      font-size:11px;
+      letter-spacing:1px;
+      text-transform:uppercase;
+      margin:8px 0 20px;
+    }
+    .z-footer a {
+      display:block;
+      color:#aaa29a;
+      font-size:12px;
+      margin:13px 0;
+    }
+    .z-footer a:hover { color:white; }
+    .z-footer-bottom {
+      border-top:1px solid #403b37;
+      padding-top:22px;
+      display:flex;
+      justify-content:space-between;
+      color:#aaa29a;
+      font-size:10px;
+    }
+    .z-mobile-nav { display:none; }
+
+    @media(max-width:1000px) {
+      .z-header-main { grid-template-columns:1fr 2fr 1fr; }
+      .z-nav-inner { gap:17px; }
+      .z-nav-item { font-size:10px; }
+      .z-hero { min-height:490px; }
+      .z-category-grid { grid-template-rows:240px 240px; }
+      .z-category-info h3 { font-size:25px; }
+      .z-footer-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media(max-width:700px) {
+      .z-container { width:calc(100% - 32px); }
+      .z-header-main {
+        min-height:68px;
+        display:flex;
+        justify-content:space-between;
+        gap:12px;
+      }
+      .z-logo { font-size:25px;letter-spacing:3px; }
+      .z-search { display:none; }
+      .z-actions { gap:12px; }
+      .z-action { font-size:0; }
+      .z-action span { font-size:19px; }
+      .z-mobile-toggle {
+        display:block;
+        border:0;
+        background:none;
+        color:var(--brown);
+        font-size:23px;
+      }
+      .z-nav { display:none; }
+      .z-nav.z-open {
+        display:block;
+        position:absolute;
+        top:100%;
+        left:0;
+        right:0;
+        background:white;
+        padding:10px 20px 20px;
+        max-height:75vh;
+        overflow:auto;
+      }
+      .z-nav-inner { display:flex;flex-direction:column;align-items:stretch;gap:0; }
+      .z-nav-item { height:auto;min-height:44px;border-bottom:1px solid var(--border); }
+      .z-mega { display:none!important; }
+      .z-hero {
+        min-height:510px;
+        background-position:60% center;
+      }
+      .z-hero-content { padding:55px 0; }
+      .z-hero h1 { font-size:47px; }
+      .z-hero p { font-size:13px; }
+      .z-section { padding:52px 0; }
+      .z-category-grid {
+        grid-template-columns:1fr 1fr;
+        grid-template-rows:190px 190px;
+        gap:9px;
+      }
+      .z-category-info { left:13px;bottom:16px; }
+      .z-category-info h3 { font-size:18px;margin:6px 0; }
+      .z-category-info small { font-size:8px; }
+      .z-category-info span { font-size:8px; }
+      .z-products { grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+      .z-product-info h3 { font-size:11px; }
+      .z-editorial { grid-template-columns:1fr; }
+      .z-editorial img { min-height:270px;height:270px; }
+      .z-editorial-content { padding:40px 25px; }
+      .z-benefits { grid-template-columns:repeat(2,1fr);gap:25px 10px; }
+      .z-newsletter h2 { font-size:30px; }
+      .z-footer-grid { grid-template-columns:1fr 1fr;gap:25px; }
+      .z-footer-grid > div:first-child { grid-column:1/-1; }
+      .z-footer-bottom { flex-direction:column;gap:10px; }
+    }
+    @media(max-width:380px) {
+      .z-category-grid { grid-template-columns:1fr;grid-template-rows:repeat(4,220px); }
+    }
+  </style>
 </head>
+
 <body>
-<a class="skip-link" href="#main"><span class="i18n-fr">Aller au contenu</span><span class="i18n-ar">الانتقال إلى المحتوى</span></a>
-<div class="notice-banner">
-  <span class="i18n-fr">Aperçu de la nouvelle collection ZELLORA — précommandes bientôt disponibles.</span>
-  <span class="i18n-ar">معاينة مجموعة زيلورا الجديدة — الطلبات المسبقة متاحة قريباً.</span>
+
+<div class="z-announcement">
+  L'univers ZELLORA — Découvrez notre sélection mobilier &amp; décoration
 </div>
 
-<header class="site-header">
-  <div class="container">
-    <a href="index.html" class="logo" aria-label="ZELLORA — accueil">
-      <svg class="logo-mark" viewBox="0 0 100 100"><path d="M30,86 L30,40 A20,20 0 0 1 70,40 L70,86" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path class="seat" d="M42,86 L42,60 M58,86 L58,60 M42,68 L58,68" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
-      <span class="logo-word i18n-fr">Zellora</span><span class="logo-word i18n-ar">زيلورا</span>
-    </a>
-    <nav class="nav-main" aria-label="Navigation principale">
-      <a href="salon.html"><span class="i18n-fr">Salon</span><span class="i18n-ar">الصالون</span></a>
-      <a href="salle-a-manger.html"><span class="i18n-fr">Salle à manger</span><span class="i18n-ar">غرفة الطعام</span></a>
-      <a href="chambre.html"><span class="i18n-fr">Chambre</span><span class="i18n-ar">غرفة النوم</span></a>
-      <a href="decoration.html"><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></a>
-      <a href="a-propos.html"><span class="i18n-fr">À propos</span><span class="i18n-ar">من نحن</span></a>
-    </nav>
-    <div class="header-actions">
-      <button class="icon-btn" id="zl-search-toggle" aria-label="Rechercher"><svg class="icon"><use href="#i-search"></use></svg></button>
-      <button class="icon-btn" data-open-wishlist aria-label="Liste d'envies" style="position:relative">
-        <svg class="icon"><use href="#i-heart"></use></svg>
-        <span class="count-badge" data-badge="wishlist" hidden>0</span>
+<header class="z-header">
+  <div class="z-container z-header-main">
+    <button class="z-mobile-toggle" id="zMobileToggle" aria-label="Ouvrir le menu">☰</button>
+    <a href="index.html" class="z-logo">ZELLORA</a>
+
+    <form class="z-search" id="zSearch">
+      <input id="zSearchInput" type="search" placeholder="Que recherchez-vous ?" autocomplete="off">
+      <button type="submit" aria-label="Rechercher">⌕</button>
+      <div class="z-search-results" id="zSearchResults"></div>
+    </form>
+
+    <div class="z-actions">
+      <button class="z-action" aria-label="Compte" onclick="location.href='contact.html'">
+        <span>♙</span>Compte
       </button>
-      <button class="icon-btn" data-open-cart aria-label="Panier" style="position:relative">
-        <svg class="icon"><use href="#i-bag"></use></svg>
-        <span class="count-badge" data-badge="cart" hidden>0</span>
+      <button class="z-action" id="zWishlistBtn" aria-label="Favoris">
+        <span>♡</span>Favoris
+        <b class="z-cart-count" data-badge="wishlist" hidden>0</b>
       </button>
-      <button class="lang-btn" data-lang-toggle data-lang-label>العربية</button>
-      <button class="nav-toggle icon-btn" id="zl-nav-toggle" aria-label="Menu"><svg class="icon"><use href="#i-menu"></use></svg></button>
+      <button class="z-action" aria-label="Panier" onclick="location.href='panier.html'">
+        <span>♧</span>Panier
+        <b class="z-cart-count" id="zCartCount" data-badge="cart" hidden>0</b>
+      </button>
     </div>
   </div>
-  <div class="search-panel" id="zl-search-panel">
-    <div class="container">
-      <input type="search" class="search-input" id="zl-search-input" placeholder="Rechercher un canapé, un vase…" aria-label="Rechercher un produit">
-      <div class="search-results" id="zl-search-results"></div>
+
+  <nav class="z-nav" id="zNav">
+    <div class="z-container z-nav-inner">
+
+      <div class="z-nav-item">
+        <a href="salon.html">Salon &amp; séjour</a>
+        <div class="z-mega">
+          <div class="z-container z-mega-grid">
+            <div><h4>Salon</h4><a href="salon.html">Canapés</a><a href="salon.html">Fauteuils</a><a href="salon.html">Tables basses</a><a href="salon.html">Meubles TV</a></div>
+            <div><h4>Séjour</h4><a href="salon.html">Tables de séjour</a><a href="salon.html">Consoles</a><a href="salon.html">Étagères</a></div>
+            <div><h4>Décoration</h4><a href="decoration.html">Miroirs</a><a href="luminaires.html">Luminaires</a><a href="decoration.html">Objets déco</a></div>
+            <div><h4>Inspirations</h4><a href="collection-moderne.html">Collections</a><a href="#nouveautes">Nouveautés</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="z-nav-item">
+        <a href="salle-a-manger.html">Salle à manger</a>
+        <div class="z-mega">
+          <div class="z-container z-mega-grid">
+            <div><h4>Tables</h4><a href="salle-a-manger.html">Tables à manger</a><a href="salle-a-manger.html">Tables extensibles</a></div>
+            <div><h4>Assises</h4><a href="salle-a-manger.html">Chaises</a><a href="salle-a-manger.html">Tabourets</a></div>
+            <div><h4>Rangement</h4><a href="salle-a-manger.html">Buffets</a><a href="salle-a-manger.html">Vitrines</a></div>
+            <div><h4>Décoration</h4><a href="luminaires.html">Luminaires</a><a href="decoration.html">Miroirs</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="z-nav-item"><a href="chambre.html">Chambre</a></div>
+      <div class="z-nav-item"><a href="salon.html">Mobilier</a></div>
+      <div class="z-nav-item"><a href="decoration.html">Décoration</a></div>
+      <div class="z-nav-item"><a href="#nouveautes">Nouveautés</a></div>
+      <div class="z-nav-item"><a href="collection-moderne.html">Collections</a></div>
     </div>
-  </div>
-  <nav class="mobile-nav" id="zl-mobile-nav" aria-label="Navigation mobile">
-    <a href="salon.html"><span class="i18n-fr">Salon</span><span class="i18n-ar">الصالون</span></a>
-    <a href="salle-a-manger.html"><span class="i18n-fr">Salle à manger</span><span class="i18n-ar">غرفة الطعام</span></a>
-    <a href="chambre.html"><span class="i18n-fr">Chambre</span><span class="i18n-ar">غرفة النوم</span></a>
-    <a href="luminaires.html"><span class="i18n-fr">Luminaires</span><span class="i18n-ar">الإنارة</span></a>
-    <a href="decoration.html"><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></a>
-    <a href="a-propos.html"><span class="i18n-fr">À propos</span><span class="i18n-ar">من نحن</span></a>
-    <a href="contact.html"><span class="i18n-fr">Contact</span><span class="i18n-ar">اتصل بنا</span></a>
   </nav>
 </header>
 
-<main id="main">
-  <section class="hero">
-    <div class="container">
-      <p class="eyebrow i18n-fr">L'âme marocaine, l'élégance contemporaine</p>
-      <p class="eyebrow i18n-ar">الروح المغربية، الأناقة المعاصرة</p>
-      <h1><span class="i18n-fr">Il y a toujours une place.</span><span class="i18n-ar">كاين ديما بلاصة.</span></h1>
-      <p class="lede i18n-fr">Des meubles pour vivre bien et recevoir simplement.</p>
-      <p class="lede i18n-ar">أثاث لنعيش بشكل جيد ونستقبل الضيوف ببساطة.</p>
-      <p class="arabic-line">كاين ديما بلاصة</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="salon.html"><span class="i18n-fr">Trouver l'idée pour mon salon</span><span class="i18n-ar">ابحث عن فكرة لصالونك</span></a>
-        <a class="btn btn-outline" style="border-color:var(--ivory);color:var(--ivory)" href="a-propos.html"><span class="i18n-fr">Découvrir la marque</span><span class="i18n-ar">اكتشف العلامة</span></a>
-      </div>
-    </div>
-  </section>
+<main>
 
-  <section class="section-tight">
-    <div class="container">
-      <div class="trust-strip">
-        <div class="trust-item">
-          <svg class="icon"><use href="#i-maison"></use></svg>
-          <div>
-            <h4 class="i18n-fr">Livraison à domicile</h4><h4 class="i18n-ar">التوصيل للمنزل</h4>
-            <p class="i18n-fr">Partout au Maroc, sur demande.</p><p class="i18n-ar">في جميع أنحاء المغرب، عند الطلب.</p>
-          </div>
-        </div>
-        <div class="trust-item">
-          <svg class="icon"><use href="#i-whatsapp"></use></svg>
-          <div>
-            <h4 class="i18n-fr">Conseil personnalisé</h4><h4 class="i18n-ar">نصيحة شخصية</h4>
-            <p class="i18n-fr">Une question ? Écrivez-nous sur WhatsApp.</p><p class="i18n-ar">سؤال؟ راسلونا على واتساب.</p>
-          </div>
-        </div>
-        <div class="trust-item">
-          <svg class="icon"><use href="#i-mesures"></use></svg>
-          <div>
-            <h4 class="i18n-fr">Mesures sur mesure</h4><h4 class="i18n-ar">مقاسات حسب الطلب</h4>
-            <p class="i18n-fr">On vous aide à trouver la bonne taille.</p><p class="i18n-ar">نساعدكم على إيجاد المقاس المناسب.</p>
-          </div>
-        </div>
-        <div class="trust-item">
-          <svg class="icon"><use href="#i-check"></use></svg>
-          <div>
-            <h4 class="i18n-fr">Fait avec soin</h4><h4 class="i18n-ar">صنع بعناية</h4>
-            <p class="i18n-fr">Matières choisies, finitions artisanales.</p><p class="i18n-ar">مواد مختارة، لمسات حرفية.</p>
-          </div>
+  <div class="z-container">
+    <div class="z-hero-grid">
+      <div class="z-hero">
+        <div class="z-hero-content">
+          <div class="z-eyebrow">ZELLORA — Collection intérieure</div>
+          <h1>L'art de vivre<br>autrement.</h1>
+          <p>Découvrez une sélection de mobilier et de décoration pour créer des espaces qui vous ressemblent.</p>
+          <a href="collection-moderne.html" class="z-btn z-btn-light">Découvrir</a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="section-tight" style="background:var(--ivory-soft)">
-    <div class="container">
-      <h2 class="center i18n-fr" style="max-width:22ch">Une pièce à la fois</h2>
-      <h2 class="center i18n-ar" style="max-width:22ch">غرفة تلو الأخرى</h2>
-      <div class="grid-5" style="margin-top:var(--space-6)">
-        <a class="room-link" href="salon.html"><svg class="icon"><use href="#i-canape"></use></svg><span class="i18n-fr">Salon</span><span class="i18n-ar">الصالون</span></a>
-        <a class="room-link" href="salle-a-manger.html"><svg class="icon"><use href="#i-table"></use></svg><span class="i18n-fr">Salle à manger</span><span class="i18n-ar">غرفة الطعام</span></a>
-        <a class="room-link" href="chambre.html"><svg class="icon"><use href="#i-lit"></use></svg><span class="i18n-fr">Chambre</span><span class="i18n-ar">غرفة النوم</span></a>
-        <a class="room-link" href="luminaires.html"><svg class="icon"><use href="#i-lampe"></use></svg><span class="i18n-fr">Luminaires</span><span class="i18n-ar">الإنارة</span></a>
-        <a class="room-link" href="decoration.html"><svg class="icon"><use href="#i-vase"></use></svg><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="p-row" style="align-items:flex-end;margin-bottom:var(--space-6)">
-        <div>
-          <h2 class="i18n-fr">Pièces du moment</h2>
-          <h2 class="i18n-ar">قطع هذه اللحظة</h2>
-        </div>
-        <a class="btn-ghost i18n-fr" href="salon.html">Voir le catalogue</a>
-        <a class="btn-ghost i18n-ar" href="salon.html">عرض الكتالوج</a>
-      </div>
-      <div class="carousel-wrap">
-        <button class="carousel-btn prev" id="zl-feat-prev" aria-label="Précédent" type="button"><svg class="icon"><use href="#i-chevron"></use></svg></button>
-        <div class="carousel-track" id="zl-featured-grid"></div>
-        <button class="carousel-btn next" id="zl-feat-next" aria-label="Suivant" type="button"><svg class="icon"><use href="#i-chevron"></use></svg></button>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-tight">
-    <div class="container">
-      <div class="promo-row">
-        <a class="promo-tile ph-5" href="collection-fusion.html">
+      <div class="z-hero-side">
+        <a class="z-hero-tile tone-a" href="collection-moderne.html">
           <div>
-            <p class="eyebrow i18n-fr" style="color:var(--walnut)">Nouvelle collection</p>
-            <p class="eyebrow i18n-ar" style="color:var(--walnut)">مجموعة جديدة</p>
-            <h3 class="i18n-fr">Décoration &amp; Fusion</h3>
-            <h3 class="i18n-ar">ديكور وانصهار</h3>
-            <p class="i18n-fr">70% calme, 20% Maroc, 10% signature.</p>
-            <p class="i18n-ar">70% هدوء، 20% مغرب، 10% توقيع.</p>
-            <span class="btn-ghost i18n-fr">Découvrir</span><span class="btn-ghost i18n-ar">اكتشف</span>
+            <small>Collection</small>
+            <h4>Moderne</h4>
+            <p>Architecture nette, lumière naturelle.</p>
+            <span class="z-btn">Découvrir</span>
           </div>
         </a>
-        <a class="promo-tile ph-4" style="color:var(--ivory)" href="https://wa.me/212600000000" target="_blank" rel="noopener">
+        <a class="z-hero-tile tone-b" href="collection-fusion.html">
           <div>
-            <p class="eyebrow i18n-fr" style="color:var(--bronze)">Besoin d'aide ?</p>
-            <p class="eyebrow i18n-ar" style="color:var(--bronze)">تحتاجون مساعدة؟</p>
-            <h3 class="i18n-fr" style="color:var(--ivory)">Parlez à ZELLORA</h3>
-            <h3 class="i18n-ar" style="color:var(--ivory)">تحدثوا مع زيلورا</h3>
-            <p class="i18n-fr" style="color:var(--ivory);opacity:.85">Un conseil, une mesure, une idée : écrivez-nous sur WhatsApp.</p>
-            <p class="i18n-ar" style="color:var(--ivory);opacity:.85">نصيحة أو مقاس أو فكرة: راسلونا على واتساب.</p>
-            <span class="btn-ghost i18n-fr" style="color:var(--ivory)">Écrire sur WhatsApp</span><span class="btn-ghost i18n-ar" style="color:var(--ivory)">راسلونا</span>
+            <small>Collection</small>
+            <h4>Décoration &amp; Fusion</h4>
+            <p>70% calme, 20% Maroc, 10% signature.</p>
+            <span class="z-btn">Découvrir</span>
           </div>
         </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <h2 class="center i18n-fr" style="max-width:20ch">Trois façons d'habiter chez ZELLORA</h2>
-      <h2 class="center i18n-ar" style="max-width:20ch">ثلاث طرق للعيش مع زيلورا</h2>
-      <div class="grid-3" style="margin-top:var(--space-6)">
-        <a class="feature-card ph-1" href="collection-moderne.html">
-          <div class="card-body">
-            <h3><span class="i18n-fr">Moderne</span><span class="i18n-ar">عصري</span></h3>
-            <p class="i18n-fr">Architecture nette, lumière naturelle.</p>
-            <p class="i18n-ar">عمارة نظيفة، ضوء طبيعي.</p>
-          </div>
-        </a>
-        <a class="feature-card ph-2" href="collection-traditionnel.html">
-          <div class="card-body">
-            <h3><span class="i18n-fr">Traditionnel</span><span class="i18n-ar">تقليدي</span></h3>
-            <p class="i18n-fr">Chaleureux, artisanal, vraiment marocain.</p>
-            <p class="i18n-ar">دافئ، حرفي، مغربي بامتياز.</p>
-          </div>
-        </a>
-        <a class="feature-card ph-3" href="collection-fusion.html">
-          <div class="card-body">
-            <h3><span class="i18n-fr">Décoration &amp; Fusion</span><span class="i18n-ar">ديكور وانصهار</span></h3>
-            <p class="i18n-fr">70% calme, 20% Maroc, 10% signature.</p>
-            <p class="i18n-ar">70% هدوء، 20% مغرب، 10% توقيع.</p>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" style="background:var(--espresso);color:var(--ivory)">
-    <div class="container two-col">
-      <div>
-        <p class="eyebrow" style="color:var(--bronze)">ZELLORA</p>
-        <h2 style="color:var(--ivory)" class="i18n-fr">L'âme marocaine, l'élégance contemporaine.</h2>
-        <h2 style="color:var(--ivory)" class="i18n-ar">الروح المغربية، الأناقة المعاصرة.</h2>
-        <p class="i18n-fr" style="opacity:.85">ZELLORA aide les familles à créer des maisons belles, accueillantes et confortables. Nos pièces mêlent le vocabulaire marocain — l'arche, le zellige, la main de l'artisan — à des lignes résolument contemporaines.</p>
-        <p class="i18n-ar" style="opacity:.85">تساعد زيلورا العائلات على تأسيس منازل جميلة ومرحبة ومريحة. تمزج قطعنا بين اللغة المغربية — القوس، الزليج، لمسة الحرفي — وخطوط عصرية بامتياز.</p>
-        <p class="arabic-line" style="color:var(--bronze)">كاين ديما بلاصة</p>
-        <a class="btn btn-outline" style="border-color:var(--ivory);color:var(--ivory);margin-top:var(--space-4)" href="a-propos.html"><span class="i18n-fr">Notre histoire</span><span class="i18n-ar">قصتنا</span></a>
-      </div>
-      <div class="ph-shot" style="aspect-ratio:1/1;background:linear-gradient(155deg,var(--walnut),var(--espresso))"><svg class="icon icon-xl" style="color:var(--bronze);opacity:.6"><use href="#i-maison"></use></svg></div>
-    </div>
-  </section>
-
-  <section class="section-tight">
-    <div class="container center" style="max-width:40rem">
-      <h2 class="i18n-fr">Des meubles pour vivre bien et recevoir simplement</h2>
-      <h2 class="i18n-ar">أثاث لنعيش بشكل جيد ونستقبل الضيوف ببساطة</h2>
-      <p class="lede center i18n-fr">Une question, un moment humain, une place qui vous attend déjà.</p>
-      <p class="lede center i18n-ar">سؤال واحد، لحظة إنسانية، ومكان ينتظركم بالفعل.</p>
-      <a class="btn btn-primary" href="contact.html" style="margin-top:var(--space-4)"><span class="i18n-fr">Nous écrire</span><span class="i18n-ar">راسلونا</span></a>
-    </div>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="container footer-grid">
-    <div>
-      <a href="index.html" class="logo logo--reversed" aria-label="ZELLORA">
-        <svg class="logo-mark" viewBox="0 0 100 100"><path d="M30,86 L30,40 A20,20 0 0 1 70,40 L70,86" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path class="seat" d="M42,86 L42,60 M58,86 L58,60 M42,68 L58,68" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
-        <span class="logo-word i18n-fr">Zellora</span><span class="logo-word i18n-ar">زيلورا</span>
-      </a>
-      <p style="margin-top:var(--space-4)" class="i18n-fr">L'âme marocaine, l'élégance contemporaine.</p>
-      <p style="margin-top:var(--space-4)" class="i18n-ar">الروح المغربية، الأناقة المعاصرة.</p>
-      <div class="social-row" aria-label="Réseaux sociaux">
-        <a href="#" aria-label="Instagram">IG</a>
-        <a href="#" aria-label="Facebook">FB</a>
-      </div>
-    </div>
-    <div>
-      <h4 class="i18n-fr">Collections</h4><h4 class="i18n-ar">المجموعات</h4>
-      <div class="footer-links">
-        <a href="collection-moderne.html"><span class="i18n-fr">Moderne</span><span class="i18n-ar">عصري</span></a>
-        <a href="collection-traditionnel.html"><span class="i18n-fr">Traditionnel</span><span class="i18n-ar">تقليدي</span></a>
-        <a href="collection-fusion.html"><span class="i18n-fr">Décoration &amp; Fusion</span><span class="i18n-ar">ديكور وانصهار</span></a>
-      </div>
-    </div>
-    <div>
-      <h4 class="i18n-fr">Catalogue</h4><h4 class="i18n-ar">الكتالوج</h4>
-      <div class="footer-links">
-        <a href="salon.html"><span class="i18n-fr">Salon</span><span class="i18n-ar">الصالون</span></a>
-        <a href="salle-a-manger.html"><span class="i18n-fr">Salle à manger</span><span class="i18n-ar">غرفة الطعام</span></a>
-        <a href="chambre.html"><span class="i18n-fr">Chambre</span><span class="i18n-ar">غرفة النوم</span></a>
-        <a href="luminaires.html"><span class="i18n-fr">Luminaires</span><span class="i18n-ar">الإنارة</span></a>
-        <a href="decoration.html"><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></a>
-      </div>
-    </div>
-    <div>
-      <h4 class="i18n-fr">Aide</h4><h4 class="i18n-ar">مساعدة</h4>
-      <div class="footer-links">
-        <a href="a-propos.html"><span class="i18n-fr">À propos</span><span class="i18n-ar">من نحن</span></a>
-        <a href="faq.html"><span class="i18n-fr">FAQ</span><span class="i18n-ar">الأسئلة الشائعة</span></a>
-        <a href="contact.html"><span class="i18n-fr">Contact</span><span class="i18n-ar">اتصل بنا</span></a>
-        <a href="panier.html"><span class="i18n-fr">Panier</span><span class="i18n-ar">السلة</span></a>
       </div>
     </div>
   </div>
-  <div class="container footer-bottom">
-    <span>© 2026 ZELLORA. <span class="i18n-fr">Tous droits réservés.</span><span class="i18n-ar">جميع الحقوق محفوظة.</span></span>
-    <span class="i18n-fr">Casablanca, Maroc</span><span class="i18n-ar">الدار البيضاء، المغرب</span>
+
+  <div class="z-promo-strip">
+    Explorez nos univers <strong>— mobilier, décoration &amp; inspirations</strong>
+  </div>
+
+  <section class="z-section">
+    <div class="z-container">
+      <div class="z-cat2-head">
+        <h2>Nos univers du moment</h2>
+        <a href="salon.html">Voir plus &gt;</a>
+      </div>
+      <div class="z-tabs" id="zTabs"></div>
+      <div class="z-scroll-row">
+        <button class="z-scroll-arrow prev" id="zTabsPrev" aria-label="Précédent" type="button">‹</button>
+        <div class="z-scroll-track" id="zTabsTrack"></div>
+        <button class="z-scroll-arrow next" id="zTabsNext" aria-label="Suivant" type="button">›</button>
+      </div>
+      <div class="z-scroll-progress"><div class="z-scroll-bar"></div></div>
+    </div>
+  </section>
+
+  <section class="z-section" style="background:var(--ivory)">
+    <div class="z-container">
+      <div class="z-cat2-head">
+        <h2>Les idées de la semaine</h2>
+        <a href="salon.html">Je découvre &gt;</a>
+      </div>
+      <div class="z-promo-row2">
+        <div class="z-promo-panel">
+          <div class="z-promo-circle">IDÉES<br>DE LA<br>SEMAINE</div>
+          <h3>Petites touches</h3>
+          <p>Chaque semaine, une sélection de pièces pour composer votre intérieur pas à pas.</p>
+          <a href="salon.html">J'en profite &gt;</a>
+        </div>
+        <div class="z-stock-row" id="zWeeklyPicks"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="z-section">
+    <div class="z-container">
+      <div class="z-cat2-head">
+        <h2>Catégories du moment</h2>
+        <a href="salon.html">Voir plus &gt;</a>
+      </div>
+      <div class="z-cat2-grid">
+        <a class="z-cat2-card" href="chambre.html">
+          <div class="z-ph"><svg class="icon"><use href="#i-lit"></use></svg></div>
+          <h3>Chambre</h3>
+          <span>Découvrir &gt;</span>
+        </a>
+        <a class="z-cat2-card" href="salon.html">
+          <div class="z-ph"><svg class="icon"><use href="#i-canape"></use></svg></div>
+          <h3>Salon et séjour</h3>
+          <span>Découvrir &gt;</span>
+        </a>
+        <a class="z-cat2-card" href="salle-a-manger.html">
+          <div class="z-ph"><svg class="icon"><use href="#i-table"></use></svg></div>
+          <h3>Salle à manger</h3>
+          <span>Découvrir &gt;</span>
+        </a>
+        <a class="z-cat2-card" href="decoration.html">
+          <div class="z-ph"><svg class="icon"><use href="#i-vase"></use></svg></div>
+          <h3>Décoration</h3>
+          <span>Découvrir &gt;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="z-section" style="background:var(--ivory)">
+    <div class="z-container">
+      <div class="z-section-head">
+        <small>Notre sélection</small>
+        <h2>Les pièces incontournables</h2>
+        <p>Une sélection de mobilier pour votre intérieur.</p>
+      </div>
+
+      <div class="z-products" id="zFeaturedProducts">
+        <p style="text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1">Chargement du catalogue…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="z-editorial">
+    <img src="https://images.unsplash.com/photo-1600210491369-e753d80a41f3?auto=format&fit=crop&w=1200&q=85" alt="Intérieur contemporain chaleureux">
+    <div class="z-editorial-content">
+      <small>L'univers ZELLORA</small>
+      <h2>Un intérieur.<br>Une signature.</h2>
+      <p>Des lignes intemporelles, des matières soigneusement choisies et une vision contemporaine de l'art de vivre.</p>
+      <a href="collection-moderne.html" class="z-btn">Explorer nos inspirations</a>
+    </div>
+  </section>
+
+  <section class="z-section" id="nouveautes">
+    <div class="z-container">
+      <div class="z-section-head">
+        <small>À découvrir</small>
+        <h2>Nos nouveautés</h2>
+        <p>Explorez les dernières pièces ajoutées à notre univers.</p>
+      </div>
+      <div class="z-products">
+        <a href="salle-a-manger.html" class="z-product-card">
+          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1604578762246-41134e37f9cc?auto=format&fit=crop&w=700&q=85" alt="Mobilier de salle à manger"></div>
+          <div class="z-product-info"><h3>Mobilier &amp; salle à manger</h3><span class="z-price">Explorer →</span></div>
+        </a>
+        <a href="salon.html" class="z-product-card">
+          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=700&q=85" alt="Salon"></div>
+          <div class="z-product-info"><h3>Salon contemporain</h3><span class="z-price">Explorer →</span></div>
+        </a>
+        <a href="chambre.html" class="z-product-card">
+          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=700&q=85" alt="Chambre"></div>
+          <div class="z-product-info"><h3>Univers chambre</h3><span class="z-price">Explorer →</span></div>
+        </a>
+        <a href="decoration.html" class="z-product-card">
+          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=700&q=85" alt="Décoration"></div>
+          <div class="z-product-info"><h3>Décoration intérieure</h3><span class="z-price">Explorer →</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="z-container">
+    <div class="z-benefits">
+      <div class="z-benefit"><strong>Notre sélection</strong><span>Des pièces choisies avec soin</span></div>
+      <div class="z-benefit"><strong>Notre univers</strong><span>Mobilier &amp; décoration</span></div>
+      <div class="z-benefit"><strong>Notre équipe</strong><span>À votre écoute</span></div>
+      <div class="z-benefit"><strong>ZELLORA</strong><span>L'art de vivre autrement</span></div>
+    </div>
+  </div>
+
+  <section class="z-newsletter">
+    <h2>Entrez dans l'univers ZELLORA.</h2>
+    <p>Recevez nos inspirations et découvrez nos nouveautés.</p>
+    <form class="z-newsletter-form" id="zNewsletter">
+      <input type="email" placeholder="Votre adresse e-mail" required>
+      <button type="submit">S'inscrire</button>
+    </form>
+    <p id="zNewsletterMessage" role="status"></p>
+  </section>
+
+</main>
+
+<footer class="z-footer">
+  <div class="z-container">
+    <div class="z-footer-grid">
+      <div>
+        <a href="index.html" class="z-logo">ZELLORA</a>
+        <p>L'univers du mobilier et de la décoration. Une vision contemporaine de l'art de vivre.</p>
+      </div>
+      <div>
+        <h4>Découvrir</h4>
+        <a href="salon.html">Salon &amp; séjour</a>
+        <a href="salle-a-manger.html">Salle à manger</a>
+        <a href="chambre.html">Chambre</a>
+        <a href="decoration.html">Décoration</a>
+      </div>
+      <div>
+        <h4>Informations</h4>
+        <a href="a-propos.html">À propos</a>
+        <a href="contact.html">Contact</a>
+        <a href="contact.html">Livraison</a>
+        <a href="faq.html">Conditions générales</a>
+      </div>
+      <div>
+        <h4>Service client</h4>
+        <a href="faq.html">FAQ</a>
+        <a href="contact.html">Retours</a>
+        <a href="contact.html">Confidentialité</a>
+        <a href="contact.html">Nous contacter</a>
+      </div>
+    </div>
+    <div class="z-footer-bottom">
+      <span>© <span id="zYear"></span> ZELLORA. Tous droits réservés.</span>
+      <span>Mobilier · Décoration · Art de vivre</span>
+    </div>
   </div>
 </footer>
 
@@ -294,18 +1015,127 @@
 <script src="js/app.js" defer></script>
 <script defer>
 document.addEventListener('DOMContentLoaded', function(){
-  ZELLORA_READY.then(function(){
-    ZL_renderGrid('#zl-featured-grid', zFeatured());
-    var track = document.getElementById('zl-featured-grid');
-    var prev = document.getElementById('zl-feat-prev');
-    var next = document.getElementById('zl-feat-next');
-    if(track && prev && next){
-      var scrollStep = function(){ var card = track.querySelector('.product-card'); return card ? card.getBoundingClientRect().width + 20 : 260; };
-      prev.addEventListener('click', function(){ track.scrollBy({left:-scrollStep(), behavior:'smooth'}); });
-      next.addEventListener('click', function(){ track.scrollBy({left:scrollStep(), behavior:'smooth'}); });
-    }
+  // Mobile navigation
+  const mobileToggle = document.getElementById("zMobileToggle");
+  const nav = document.getElementById("zNav");
+  mobileToggle.addEventListener("click", () => {
+    nav.classList.toggle("z-open");
+    mobileToggle.setAttribute("aria-expanded", nav.classList.contains("z-open"));
   });
+
+  // Header wishlist button opens the site's existing wishlist panel (no separate page exists).
+  document.getElementById("zWishlistBtn").addEventListener("click", function(){ ZL_openDrawer('wishlist'); });
+
+  // Live product search (same catalog data as the rest of the site).
+  const searchForm = document.getElementById("zSearch");
+  const searchInput = document.getElementById("zSearchInput");
+  const searchResults = document.getElementById("zSearchResults");
+  ZELLORA_READY.then(function(){
+    searchInput.addEventListener("input", function(){
+      const q = searchInput.value.trim().toLowerCase();
+      if(!q){ searchResults.classList.remove('is-open'); searchResults.innerHTML=''; return; }
+      const matches = ZELLORA_PRODUCTS.filter(function(p){
+        return p.name_fr.toLowerCase().indexOf(q) > -1;
+      }).slice(0,6);
+      if(!matches.length){
+        searchResults.innerHTML = '<p class="z-sr-empty">Aucun résultat.</p>';
+      } else {
+        searchResults.innerHTML = matches.map(function(p){
+          return '<a href="produit.html?slug='+p.slug+'"><span class="z-sr-thumb">'+ZL_icon(p.icon)+'</span><span>'+p.name_fr+' — '+ZL_formatPrice(p.price)+'</span></a>';
+        }).join('');
+      }
+      searchResults.classList.add('is-open');
+    });
+    document.addEventListener('click', function(e){
+      if(!searchForm.contains(e.target)) searchResults.classList.remove('is-open');
+    });
+    searchForm.addEventListener("submit", function(event){
+      event.preventDefault();
+      const q = searchInput.value.trim().toLowerCase();
+      if(!q) return;
+      const first = ZELLORA_PRODUCTS.find(function(p){ return p.name_fr.toLowerCase().indexOf(q) > -1; });
+      if(first) window.location.href = 'produit.html?slug=' + first.slug;
+    });
+
+    // Shared card renderer for the "weekly picks" and tabbed-carousel product rows:
+    // real name, dimensions and price only — no stock/discount badges, since neither exists.
+    function stockCardHTML(p){
+      return '<a class="z-stock-card" href="produit.html?slug='+p.slug+'">'
+        + '<div class="z-ph">'+ZL_icon(p.icon)+'</div>'
+        + '<h4>'+p.name_fr+'</h4>'
+        + '<span class="z-dims">'+p.dims+'</span>'
+        + '<span class="z-price">'+ZL_formatPrice(p.price)+'</span>'
+        + '</a>';
+    }
+
+    // "Les idées de la semaine" — 3 real products, same honest no-discount pattern.
+    document.getElementById('zWeeklyPicks').innerHTML = zFeatured().slice(0,3).map(stockCardHTML).join('');
+
+    // Tabbed carousel: one pill per room, each filtering a horizontal product row.
+    const rooms = ZELLORA_ROOMS; // [{slug:'salon', name_fr:'Salon', ...}, ...] from js/data.js
+    const tabsEl = document.getElementById('zTabs');
+    const trackEl = document.getElementById('zTabsTrack');
+    function renderTab(roomSlug){
+      tabsEl.querySelectorAll('.z-tab').forEach(function(t){ t.classList.toggle('is-active', t.getAttribute('data-room')===roomSlug); });
+      trackEl.innerHTML = zProductsByRoom(roomSlug).slice(0,8).map(stockCardHTML).join('');
+      trackEl.scrollTo({left:0});
+    }
+    tabsEl.innerHTML = rooms.map(function(r, i){
+      return '<button class="z-tab'+(i===0?' is-active':'')+'" type="button" data-room="'+r.slug+'">'+r.name_fr+'</button>';
+    }).join('');
+    tabsEl.querySelectorAll('.z-tab').forEach(function(btn){
+      btn.addEventListener('click', function(){ renderTab(btn.getAttribute('data-room')); });
+    });
+    if(rooms[0]) renderTab(rooms[0].slug);
+
+    const tabsPrev = document.getElementById('zTabsPrev'), tabsNext = document.getElementById('zTabsNext');
+    const tabsStep = function(){ const c = trackEl.querySelector('.z-stock-card'); return c ? c.getBoundingClientRect().width + 18 : 260; };
+    tabsPrev.addEventListener('click', function(){ trackEl.scrollBy({left:-tabsStep(), behavior:'smooth'}); });
+    tabsNext.addEventListener('click', function(){ trackEl.scrollBy({left:tabsStep(), behavior:'smooth'}); });
+    const scrollBar = document.querySelector('#zTabsTrack').closest('.z-section').querySelector('.z-scroll-bar');
+    trackEl.addEventListener('scroll', function(){
+      const max = trackEl.scrollWidth - trackEl.clientWidth;
+      const pct = max > 0 ? Math.min(100, (trackEl.scrollLeft / max) * 100) : 0;
+      scrollBar.style.width = Math.max(15, pct) + '%';
+    });
+
+    // Featured products: real catalog data, placeholder art (no real product photography yet).
+    const grid = document.getElementById('zFeaturedProducts');
+    const items = zFeatured().slice(0,8);
+    grid.innerHTML = items.map(function(p){
+      return '<article class="z-product-card">'
+        + '<div class="z-product-image"><div class="z-ph">'+ZL_icon(p.icon)+'</div>'
+        + '<button class="z-wishlist" data-wish="'+p.slug+'" aria-label="Ajouter aux favoris" aria-pressed="'+ZL_isWished(p.slug)+'">'+(ZL_isWished(p.slug)?'♥':'♡')+'</button>'
+        + '</div>'
+        + '<div class="z-product-info">'
+        + '<a href="produit.html?slug='+p.slug+'"><h3>'+p.name_fr+'</h3></a>'
+        + '<span class="z-price">'+ZL_formatPrice(p.price)+'</span>'
+        + '<button class="z-add" data-add="'+p.slug+'">Ajouter au panier</button>'
+        + '</div></article>';
+    }).join('');
+    grid.querySelectorAll('[data-wish]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        const slug = btn.getAttribute('data-wish');
+        ZL_toggleWishlist(slug);
+        btn.textContent = ZL_isWished(slug) ? '♥' : '♡';
+        btn.setAttribute('aria-pressed', ZL_isWished(slug));
+      });
+    });
+    grid.querySelectorAll('[data-add]').forEach(function(btn){
+      btn.addEventListener('click', function(){ ZL_addToCart(btn.getAttribute('data-add')); });
+    });
+  });
+
+  // Newsletter: front-end only, no email backend exists yet.
+  document.getElementById("zNewsletter").addEventListener("submit", event => {
+    event.preventDefault();
+    document.getElementById("zNewsletterMessage").textContent =
+      "Merci ! Le formulaire doit être connecté au service newsletter pour enregistrer votre inscription.";
+  });
+
+  document.getElementById("zYear").textContent = new Date().getFullYear();
 });
 </script>
+
 </body>
 </html>
