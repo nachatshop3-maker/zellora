@@ -122,7 +122,11 @@
             <label>Badge sur la photo <span class="admin-note">— optionnel, ex. "Matelas inclus" (étiquette rouge, coin de la photo)</span>
               <input type="text" id="f-badge_fr" placeholder="ex. Matelas inclus">
             </label>
+            <label>Référence (SKU) <span class="admin-note">— optionnel, affiché sur la fiche produit</span>
+              <input type="text" id="f-sku" placeholder="ex. ZL-CAN-NOUR">
+            </label>
             <label><input type="checkbox" id="f-featured" style="width:auto;display:inline-block;margin-inline-end:.4rem">Mettre en vedette (page d'accueil + « Les idées de la semaine »)</label>
+            <label><input type="checkbox" id="f-is_new" style="width:auto;display:inline-block;margin-inline-end:.4rem">Nouveauté <span class="admin-note">— étiquette "Nouveauté" sur la photo</span></label>
             <label>Matière (français)
               <input type="text" id="f-material_fr">
             </label>
@@ -202,6 +206,12 @@
           <label><input type="checkbox" id="s-announcement_enabled" style="width:auto;display:inline-block;margin-inline-end:.4rem">Activer le bandeau d'annonce (remplace le texte par défaut en haut de l'accueil)</label>
           <label class="full">Texte du bandeau d'annonce
             <input type="text" id="s-announcement_text" placeholder="ex. Livraison offerte à Casablanca ce mois-ci">
+          </label>
+          <label class="full">Encadré livraison — français <span class="admin-note">— optionnel ; affiché sur chaque fiche produit seulement si rempli</span>
+            <input type="text" id="s-delivery_text_fr" placeholder="ex. Livraison estimée entre 2 et 3 jours, 200 DH partout au Maroc">
+          </label>
+          <label class="full">Encadré livraison — arabe
+            <input type="text" id="s-delivery_text_ar" dir="rtl">
           </label>
         </div>
         <div class="admin-row" style="margin-block-start:.5rem">
@@ -348,7 +358,9 @@ function fillFormFor(p){
   qs('#f-in_stock').value = p.in_stock === true ? 'true' : (p.in_stock === false ? 'false' : '');
   qs('#f-image').value = p.image || '';
   qs('#f-badge_fr').value = p.badge_fr || '';
+  qs('#f-sku').value = p.sku || '';
   qs('#f-featured').checked = !!p.featured;
+  qs('#f-is_new').checked = !!p.is_new;
   qs('#f-material_fr').value = p.material_fr || '';
   qs('#f-material_ar').value = p.material_ar || '';
   qs('#f-dims').value = p.dims || '';
@@ -373,7 +385,9 @@ function renderTable(){
       +   (p.old_price!=null && p.old_price>p.price ? ' <span class="admin-note">(-' + Math.round((1-p.price/p.old_price)*100) + '%)</span>' : '')
       +   (p.in_stock===true ? ' <span class="admin-note">· en stock</span>' : (p.in_stock===false ? ' <span class="admin-note">· rupture</span>' : ''))
       +   (p.featured ? ' <span class="admin-note">· vedette</span>' : '')
+      +   (p.is_new ? ' <span class="admin-note">· nouveauté</span>' : '')
       +   (p.badge_fr ? ' <span class="admin-note">· badge: ' + p.badge_fr + '</span>' : '')
+      +   (p.sku ? ' <span class="admin-note">· réf: ' + p.sku + '</span>' : '')
       + '</td>'
       + '<td style="white-space:nowrap">'
       +   '<button type="button" class="btn btn-outline btn-small" data-edit="' + p.slug + '">Modifier</button> '
@@ -463,6 +477,8 @@ function renderSiteForm(){
   qs('#s-address_ar').value = currentSite.address_ar || '';
   qs('#s-announcement_enabled').checked = !!currentSite.announcement_enabled;
   qs('#s-announcement_text').value = currentSite.announcement_text || '';
+  qs('#s-delivery_text_fr').value = currentSite.delivery_text_fr || '';
+  qs('#s-delivery_text_ar').value = currentSite.delivery_text_ar || '';
   qs('#zl-site-form').hidden = false;
   qs('#zl-site-status').classList.remove('is-visible');
 }
@@ -630,6 +646,7 @@ qs('#zl-admin-form').addEventListener('submit', async function(e){
     desc_ar: qs('#f-desc_ar').value.trim()
   };
   if(qs('#f-featured').checked) product.featured = true;
+  if(qs('#f-is_new').checked) product.is_new = true;
   const oldPriceVal = qs('#f-old_price').value;
   if(oldPriceVal !== '') product.old_price = Number(oldPriceVal);
   const inStockVal = qs('#f-in_stock').value;
@@ -638,10 +655,20 @@ qs('#zl-admin-form').addEventListener('submit', async function(e){
   if(imageVal !== '') product.image = imageVal;
   const badgeVal = qs('#f-badge_fr').value.trim();
   if(badgeVal !== '') product.badge_fr = badgeVal;
+  const skuVal = qs('#f-sku').value.trim();
+  if(skuVal !== '') product.sku = skuVal;
 
   if(!editingSlug && currentList.some(function(x){ return x.slug === slug; })){
     setStatus(formStatus, 'err', 'Cet identifiant existe déjà — choisissez-en un autre.');
     return;
+  }
+
+  // This form has no UI for editing color/fabric variants, so carry over
+  // whatever the product already had — otherwise saving any other field
+  // would silently wipe its variants.
+  if(editingSlug){
+    const original = currentList.find(function(x){ return x.slug === editingSlug; });
+    if(original && original.variants) product.variants = original.variants;
   }
 
   setStatus(formStatus, 'pending', 'Enregistrement sur GitHub…');
@@ -701,7 +728,9 @@ qs('#zl-site-save').addEventListener('click', async function(){
     address_fr: qs('#s-address_fr').value.trim(),
     address_ar: qs('#s-address_ar').value.trim(),
     announcement_enabled: qs('#s-announcement_enabled').checked,
-    announcement_text: qs('#s-announcement_text').value.trim()
+    announcement_text: qs('#s-announcement_text').value.trim(),
+    delivery_text_fr: qs('#s-delivery_text_fr').value.trim(),
+    delivery_text_ar: qs('#s-delivery_text_ar').value.trim()
   };
   setStatus(formStatus, 'pending', 'Enregistrement sur GitHub…');
   try {

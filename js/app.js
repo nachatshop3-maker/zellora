@@ -105,15 +105,16 @@ function showToast(msg){
 /* ---------------- product card rendering ---------------- */
 function productPhotoHTML(p, extraCls, iconCls){
   const ribbon = p.badge_fr ? `<span class="corner-badge">${p.badge_fr}</span>` : '';
+  const newTag = p.is_new ? `<span class="corner-badge corner-badge-new i18n-fr">Nouveauté</span><span class="corner-badge corner-badge-new i18n-ar">جديد</span>` : '';
   if(p.image){
     return `<div class="ph-shot has-photo ${extraCls||''}">
-      ${ribbon}
+      ${newTag}${ribbon}
       <img src="${p.image}" alt="${p.name_fr}" loading="lazy">
       <span class="photo-caption i18n-fr">Photo d'illustration</span>
       <span class="photo-caption i18n-ar">صورة توضيحية</span>
     </div>`;
   }
-  return `<div class="ph-shot tone-${p.tone||'a'} ${extraCls||''}">${ribbon}${icon(p.icon, iconCls||'icon-lg')}</div>`;
+  return `<div class="ph-shot tone-${p.tone||'a'} ${extraCls||''}">${newTag}${ribbon}${icon(p.icon, iconCls||'icon-lg')}</div>`;
 }
 function priceBlockHTML(p, size){
   const hasOld = p.old_price != null && p.old_price > p.price;
@@ -122,12 +123,16 @@ function priceBlockHTML(p, size){
     ? `<span class="stock-pill is-in i18n-fr">En stock</span><span class="stock-pill is-in i18n-ar">متوفر</span>`
     : (p.in_stock === false ? `<span class="stock-pill is-out i18n-fr">Rupture de stock</span><span class="stock-pill is-out i18n-ar">غير متوفر</span>` : '');
   const badgesRow = (pct!=null || stockPill) ? `<div class="p-badges-row">${pct!=null ? `<span class="discount-badge">-${pct}%</span>` : ''}${stockPill}</div>` : '';
+  const savingsRow = (size==='size-lg' && hasOld)
+    ? `<p class="p-savings i18n-fr">Économisez ${formatPrice(p.old_price-p.price)}</p><p class="p-savings i18n-ar">وفّر ${formatPrice(p.old_price-p.price)}</p>`
+    : '';
   return `<div class="p-price-wrap ${size||''}">
     ${badgesRow}
     <div class="p-price-row">
       <span class="p-price">${formatPrice(p.price)}</span>
       ${hasOld ? `<span class="p-price-old">${formatPrice(p.old_price)}</span>` : ''}
     </div>
+    ${savingsRow}
   </div>`;
 }
 function productCardHTML(p){
@@ -438,7 +443,8 @@ function initProductPage(){
       <div>
         <p class="eyebrow i18n-fr">${zCollection(p.collection)?zCollection(p.collection).name_fr:''}</p>
         <p class="eyebrow i18n-ar">${zCollection(p.collection)?zCollection(p.collection).name_ar:''}</p>
-        <h1><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></h1>
+        <h1><span class="i18n-fr">${p.name_fr}${p.dims?' – '+p.dims:''}</span><span class="i18n-ar">${p.name_ar}</span></h1>
+        ${p.sku ? `<p class="pdp-sku i18n-fr">Référence : ${p.sku}</p><p class="pdp-sku i18n-ar">المرجع: ${p.sku}</p>` : ''}
         ${priceBlockHTML(p, 'size-lg')}
         <p class="i18n-fr">${p.desc_fr}</p><p class="i18n-ar">${p.desc_ar}</p>
         ${variantsHTML}
@@ -456,6 +462,7 @@ function initProductPage(){
           <button class="wish-toggle" style="position:static" data-wish="${p.slug}" aria-pressed="${isWished(p.slug)}" aria-label="Liste d'envies">${icon('heart')}</button>
         </div>
         <a class="btn btn-whatsapp" style="margin-top:1rem" target="_blank" rel="noopener" href="${whatsappProductLink(p)}">${icon('whatsapp','icon-sm')} <span class="i18n-fr">Une question ? WhatsApp</span><span class="i18n-ar">سؤال؟ واتساب</span></a>
+        <div id="zl-delivery-box"></div>
       </div>
     </div>
     <section class="related-strip">
@@ -479,6 +486,10 @@ function initProductPage(){
   const related = zProductsByRoom(p.room).filter(function(r){ return r.slug!==p.slug; }).slice(0,4);
   renderGrid('#zl-related', related);
   qsa('[data-wish]').forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
+  ZELLORA_SITE_READY.then(function(site){
+    const text = getLang()==='ar' ? site.delivery_text_ar : site.delivery_text_fr;
+    if(text) qs('#zl-delivery-box').innerHTML = `<div class="delivery-box">${text}</div>`;
+  });
   });
 }
 
