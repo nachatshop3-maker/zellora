@@ -44,6 +44,7 @@ function toggleLang(){ setLang(getLang()==='ar' ? 'fr' : 'ar'); }
 
 /* ---------------- price / small helpers ---------------- */
 function formatPrice(n){ return '<bdi>' + n.toLocaleString('fr-FR').replace(/\u202F|\u00A0/g,' ') + ' DH</bdi>'; }
+function formatPricePlain(n){ return n.toLocaleString('fr-FR').replace(/\u202F|\u00A0/g,' ') + ' DH'; }
 function qs(sel,root){ return (root||document).querySelector(sel); }
 function qsa(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 
@@ -273,16 +274,16 @@ function whatsappCartLink(){
   const lines = cart.map(function(l){
     const p = zGetProduct(l.slug); if(!p) return '';
     const name = lang==='ar' ? p.name_ar : p.name_fr;
-    return '• '+name+' x'+l.qty+' — '+formatPrice(p.price*l.qty);
+    return '• '+name+' x'+l.qty+' — '+formatPricePlain(p.price*l.qty);
   });
   const head = lang==='ar' ? 'مرحباً، أرغب في طلب هذه القطع من زيلورا:' : 'Bonjour, je souhaite commander ces pièces ZELLORA :';
   const tail = lang==='ar' ? 'المجموع: ' : 'Total : ';
-  return waLink(head+'\n'+lines.join('\n')+'\n'+tail+formatPrice(cartSubtotal()));
+  return waLink(head+'\n'+lines.join('\n')+'\n'+tail+formatPricePlain(cartSubtotal()));
 }
 function whatsappProductLink(p){
   const lang = getLang();
   const name = lang==='ar' ? p.name_ar : p.name_fr;
-  const msg = lang==='ar' ? ('مرحباً، أنا مهتم بـ "'+name+'" ('+formatPrice(p.price)+').') : ('Bonjour, je suis intéressé(e) par "'+name+'" ('+formatPrice(p.price)+').');
+  const msg = lang==='ar' ? ('مرحباً، أنا مهتم بـ "'+name+'" ('+formatPricePlain(p.price)+').') : ('Bonjour, je suis intéressé(e) par "'+name+'" ('+formatPricePlain(p.price)+').');
   return waLink(msg);
 }
 
