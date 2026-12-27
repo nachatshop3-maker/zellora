@@ -97,10 +97,16 @@ html[dir="rtl"] .logo-word{letter-spacing:0;text-transform:none;font-family:var(
 /* ---------- header ---------- */
 .site-header{position:sticky;top:0;z-index:60;background:rgba(238,231,220,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .site-header .container{display:flex;align-items:center;justify-content:space-between;gap:var(--space-5);padding-block:var(--space-4)}
-.nav-main{display:none;align-items:center;gap:var(--space-6)}
+.nav-main{display:none;align-items:center;gap:var(--space-5)}
 .nav-main a{font-size:.93rem;padding-block:.3rem;border-bottom:1px solid transparent}
 .nav-main a:hover,.nav-main a[aria-current="page"]{border-color:var(--bronze);color:var(--walnut)}
 @media(min-width:960px){.nav-main{display:flex}}
+@media(min-width:1180px){.nav-main{gap:var(--space-6)}}
+.nav-item{position:relative}
+.mega-panel{display:none;position:absolute;top:100%;inset-inline-start:-1rem;min-width:13rem;background:#fff;border:1px solid var(--line);border-radius:var(--radius-m);box-shadow:var(--shadow);padding:var(--space-4);z-index:20}
+.nav-item:hover .mega-panel,.nav-item:focus-within .mega-panel{display:block}
+.mega-link{display:block;padding:.4rem 0;font-size:.88rem;border-bottom:none}
+.mega-link-strong{font-weight:500;color:var(--espresso);border-bottom:1px solid var(--line);margin-bottom:.3rem;padding-bottom:.6rem}
 .header-actions{display:flex;align-items:center;gap:var(--space-3)}
 .icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border-radius:50%;color:var(--espresso)}
 .icon-btn:hover{background:rgba(56,37,30,.08)}
@@ -135,6 +141,10 @@ html[dir="rtl"] .logo-word{letter-spacing:0;text-transform:none;font-family:var(
 .hero .arabic-line{color:var(--bronze)}
 .hero-sub{background:var(--ivory);color:var(--espresso)}
 .hero-sub::after{display:none}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4)}
+@media(min-width:900px){.hero-grid{grid-template-columns:1.7fr 1fr}}
+.hero-side{display:grid;gap:var(--space-4)}
+.promo-tile.is-compact{min-height:0;flex:1}
 
 /* ---------- page header (non-home) ---------- */
 .page-hero{background:var(--espresso);color:var(--ivory);padding-block:var(--space-8);position:relative;overflow:hidden}
@@ -217,7 +227,8 @@ html[dir="rtl"] .logo-word{letter-spacing:0;text-transform:none;font-family:var(
 html[dir="rtl"] .product-card .p-name{font-family:var(--font-arabic);font-weight:700}
 .product-card .p-meta{font-size:.78rem;opacity:.6}
 .product-card .p-price{font-weight:600;color:var(--walnut)}
-.product-card .p-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.p-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.tabs-row{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-5)}
 .product-card a.p-link{display:block}
 .quick-add{width:2.3rem;height:2.3rem;border-radius:50%;border:1.5px solid var(--espresso);display:flex;align-items:center;justify-content:center}
 .quick-add:hover{background:var(--espresso);color:var(--ivory)}

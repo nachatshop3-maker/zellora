@@ -302,6 +302,33 @@ function initHeader(){
 
   qsa('[data-wish]').forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
   updateBadges();
+  ZELLORA_READY.then(initMegaMenu);
+}
+
+/* ---------------- desktop mega-menu (room nav links get a collections dropdown) ---------------- */
+function initMegaMenu(){
+  const nav = qs('.nav-main');
+  if(!nav || nav.dataset.megaReady) return;
+  nav.dataset.megaReady = '1';
+  qsa('a[href]', nav).forEach(function(link){
+    const slug = link.getAttribute('href').replace('.html','');
+    const room = zRoom(slug);
+    if(!room) return;
+    const item = document.createElement('div');
+    item.className = 'nav-item';
+    link.parentNode.insertBefore(item, link);
+    item.appendChild(link);
+    const panel = document.createElement('div');
+    panel.className = 'mega-panel';
+    panel.innerHTML = `
+      <p class="eyebrow i18n-fr">${room.name_fr}</p>
+      <p class="eyebrow i18n-ar">${room.name_ar}</p>
+      <a class="mega-link mega-link-strong" href="${slug}.html"><span class="i18n-fr">Tout voir — ${room.name_fr}</span><span class="i18n-ar">عرض الكل — ${room.name_ar}</span></a>
+      ${ZELLORA_COLLECTIONS.map(function(c){
+        return `<a class="mega-link" href="collection-${c.slug}.html"><span class="i18n-fr">${c.name_fr}</span><span class="i18n-ar">${c.name_ar}</span></a>`;
+      }).join('')}`;
+    item.appendChild(panel);
+  });
 }
 
 /* ---------------- filter / sort listing pages ---------------- */
