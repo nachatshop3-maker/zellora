@@ -278,11 +278,18 @@
     .z-promo-panel p { font-size:13px;color:#e5dcd3;margin:0 0 16px;line-height:1.6; }
     .z-promo-panel a { font-size:12px;text-decoration:underline;font-weight:600;color:white; }
     .z-stock-row { display:grid;grid-template-columns:repeat(3,1fr);gap:16px; }
-    .z-stock-card .z-ph { aspect-ratio:1/.82;border-radius:8px;background:#f2f0ec;display:flex;align-items:center;justify-content:center;margin-bottom:14px; }
+    .z-stock-card .z-ph { aspect-ratio:1/.82;border-radius:8px;background:#f2f0ec;display:flex;align-items:center;justify-content:center;margin-bottom:14px;position:relative;overflow:hidden; }
     .z-stock-card .z-ph svg { width:36%;height:36%;color:var(--walnut);opacity:.55; }
+    .z-stock-card .z-ph img { width:100%;height:100%;object-fit:contain;padding:9%; }
     .z-stock-card h4 { font-size:13px;font-weight:500;margin:12px 0 4px;line-height:1.4; }
     .z-stock-card .z-dims { font-size:11px;color:var(--muted);margin:0 0 8px;display:block; }
     .z-stock-card .z-price { font-size:19px; }
+    .z-photo-cap { position:absolute;bottom:6px;right:7px;font-size:8px;letter-spacing:.02em;background:rgba(255,255,255,.82);color:var(--muted);padding:2px 7px;border-radius:20px; }
+    .z-price-old { font-size:.72em;color:var(--muted);text-decoration:line-through;margin-inline-start:6px; }
+    .z-discount { display:inline-block;background:#a33;color:#fff;font-size:10px;font-weight:600;border-radius:20px;padding:2px 7px;margin-inline-end:6px;vertical-align:middle; }
+    .z-stock-flag { display:block;width:fit-content;font-size:10px;margin-top:5px;padding:2px 8px;border-radius:20px;border:1px solid; }
+    .z-stock-flag.is-in { color:#2f6b3f;border-color:rgba(47,107,63,.35);background:rgba(47,107,63,.08); }
+    .z-stock-flag.is-out { color:#a33;border-color:rgba(170,51,51,.35);background:rgba(170,51,51,.08); }
     .z-promo-circle {
       width:140px;height:140px;border-radius:50%;background:white;color:var(--brown);
       display:flex;align-items:center;justify-content:center;text-align:center;
@@ -474,6 +481,9 @@
     .z-product-image img {
       height:100%;
       transition:transform .5s;
+    }
+    .z-product-image img.z-photo {
+      width:100%;object-fit:contain;padding:9%;background:#f2f0ec;
     }
     .z-product-image .z-ph {
       position:relative;
@@ -1057,14 +1067,37 @@ document.addEventListener('DOMContentLoaded', function(){
       if(first) window.location.href = 'produit.html?slug=' + first.slug;
     });
 
-    // Shared card renderer for the "weekly picks" and tabbed-carousel product rows:
-    // real name, dimensions and price only — no stock/discount badges, since neither exists.
+    // Real photo when the catalog has one (captioned, since these are stock photos standing
+    // in for real Zellora photography), otherwise the existing icon placeholder.
+    function zPhotoHTML(p){
+      if(p.image){
+        return '<img src="'+p.image+'" alt="'+p.name_fr+'" loading="lazy">'
+          + '<span class="z-photo-cap">Photo d\'illustration</span>';
+      }
+      return ZL_icon(p.icon);
+    }
+    // Price + optional old-price/discount/stock-status, only when that data actually exists
+    // on the product (discount % is always computed from price/old_price, never stored).
+    function zPriceHTML(p){
+      const hasOld = p.old_price != null && p.old_price > p.price;
+      const pct = hasOld ? Math.round((1 - p.price/p.old_price)*100) : null;
+      let html = '<span class="z-price">'
+        + (pct!=null ? '<span class="z-discount">-'+pct+'%</span>' : '')
+        + ZL_formatPrice(p.price)
+        + (hasOld ? '<span class="z-price-old">'+ZL_formatPrice(p.old_price)+'</span>' : '')
+        + '</span>';
+      if(p.in_stock===true) html += '<span class="z-stock-flag is-in">En stock</span>';
+      else if(p.in_stock===false) html += '<span class="z-stock-flag is-out">Rupture de stock</span>';
+      return html;
+    }
+
+    // Shared card renderer for the "weekly picks" and tabbed-carousel product rows.
     function stockCardHTML(p){
       return '<a class="z-stock-card" href="produit.html?slug='+p.slug+'">'
-        + '<div class="z-ph">'+ZL_icon(p.icon)+'</div>'
+        + '<div class="z-ph'+(p.image?' has-photo':'')+'">'+zPhotoHTML(p)+'</div>'
         + '<h4>'+p.name_fr+'</h4>'
         + '<span class="z-dims">'+p.dims+'</span>'
-        + '<span class="z-price">'+ZL_formatPrice(p.price)+'</span>'
+        + zPriceHTML(p)
         + '</a>';
     }
 
@@ -1099,17 +1132,21 @@ document.addEventListener('DOMContentLoaded', function(){
       scrollBar.style.width = Math.max(15, pct) + '%';
     });
 
-    // Featured products: real catalog data, placeholder art (no real product photography yet).
+    // Featured products: real catalog data + real photos (captioned stock photos
+    // standing in for real Zellora photography) and full price details when set.
     const grid = document.getElementById('zFeaturedProducts');
     const items = zFeatured().slice(0,8);
     grid.innerHTML = items.map(function(p){
       return '<article class="z-product-card">'
-        + '<div class="z-product-image"><div class="z-ph">'+ZL_icon(p.icon)+'</div>'
+        + '<div class="z-product-image">'
+        + (p.image
+            ? '<img class="z-photo" src="'+p.image+'" alt="'+p.name_fr+'" loading="lazy"><span class="z-photo-cap">Photo d\'illustration</span>'
+            : '<div class="z-ph">'+ZL_icon(p.icon)+'</div>')
         + '<button class="z-wishlist" data-wish="'+p.slug+'" aria-label="Ajouter aux favoris" aria-pressed="'+ZL_isWished(p.slug)+'">'+(ZL_isWished(p.slug)?'♥':'♡')+'</button>'
         + '</div>'
         + '<div class="z-product-info">'
         + '<a href="produit.html?slug='+p.slug+'"><h3>'+p.name_fr+'</h3></a>'
-        + '<span class="z-price">'+ZL_formatPrice(p.price)+'</span>'
+        + zPriceHTML(p)
         + '<button class="z-add" data-add="'+p.slug+'">Ajouter au panier</button>'
         + '</div></article>';
     }).join('');
