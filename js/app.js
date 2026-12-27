@@ -44,6 +44,7 @@ function toggleLang(){ setLang(getLang()==='ar' ? 'fr' : 'ar'); }
 
 /* ---------------- price / small helpers ---------------- */
 function formatPrice(n){ return '<bdi>' + n.toLocaleString('fr-FR').replace(/\u202F|\u00A0/g,' ') + ' DH</bdi>'; }
+function formatPricePlain(n){ return n.toLocaleString('fr-FR').replace(/\u202F|\u00A0/g,' ') + ' DH'; }
 function qs(sel,root){ return (root||document).querySelector(sel); }
 function qsa(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 
@@ -103,14 +104,16 @@ function showToast(msg){
 
 /* ---------------- product card rendering ---------------- */
 function productPhotoHTML(p, extraCls, iconCls){
+  const ribbon = p.badge_fr ? `<span class="corner-badge">${p.badge_fr}</span>` : '';
   if(p.image){
     return `<div class="ph-shot has-photo ${extraCls||''}">
+      ${ribbon}
       <img src="${p.image}" alt="${p.name_fr}" loading="lazy">
       <span class="photo-caption i18n-fr">Photo d'illustration</span>
       <span class="photo-caption i18n-ar">صورة توضيحية</span>
     </div>`;
   }
-  return `<div class="ph-shot tone-${p.tone||'a'} ${extraCls||''}">${icon(p.icon, iconCls||'icon-lg')}</div>`;
+  return `<div class="ph-shot tone-${p.tone||'a'} ${extraCls||''}">${ribbon}${icon(p.icon, iconCls||'icon-lg')}</div>`;
 }
 function priceBlockHTML(p, size){
   const hasOld = p.old_price != null && p.old_price > p.price;
@@ -118,13 +121,13 @@ function priceBlockHTML(p, size){
   const stockPill = p.in_stock === true
     ? `<span class="stock-pill is-in i18n-fr">En stock</span><span class="stock-pill is-in i18n-ar">متوفر</span>`
     : (p.in_stock === false ? `<span class="stock-pill is-out i18n-fr">Rupture de stock</span><span class="stock-pill is-out i18n-ar">غير متوفر</span>` : '');
+  const badgesRow = (pct!=null || stockPill) ? `<div class="p-badges-row">${pct!=null ? `<span class="discount-badge">-${pct}%</span>` : ''}${stockPill}</div>` : '';
   return `<div class="p-price-wrap ${size||''}">
+    ${badgesRow}
     <div class="p-price-row">
-      ${pct!=null ? `<span class="discount-badge">-${pct}%</span>` : ''}
       <span class="p-price">${formatPrice(p.price)}</span>
       ${hasOld ? `<span class="p-price-old">${formatPrice(p.old_price)}</span>` : ''}
     </div>
-    ${stockPill}
   </div>`;
 }
 function productCardHTML(p){
@@ -271,16 +274,16 @@ function whatsappCartLink(){
   const lines = cart.map(function(l){
     const p = zGetProduct(l.slug); if(!p) return '';
     const name = lang==='ar' ? p.name_ar : p.name_fr;
-    return '• '+name+' x'+l.qty+' — '+formatPrice(p.price*l.qty);
+    return '• '+name+' x'+l.qty+' — '+formatPricePlain(p.price*l.qty);
   });
   const head = lang==='ar' ? 'مرحباً، أرغب في طلب هذه القطع من زيلورا:' : 'Bonjour, je souhaite commander ces pièces ZELLORA :';
   const tail = lang==='ar' ? 'المجموع: ' : 'Total : ';
-  return waLink(head+'\n'+lines.join('\n')+'\n'+tail+formatPrice(cartSubtotal()));
+  return waLink(head+'\n'+lines.join('\n')+'\n'+tail+formatPricePlain(cartSubtotal()));
 }
 function whatsappProductLink(p){
   const lang = getLang();
   const name = lang==='ar' ? p.name_ar : p.name_fr;
-  const msg = lang==='ar' ? ('مرحباً، أنا مهتم بـ "'+name+'" ('+formatPrice(p.price)+').') : ('Bonjour, je suis intéressé(e) par "'+name+'" ('+formatPrice(p.price)+').');
+  const msg = lang==='ar' ? ('مرحباً، أنا مهتم بـ "'+name+'" ('+formatPricePlain(p.price)+').') : ('Bonjour, je suis intéressé(e) par "'+name+'" ('+formatPricePlain(p.price)+').');
   return waLink(msg);
 }
 
@@ -551,6 +554,31 @@ function initContactForm(){
   });
 }
 
+function applyPageContent(){
+  const pageKey = document.body.dataset.page;
+  if(!pageKey) return; // homepage and admin aren't covered here (see data/offers.json for the homepage)
+  fetch('data/pages.json').then(function(r){ return r.json(); }).then(function(pages){
+    const c = pages[pageKey];
+    if(!c) return;
+    const h1Fr = qs('h1 .i18n-fr'), h1Ar = qs('h1 .i18n-ar');
+    const leadFr = qs('h1 + p.lede.i18n-fr'), leadAr = qs('h1 + p.lede.i18n-fr + p.lede.i18n-ar');
+    if(c.h1_fr && h1Fr) h1Fr.textContent = c.h1_fr;
+    if(c.h1_ar && h1Ar) h1Ar.textContent = c.h1_ar;
+    if(c.text_fr && leadFr) leadFr.textContent = c.text_fr;
+    if(c.text_ar && leadAr) leadAr.textContent = c.text_ar;
+  }).catch(function(){ /* data/pages.json missing or invalid: keep the page's own default wording */ });
+}
+
+function initContactInfo(){
+  const waLinks = qsa('[data-contact-wa]');
+  const emailLinks = qsa('[data-contact-email]');
+  if(!waLinks.length && !emailLinks.length) return;
+  ZELLORA_SITE_READY.then(function(contact){
+    waLinks.forEach(function(a){ a.href = 'https://wa.me/'+contact.whatsapp; });
+    emailLinks.forEach(function(a){ a.href = 'mailto:'+contact.email; a.textContent = contact.email; });
+  });
+}
+
 /* ---------------- boot ----------------
    This file is loaded with <script defer>, which only takes effect on scripts
    with a src attribute — so it already runs after the document is fully
@@ -566,6 +594,8 @@ applyLang(getLang());
 initHeader();
 initFAQ();
 initContactForm();
+initContactInfo();
+applyPageContent();
 window.ZL_renderGrid = renderGrid;
 window.ZL_initListingPage = initListingPage;
 window.ZL_initProductPage = initProductPage;
