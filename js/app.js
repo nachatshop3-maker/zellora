@@ -1,0 +1,495 @@
+/* ZELLORA — shared interactivity: icons, language/RTL, cart, wishlist, search, filters, FAQ. */
+(function(){
+"use strict";
+
+/* ---------------- icon sprite (injected once, used everywhere via <use href="#i-name">) ---------------- */
+const ICON_DEFS = `<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<defs>
+<symbol id="i-canape" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="2.3"/><path d="M9 9v7M15 9v7M5 16v2.3M19 16v2.3"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="2.2" rx="1"/><path d="M5 8.4v10M19 8.4v10"/></symbol>
+<symbol id="i-lit" viewBox="0 0 24 24"><rect x="2" y="11" width="20" height="7" rx="1.5"/><path d="M2 14.5h20"/><rect x="4" y="8" width="5.5" height="4" rx="1"/><path d="M3 18v2.3M21 18v2.3"/></symbol>
+<symbol id="i-lampe" viewBox="0 0 24 24"><path d="M8.5 6h7L14 11h-4z"/><path d="M12 11v7M9 21h6"/></symbol>
+<symbol id="i-vase" viewBox="0 0 24 24"><path d="M9 4h6M10 4l-1.3 4L7 10v6a5 5 0 0 0 10 0v-6l-1.7-2L14 4"/></symbol>
+<symbol id="i-tapis" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="6.5" y="8.5" width="11" height="7" rx="1"/></symbol>
+<symbol id="i-miroir" viewBox="0 0 24 24"><path d="M7 20V10a5 5 0 0 1 10 0v10z"/><path d="M10 20h4M12 20v2.3"/></symbol>
+<symbol id="i-porte" viewBox="0 0 24 24"><path d="M6 21V9a6 6 0 0 1 12 0v12"/><path d="M3 21h18"/></symbol>
+<symbol id="i-mesures" viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="1"/><path d="M6 9v2.3M10 9v3M14 9v2.3M18 9v3"/></symbol>
+<symbol id="i-maison" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.65-9.5 9-9.5 9z"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2z"/><path d="M8.5 8.6c.2-.5.4-.5.6-.5h.5c.2 0 .4 0 .6.4l.8 1.8c.1.3 0 .5-.2.7l-.5.5c-.1.2-.1.3 0 .5.4.7 1.7 2 2.9 2.5.2.1.4 0 .5-.1l.6-.7c.2-.2.4-.3.6-.2l1.6.8c.2.1.3.3.3.5 0 1-.7 1.9-1.6 2.1-2.8.6-6.3-1.8-7.2-5-.2-.6-.1-1.1.1-1.3z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-13"/></symbol>
+</defs></svg>`;
+
+function icon(name,cls){ return `<svg class="icon ${cls||''}"><use href="#i-${name}"></use></svg>`; }
+
+/* ---------------- language / RTL ---------------- */
+function getLang(){ return localStorage.getItem('zl-lang') || 'fr'; }
+function applyLang(lang){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-lang-label]').forEach(function(btn){
+    btn.textContent = lang === 'ar' ? 'FR' : 'العربية';
+  });
+}
+function setLang(lang){ localStorage.setItem('zl-lang', lang); applyLang(lang); }
+function toggleLang(){ setLang(getLang()==='ar' ? 'fr' : 'ar'); }
+
+/* ---------------- price / small helpers ---------------- */
+function formatPrice(n){ return n.toLocaleString('fr-FR').replace(/\u202F|\u00A0/g,' ') + ' DH'; }
+function qs(sel,root){ return (root||document).querySelector(sel); }
+function qsa(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+
+/* ---------------- cart ---------------- */
+function getCart(){ try{ return JSON.parse(localStorage.getItem('zl-cart')||'[]'); }catch(e){ return []; } }
+function saveCart(c){ localStorage.setItem('zl-cart', JSON.stringify(c)); updateBadges(); }
+function addToCart(slug, qty){
+  qty = qty || 1;
+  const cart = getCart();
+  const line = cart.find(function(l){ return l.slug===slug; });
+  if(line){ line.qty += qty; } else { cart.push({slug:slug, qty:qty}); }
+  saveCart(cart);
+  showToast(getLang()==='ar' ? 'أُضيف إلى السلة' : 'Ajouté au panier');
+  renderCartDrawer();
+}
+function removeFromCart(slug){ saveCart(getCart().filter(function(l){ return l.slug!==slug; })); renderCartDrawer(); }
+function setQty(slug, qty){
+  const cart = getCart();
+  const line = cart.find(function(l){ return l.slug===slug; });
+  if(!line) return;
+  line.qty = Math.max(1, qty);
+  saveCart(cart); renderCartDrawer();
+}
+function cartCount(){ return getCart().reduce(function(n,l){ return n+l.qty; },0); }
+function cartSubtotal(){
+  return getCart().reduce(function(sum,l){ const p=zGetProduct(l.slug); return sum + (p?p.price*l.qty:0); },0);
+}
+
+/* ---------------- wishlist ---------------- */
+function getWishlist(){ try{ return JSON.parse(localStorage.getItem('zl-wishlist')||'[]'); }catch(e){ return []; } }
+function saveWishlist(w){ localStorage.setItem('zl-wishlist', JSON.stringify(w)); updateBadges(); }
+function isWished(slug){ return getWishlist().indexOf(slug) > -1; }
+function toggleWishlist(slug){
+  let w = getWishlist();
+  if(w.indexOf(slug) > -1){ w = w.filter(function(s){ return s!==slug; }); }
+  else { w.push(slug); }
+  saveWishlist(w);
+  qsa('[data-wish="'+slug+'"]').forEach(function(btn){ btn.setAttribute('aria-pressed', isWished(slug)); });
+  renderWishlistDrawer();
+}
+
+function updateBadges(){
+  qsa('[data-badge="cart"]').forEach(function(b){ var n=cartCount(); b.textContent=n; b.hidden = n===0; });
+  qsa('[data-badge="wishlist"]').forEach(function(b){ var n=getWishlist().length; b.textContent=n; b.hidden = n===0; });
+}
+
+/* ---------------- toast ---------------- */
+let toastTimer;
+function showToast(msg){
+  let t = qs('#zl-toast');
+  if(!t){ t = document.createElement('div'); t.id='zl-toast'; t.className='toast'; t.setAttribute('role','status'); document.body.appendChild(t); }
+  t.innerHTML = icon('check') + '<span>'+msg+'</span>';
+  t.classList.add('is-open');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('is-open'); }, 2200);
+}
+
+/* ---------------- product card rendering ---------------- */
+function productCardHTML(p){
+  const wished = isWished(p.slug);
+  return `<article class="product-card">
+    <a class="card-link-wrap" href="produit.html?slug=${p.slug}">
+      <div class="ph-shot tone-${p.tone||'a'}">${icon(p.icon,'icon-lg')}</div>
+    </a>
+    <button class="wish-toggle" data-wish="${p.slug}" aria-pressed="${wished}" aria-label="Liste d'envies">${icon('heart')}</button>
+    <a class="p-link" href="produit.html?slug=${p.slug}">
+      <div class="p-row">
+        <span class="p-name"><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></span>
+      </div>
+      <div class="p-meta i18n-fr">${zRoom(p.room)?zRoom(p.room).name_fr:''}</div>
+      <div class="p-meta i18n-ar">${zRoom(p.room)?zRoom(p.room).name_ar:''}</div>
+    </a>
+    <div class="p-row">
+      <span class="p-price">${formatPrice(p.price)}</span>
+      <button class="quick-add" data-add="${p.slug}" aria-label="Ajouter au panier">${icon('plus')}</button>
+    </div>
+  </article>`;
+}
+function renderGrid(container, products){
+  if(typeof container === 'string') container = qs(container);
+  if(!container) return;
+  if(!products.length){
+    container.innerHTML = `<p class="empty-state i18n-fr">Aucun produit pour cette sélection.</p><p class="empty-state i18n-ar">لا توجد منتجات لهذا الاختيار.</p>`;
+    return;
+  }
+  container.innerHTML = products.map(productCardHTML).join('');
+}
+
+/* ---------------- cart / wishlist drawer ---------------- */
+function ensureDrawer(){
+  if(qs('#zl-drawer')) return;
+  const overlay = document.createElement('div'); overlay.className='drawer-overlay'; overlay.id='zl-overlay';
+  const drawer = document.createElement('div'); drawer.className='drawer'; drawer.id='zl-drawer'; drawer.setAttribute('role','dialog'); drawer.setAttribute('aria-modal','true');
+  drawer.innerHTML = `
+    <div class="drawer-tabs">
+      <button class="drawer-tab" data-tab="cart" aria-selected="true">
+        <span class="i18n-fr">Panier</span><span class="i18n-ar">السلة</span>
+      </button>
+      <button class="drawer-tab" data-tab="wishlist" aria-selected="false">
+        <span class="i18n-fr">Envies</span><span class="i18n-ar">المفضلة</span>
+      </button>
+      <button class="icon-btn" id="zl-drawer-close" style="margin-inline-start:auto" aria-label="Fermer">${icon('close')}</button>
+    </div>
+    <div class="drawer-body" id="zl-drawer-body"></div>
+    <div class="drawer-foot" id="zl-drawer-foot"></div>`;
+  document.body.appendChild(overlay); document.body.appendChild(drawer);
+  overlay.addEventListener('click', closeDrawer);
+  qs('#zl-drawer-close').addEventListener('click', closeDrawer);
+  qsa('.drawer-tab', drawer).forEach(function(tab){
+    tab.addEventListener('click', function(){
+      qsa('.drawer-tab').forEach(function(t){ t.setAttribute('aria-selected', t===tab); });
+      currentDrawerTab = tab.getAttribute('data-tab');
+      currentDrawerTab==='cart' ? renderCartDrawer() : renderWishlistDrawer();
+    });
+  });
+  drawer.addEventListener('click', function(e){
+    const rm = e.target.closest('[data-remove]'); if(rm){ removeFromCart(rm.getAttribute('data-remove')); return; }
+    const inc = e.target.closest('[data-inc]'); if(inc){ const cart=getCart(); const l=cart.find(x=>x.slug===inc.getAttribute('data-inc')); if(l) setQty(l.slug,l.qty+1); return; }
+    const dec = e.target.closest('[data-dec]'); if(dec){ const cart=getCart(); const l=cart.find(x=>x.slug===dec.getAttribute('data-dec')); if(l) setQty(l.slug,l.qty-1); return; }
+    const addW = e.target.closest('[data-add-from-wish]'); if(addW){ addToCart(addW.getAttribute('data-add-from-wish'),1); return; }
+    const unwish = e.target.closest('[data-unwish]'); if(unwish){ toggleWishlist(unwish.getAttribute('data-unwish')); return; }
+  });
+}
+let currentDrawerTab = 'cart';
+function openDrawer(tab){
+  ensureDrawer();
+  currentDrawerTab = tab || 'cart';
+  qsa('.drawer-tab').forEach(function(t){ t.setAttribute('aria-selected', t.getAttribute('data-tab')===currentDrawerTab); });
+  currentDrawerTab==='cart' ? renderCartDrawer() : renderWishlistDrawer();
+  qs('#zl-overlay').classList.add('is-open');
+  qs('#zl-drawer').classList.add('is-open');
+}
+function closeDrawer(){
+  const o=qs('#zl-overlay'), d=qs('#zl-drawer');
+  if(o) o.classList.remove('is-open'); if(d) d.classList.remove('is-open');
+}
+function renderCartDrawer(){
+  if(!qs('#zl-drawer-body')) return;
+  const cart = getCart();
+  const body = qs('#zl-drawer-body'); const foot = qs('#zl-drawer-foot');
+  if(!cart.length){
+    body.innerHTML = `<p class="empty-state"><span class="i18n-fr">Votre panier est vide.</span><span class="i18n-ar">سلتك فارغة.</span></p>`;
+    foot.innerHTML = `<a class="btn btn-outline btn-block" href="index.html"><span class="i18n-fr">Continuer mes achats</span><span class="i18n-ar">متابعة التسوق</span></a>`;
+    return;
+  }
+  body.innerHTML = cart.map(function(l){
+    const p = zGetProduct(l.slug); if(!p) return '';
+    return `<div class="line-item">
+      <div class="ph-shot tone-${p.tone||'a'}">${icon(p.icon)}</div>
+      <div class="li-info">
+        <span class="p-name"><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></span>
+        <span class="p-price">${formatPrice(p.price)}</span>
+        <div class="p-row">
+          <div class="qty-stepper">
+            <button data-dec="${p.slug}" aria-label="Moins">${icon('minus','icon-sm')}</button>
+            <span>${l.qty}</span>
+            <button data-inc="${p.slug}" aria-label="Plus">${icon('plus','icon-sm')}</button>
+          </div>
+          <button class="icon-btn" data-remove="${p.slug}" aria-label="Retirer">${icon('trash','icon-sm')}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  foot.innerHTML = `
+    <div class="subtotal-row"><span class="i18n-fr">Sous-total</span><span class="i18n-ar">المجموع الفرعي</span><span>${formatPrice(cartSubtotal())}</span></div>
+    <a class="btn btn-whatsapp btn-block" target="_blank" rel="noopener" href="${whatsappCartLink()}">${icon('whatsapp')}
+      <span class="i18n-fr">Finaliser via WhatsApp</span><span class="i18n-ar">إتمام الطلب عبر واتساب</span>
+    </a>
+    <a class="btn btn-outline btn-block" href="panier.html"><span class="i18n-fr">Voir le panier</span><span class="i18n-ar">عرض السلة</span></a>`;
+}
+function renderWishlistDrawer(){
+  if(!qs('#zl-drawer-body')) return;
+  const w = getWishlist(); const body = qs('#zl-drawer-body'); const foot = qs('#zl-drawer-foot');
+  foot.innerHTML = '';
+  if(!w.length){
+    body.innerHTML = `<p class="empty-state"><span class="i18n-fr">Aucune envie pour le moment.</span><span class="i18n-ar">لا توجد عناصر مفضلة بعد.</span></p>`;
+    return;
+  }
+  body.innerHTML = w.map(function(slug){
+    const p = zGetProduct(slug); if(!p) return '';
+    return `<div class="line-item">
+      <div class="ph-shot tone-${p.tone||'a'}">${icon(p.icon)}</div>
+      <div class="li-info">
+        <span class="p-name"><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></span>
+        <span class="p-price">${formatPrice(p.price)}</span>
+        <div class="p-row">
+          <button class="btn btn-sm btn-outline" data-add-from-wish="${p.slug}"><span class="i18n-fr">Ajouter</span><span class="i18n-ar">إضافة</span></button>
+          <button class="icon-btn" data-unwish="${p.slug}" aria-label="Retirer">${icon('trash','icon-sm')}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- WhatsApp helpers ---------------- */
+function waLink(message){ return 'https://wa.me/'+ZELLORA_CONTACT.whatsapp+'?text='+encodeURIComponent(message); }
+function whatsappCartLink(){
+  const lang = getLang();
+  const cart = getCart();
+  const lines = cart.map(function(l){
+    const p = zGetProduct(l.slug); if(!p) return '';
+    const name = lang==='ar' ? p.name_ar : p.name_fr;
+    return '• '+name+' x'+l.qty+' — '+formatPrice(p.price*l.qty);
+  });
+  const head = lang==='ar' ? 'مرحباً، أرغب في طلب هذه القطع من زيلورا:' : 'Bonjour, je souhaite commander ces pièces ZELLORA :';
+  const tail = lang==='ar' ? 'المجموع: ' : 'Total : ';
+  return waLink(head+'\n'+lines.join('\n')+'\n'+tail+formatPrice(cartSubtotal()));
+}
+function whatsappProductLink(p){
+  const lang = getLang();
+  const name = lang==='ar' ? p.name_ar : p.name_fr;
+  const msg = lang==='ar' ? ('مرحباً، أنا مهتم بـ "'+name+'" ('+formatPrice(p.price)+').') : ('Bonjour, je suis intéressé(e) par "'+name+'" ('+formatPrice(p.price)+').');
+  return waLink(msg);
+}
+
+/* ---------------- header / nav / search ---------------- */
+function initHeader(){
+  const navToggle = qs('#zl-nav-toggle'), mobileNav = qs('#zl-mobile-nav');
+  if(navToggle && mobileNav){ navToggle.addEventListener('click', function(){ mobileNav.classList.toggle('is-open'); }); }
+
+  const searchBtn = qs('#zl-search-toggle'), searchPanel = qs('#zl-search-panel'), searchInput = qs('#zl-search-input');
+  if(searchBtn && searchPanel){
+    searchBtn.addEventListener('click', function(){
+      searchPanel.classList.toggle('is-open');
+      if(searchPanel.classList.contains('is-open')) setTimeout(function(){ searchInput && searchInput.focus(); }, 50);
+    });
+  }
+  if(searchInput){
+    searchInput.addEventListener('input', function(){
+      const q = searchInput.value.trim().toLowerCase();
+      const results = qs('#zl-search-results');
+      if(!q){ results.innerHTML = `<p class="search-empty i18n-fr">Tapez un nom de produit…</p><p class="search-empty i18n-ar">اكتب اسم المنتج…</p>`; return; }
+      const matches = ZELLORA_PRODUCTS.filter(function(p){
+        return p.name_fr.toLowerCase().indexOf(q)>-1 || p.name_ar.indexOf(q)>-1;
+      }).slice(0,8);
+      if(!matches.length){ results.innerHTML = `<p class="search-empty i18n-fr">Aucun résultat.</p><p class="search-empty i18n-ar">لا توجد نتائج.</p>`; return; }
+      results.innerHTML = matches.map(function(p){
+        return `<a class="search-result" href="produit.html?slug=${p.slug}">
+          <div class="ph-shot thumb tone-${p.tone||'a'}">${icon(p.icon,'icon-sm')}</div>
+          <div><span class="p-name"><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></span><br><span class="p-price">${formatPrice(p.price)}</span></div>
+        </a>`;
+      }).join('');
+    });
+  }
+
+  qsa('[data-open-cart]').forEach(function(b){ b.addEventListener('click', function(){ openDrawer('cart'); }); });
+  qsa('[data-open-wishlist]').forEach(function(b){ b.addEventListener('click', function(){ openDrawer('wishlist'); }); });
+  qsa('[data-lang-toggle]').forEach(function(b){ b.addEventListener('click', toggleLang); });
+
+  document.addEventListener('click', function(e){
+    const add = e.target.closest('[data-add]');
+    if(add){ addToCart(add.getAttribute('data-add'), 1); }
+    const wish = e.target.closest('[data-wish]');
+    if(wish){ toggleWishlist(wish.getAttribute('data-wish')); }
+  });
+
+  qsa('[data-wish]').forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
+  updateBadges();
+}
+
+/* ---------------- filter / sort listing pages ---------------- */
+function initListingPage(baseProducts, gridSel){
+  let active = baseProducts.slice();
+  let roomFilter = 'all', collectionFilter = 'all', sort = 'default';
+  function apply(){
+    let list = baseProducts.filter(function(p){
+      return (roomFilter==='all'||p.room===roomFilter) && (collectionFilter==='all'||p.collection===collectionFilter);
+    });
+    if(sort==='price-asc') list = list.slice().sort(function(a,b){ return a.price-b.price; });
+    if(sort==='price-desc') list = list.slice().sort(function(a,b){ return b.price-a.price; });
+    if(sort==='name') list = list.slice().sort(function(a,b){ return a.name_fr.localeCompare(b.name_fr); });
+    renderGrid(gridSel, list);
+    const rc = qs('#zl-result-count'); if(rc) rc.textContent = list.length;
+  }
+  qsa('[data-room-filter]').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      roomFilter = chip.getAttribute('data-room-filter');
+      qsa('[data-room-filter]').forEach(function(c){ c.setAttribute('aria-pressed', c===chip); });
+      apply();
+    });
+  });
+  qsa('[data-collection-filter]').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      collectionFilter = chip.getAttribute('data-collection-filter');
+      qsa('[data-collection-filter]').forEach(function(c){ c.setAttribute('aria-pressed', c===chip); });
+      apply();
+    });
+  });
+  const sortSel = qs('#zl-sort');
+  if(sortSel){ sortSel.addEventListener('change', function(){ sort = sortSel.value; apply(); }); }
+  apply();
+}
+
+/* ---------------- product detail page ---------------- */
+function initProductPage(){
+  const params = new URLSearchParams(location.search);
+  const p = zGetProduct(params.get('slug'));
+  const root = qs('#zl-product-root');
+  if(!root) return;
+  if(!p){ root.innerHTML = `<p class="i18n-fr">Produit introuvable.</p><p class="i18n-ar">المنتج غير موجود.</p><a class="btn btn-outline" href="index.html">Retour à l'accueil</a>`; return; }
+  document.title = p.name_fr + ' — ZELLORA';
+  const variantsHTML = p.variants ? `<div class="variant-row" id="zl-variants">${p.variants.map(function(v,i){
+      return `<button class="variant-swatch" style="background:${v.hex}" aria-pressed="${i===0}" data-variant-label-fr="${v.label_fr}" data-variant-label-ar="${v.label_ar}" aria-label="${v.label_fr}"></button>`;
+    }).join('')}</div><p class="p-meta" id="zl-variant-label"><span class="i18n-fr">${p.variants[0].label_fr}</span><span class="i18n-ar">${p.variants[0].label_ar}</span></p>` : '';
+  root.innerHTML = `
+    <div class="breadcrumb">
+      <a href="index.html" class="i18n-fr">Accueil</a><a href="index.html" class="i18n-ar">الرئيسية</a>
+      ${icon('chevron','icon-sm')}
+      <a href="${p.room}.html" class="i18n-fr">${zRoom(p.room).name_fr}</a><a href="${p.room}.html" class="i18n-ar">${zRoom(p.room).name_ar}</a>
+      ${icon('chevron','icon-sm')}
+      <span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span>
+    </div>
+    <div class="product-layout">
+      <div>
+        <div class="ph-shot gallery-main tone-${p.tone} square-sm" id="zl-gallery-main">${icon(p.icon,'icon-xl')}<span class="ph-note i18n-fr">Pièce entière</span><span class="ph-note i18n-ar">القطعة كاملة</span></div>
+        <div class="gallery-thumbs">
+          <div class="ph-shot is-active tone-${p.tone}">${icon(p.icon,'icon-lg')}</div>
+          <div class="ph-shot tone-b"><span class="ph-note i18n-fr">Ambiance</span><span class="ph-note i18n-ar">أجواء</span></div>
+          <div class="ph-shot tone-c"><span class="ph-note i18n-fr">Matière</span><span class="ph-note i18n-ar">الخامة</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="eyebrow i18n-fr">${zCollection(p.collection)?zCollection(p.collection).name_fr:''}</p>
+        <p class="eyebrow i18n-ar">${zCollection(p.collection)?zCollection(p.collection).name_ar:''}</p>
+        <h1><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></h1>
+        <p class="price-lg">${formatPrice(p.price)}</p>
+        <p class="i18n-fr">${p.desc_fr}</p><p class="i18n-ar">${p.desc_ar}</p>
+        ${variantsHTML}
+        <table class="spec-table">
+          <tr><td class="i18n-fr">Matière</td><td class="i18n-ar">الخامة</td><td><span class="i18n-fr">${p.material_fr}</span><span class="i18n-ar">${p.material_ar}</span></td></tr>
+          <tr><td class="i18n-fr">Dimensions</td><td class="i18n-ar">الأبعاد</td><td>${p.dims}</td></tr>
+          <tr><td class="i18n-fr">Entretien</td><td class="i18n-ar">العناية</td><td><span class="i18n-fr">${p.care_fr}</span><span class="i18n-ar">${p.care_ar}</span></td></tr>
+          <tr><td class="i18n-fr">Origine</td><td class="i18n-ar">المصدر</td><td><span class="i18n-fr">${p.origin_fr}</span><span class="i18n-ar">${p.origin_ar}</span></td></tr>
+        </table>
+        <div class="hero-actions">
+          <div class="qty-stepper" id="zl-pdp-qty">
+            <button data-pdp-dec aria-label="Moins">${icon('minus','icon-sm')}</button><span>1</span><button data-pdp-inc aria-label="Plus">${icon('plus','icon-sm')}</button>
+          </div>
+          <button class="btn btn-primary" id="zl-pdp-add">${icon('bag','icon-sm')} <span class="i18n-fr">Ajouter au panier</span><span class="i18n-ar">أضف إلى السلة</span></button>
+          <button class="wish-toggle" style="position:static" data-wish="${p.slug}" aria-pressed="${isWished(p.slug)}" aria-label="Liste d'envies">${icon('heart')}</button>
+        </div>
+        <a class="btn btn-whatsapp" style="margin-top:1rem" target="_blank" rel="noopener" href="${whatsappProductLink(p)}">${icon('whatsapp','icon-sm')} <span class="i18n-fr">Une question ? WhatsApp</span><span class="i18n-ar">سؤال؟ واتساب</span></a>
+      </div>
+    </div>
+    <section class="related-strip">
+      <h2><span class="i18n-fr">On aime aussi</span><span class="i18n-ar">يعجبنا أيضاً</span></h2>
+      <div class="product-grid" id="zl-related"></div>
+    </section>`;
+  let qty = 1;
+  qs('#zl-pdp-inc').addEventListener('click', function(){ qty++; qs('#zl-pdp-qty span').textContent = qty; });
+  qs('#zl-pdp-dec').addEventListener('click', function(){ qty = Math.max(1,qty-1); qs('#zl-pdp-qty span').textContent = qty; });
+  qs('#zl-pdp-add').addEventListener('click', function(){ addToCart(p.slug, qty); });
+  qsa('[data-wish]', root).forEach(function(b){ b.addEventListener('click', function(){ toggleWishlist(p.slug); }); });
+  if(p.variants){
+    qsa('.variant-swatch', root).forEach(function(sw){
+      sw.addEventListener('click', function(){
+        qsa('.variant-swatch', root).forEach(function(s){ s.setAttribute('aria-pressed','false'); });
+        sw.setAttribute('aria-pressed','true');
+        qs('#zl-variant-label').innerHTML = `<span class="i18n-fr">${sw.getAttribute('data-variant-label-fr')}</span><span class="i18n-ar">${sw.getAttribute('data-variant-label-ar')}</span>`;
+      });
+    });
+  }
+  const related = zProductsByRoom(p.room).filter(function(r){ return r.slug!==p.slug; }).slice(0,4);
+  renderGrid('#zl-related', related);
+  qsa('[data-wish]').forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
+}
+
+/* ---------------- cart page ---------------- */
+function initCartPage(){
+  const root = qs('#zl-cart-page-root');
+  if(!root) return;
+  function render(){
+    const cart = getCart();
+    if(!cart.length){
+      root.innerHTML = `<div class="empty-state">
+        <p class="i18n-fr">Votre panier est vide.</p><p class="i18n-ar">سلتك فارغة.</p>
+        <a class="btn btn-primary" href="index.html"><span class="i18n-fr">Découvrir le catalogue</span><span class="i18n-ar">اكتشف الكتالوج</span></a>
+      </div>`;
+      return;
+    }
+    root.innerHTML = `<div>${cart.map(function(l){
+      const p = zGetProduct(l.slug); if(!p) return '';
+      return `<div class="line-item">
+        <div class="ph-shot tone-${p.tone||'a'}">${icon(p.icon)}</div>
+        <div class="li-info">
+          <span class="p-name"><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></span>
+          <span class="p-price">${formatPrice(p.price)}</span>
+          <div class="p-row">
+            <div class="qty-stepper">
+              <button data-dec="${p.slug}" aria-label="Moins">${icon('minus','icon-sm')}</button><span>${l.qty}</span><button data-inc="${p.slug}" aria-label="Plus">${icon('plus','icon-sm')}</button>
+            </div>
+            <button class="icon-btn" data-remove="${p.slug}" aria-label="Retirer">${icon('trash','icon-sm')}</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}</div>
+    <div class="drawer-foot" style="border:none;padding-inline:0">
+      <div class="subtotal-row"><span class="i18n-fr">Sous-total</span><span class="i18n-ar">المجموع الفرعي</span><span>${formatPrice(cartSubtotal())}</span></div>
+      <p class="p-meta i18n-fr">Livraison et règlement confirmés directement avec notre équipe.</p>
+      <p class="p-meta i18n-ar">التوصيل والدفع يُحددان مباشرة مع فريقنا.</p>
+      <a class="btn btn-whatsapp btn-block" target="_blank" rel="noopener" href="${whatsappCartLink()}">${icon('whatsapp')} <span class="i18n-fr">Finaliser via WhatsApp</span><span class="i18n-ar">إتمام الطلب عبر واتساب</span></a>
+    </div>`;
+  }
+  root.addEventListener('click', function(e){
+    const rm = e.target.closest('[data-remove]'); if(rm){ removeFromCart(rm.getAttribute('data-remove')); render(); return; }
+    const inc = e.target.closest('[data-inc]'); if(inc){ const l=getCart().find(x=>x.slug===inc.getAttribute('data-inc')); if(l) setQty(l.slug,l.qty+1); render(); return; }
+    const dec = e.target.closest('[data-dec]'); if(dec){ const l=getCart().find(x=>x.slug===dec.getAttribute('data-dec')); if(l) setQty(l.slug,l.qty-1); render(); return; }
+  });
+  render();
+}
+
+/* ---------------- FAQ accordion ---------------- */
+function initFAQ(){
+  qsa('.faq-item').forEach(function(item){
+    const q = qs('.faq-q', item);
+    if(!q) return;
+    q.addEventListener('click', function(){ item.classList.toggle('is-open'); });
+  });
+}
+
+/* ---------------- contact form (no backend — hands off to WhatsApp) ---------------- */
+function initContactForm(){
+  const form = qs('#zl-contact-form');
+  if(!form) return;
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = qs('#cf-name').value.trim();
+    const phone = qs('#cf-phone').value.trim();
+    const message = qs('#cf-message').value.trim();
+    const lang = getLang();
+    const text = lang==='ar'
+      ? ('مرحباً، أنا '+name+' (هاتف: '+phone+').\n'+message)
+      : ('Bonjour, je suis '+name+' (tél : '+phone+').\n'+message);
+    window.open(waLink(text), '_blank', 'noopener');
+  });
+}
+
+/* ---------------- boot ---------------- */
+document.addEventListener('DOMContentLoaded', function(){
+  document.body.insertAdjacentHTML('afterbegin', ICON_DEFS);
+  applyLang(getLang());
+  initHeader();
+  initFAQ();
+  initContactForm();
+  window.ZL_renderGrid = renderGrid;
+  window.ZL_initListingPage = initListingPage;
+  window.ZL_initProductPage = initProductPage;
+  window.ZL_initCartPage = initCartPage;
+});
+})();

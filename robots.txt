@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zellora-n2vb.vercel.app/sitemap.xml

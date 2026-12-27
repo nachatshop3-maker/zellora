@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ — ZELLORA</title>
+<meta name="description" content="Questions fréquentes sur la commande, la livraison, l'entretien et le sur-mesure chez ZELLORA.">
+<link rel="canonical" href="https://zellora-n2vb.vercel.app/faq.html">
+<meta property="og:site_name" content="ZELLORA">
+<meta property="og:image" content="https://zellora-n2vb.vercel.app/assets/og-image.png">
+<meta name="theme-color" content="#38251E">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Comment puis-je commander un produit ?","acceptedAnswer":{"@type":"Answer","text":"Ajoutez les articles qui vous plaisent à votre panier, puis utilisez le bouton WhatsApp pour nous envoyer votre commande. Nous confirmons avec vous les détails, le prix et la disponibilité."}},
+{"@type":"Question","name":"Quels modes de paiement acceptez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Nous convenons du mode de paiement directement avec vous lors de la confirmation de votre commande."}},
+{"@type":"Question","name":"Livrez-vous partout au Maroc ?","acceptedAnswer":{"@type":"Answer","text":"Nous livrons dans plusieurs villes du Maroc. Contactez-nous avec votre ville pour connaître les délais et modalités exactes."}},
+{"@type":"Question","name":"Puis-je retourner ou échanger un article ?","acceptedAnswer":{"@type":"Answer","text":"Contactez-nous directement après réception de votre commande, nous étudions chaque situation au cas par cas."}},
+{"@type":"Question","name":"Les meubles sont-ils fabriqués au Maroc ?","acceptedAnswer":{"@type":"Answer","text":"Nos meubles s'inspirent de l'artisanat marocain ; l'origine précise de chaque pièce est indiquée sur sa fiche produit."}},
+{"@type":"Question","name":"Proposez-vous des mesures sur-mesure ?","acceptedAnswer":{"@type":"Answer","text":"Certaines pièces peuvent être adaptées. Parlez-nous de votre espace, nous verrons ce qui est possible."}},
+{"@type":"Question","name":"Comment entretenir mes meubles ZELLORA ?","acceptedAnswer":{"@type":"Answer","text":"Chaque fiche produit indique les conseils d'entretien adaptés au matériau de la pièce."}}
+]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main"><span class="i18n-fr">Aller au contenu</span><span class="i18n-ar">الانتقال إلى المحتوى</span></a>
+<div class="notice-banner">
+  <span class="i18n-fr">Aperçu de la nouvelle collection ZELLORA — précommandes bientôt disponibles.</span>
+  <span class="i18n-ar">معاينة مجموعة زيلورا الجديدة — الطلبات المسبقة متاحة قريباً.</span>
+</div>
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="logo" aria-label="ZELLORA — accueil">
+      <svg class="logo-mark" viewBox="0 0 100 100"><path d="M30,86 L30,40 A20,20 0 0 1 70,40 L70,86" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path class="seat" d="M42,86 L42,60 M58,86 L58,60 M42,68 L58,68" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
+      <span class="logo-word i18n-fr">Zellora</span><span class="logo-word i18n-ar">زيلورا</span>
+    </a>
+    <nav class="nav-main" aria-label="Navigation principale">
+      <a href="salon.html"><span class="i18n-fr">Salon</span><span class="i18n-ar">الصالون</span></a>
+      <a href="salle-a-manger.html"><span class="i18n-fr">Salle à manger</span><span class="i18n-ar">غرفة الطعام</span></a>
+      <a href="chambre.html"><span class="i18n-fr">Chambre</span><span class="i18n-ar">غرفة النوم</span></a>
+      <a href="decoration.html"><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></a>
+      <a href="a-propos.html"><span class="i18n-fr">À propos</span><span class="i18n-ar">من نحن</span></a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="zl-search-toggle" aria-label="Rechercher"><svg class="icon"><use href="#i-search"></use></svg></button>
+      <button class="icon-btn" data-open-wishlist aria-label="Liste d'envies" style="position:relative"><svg class="icon"><use href="#i-heart"></use></svg><span class="count-badge" data-badge="wishlist" hidden>0</span></button>
+      <button class="icon-btn" data-open-cart aria-label="Panier" style="position:relative"><svg class="icon"><use href="#i-bag"></use></svg><span class="count-badge" data-badge="cart" hidden>0</span></button>
+      <button class="lang-btn" data-lang-toggle data-lang-label>العربية</button>
+      <button class="nav-toggle icon-btn" id="zl-nav-toggle" aria-label="Menu"><svg class="icon"><use href="#i-menu"></use></svg></button>
+    </div>
+  </div>
+  <div class="search-panel" id="zl-search-panel">
+    <div class="container">
+      <input type="search" class="search-input" id="zl-search-input" placeholder="Rechercher un canapé, un vase…" aria-label="Rechercher un produit">
+      <div class="search-results" id="zl-search-results"></div>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="zl-mobile-nav" aria-label="Navigation mobile">
+    <a href="salon.html"><span class="i18n-fr">Salon</span><span class="i18n-ar">الصالون</span></a>
+    <a href="salle-a-manger.html"><span class="i18n-fr">Salle à manger</span><span class="i18n-ar">غرفة الطعام</span></a>
+    <a href="chambre.html"><span class="i18n-fr">Chambre</span><span class="i18n-ar">غرفة النوم</span></a>
+    <a href="luminaires.html"><span class="i18n-fr">Luminaires</span><span class="i18n-ar">الإنارة</span></a>
+    <a href="decoration.html"><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></a>
+    <a href="a-propos.html"><span class="i18n-fr">À propos</span><span class="i18n-ar">من نحن</span></a>
+    <a href="faq.html" aria-current="page"><span class="i18n-fr">FAQ</span><span class="i18n-ar">الأسئلة الشائعة</span></a>
+  </nav>
+</header>
+<main id="main">
+  <div class="page-hero">
+    <div class="container">
+      <h1><span class="i18n-fr">Questions fréquentes</span><span class="i18n-ar">الأسئلة الشائعة</span></h1>
+      <p class="lede i18n-fr">Tout ce qu'il faut savoir avant d'écrire à ZELLORA.</p>
+      <p class="lede i18n-ar">كل ما تحتاجون معرفته قبل مراسلة زيلورا.</p>
+    </div>
+  </div>
+  <div class="container section" style="max-width:48rem">
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">
+        <span><span class="i18n-fr">Comment puis-je commander un produit ?</span><span class="i18n-ar">كيف يمكنني طلب منتج؟</span></span>
+        <svg class="icon faq-icon"><use href="#i-chevron"></use></svg>
+      </button>
+      <div class="faq-a">
+        <p class="i18n-fr">Ajoutez les articles qui vous plaisent à votre panier, puis utilisez le bouton WhatsApp pour nous envoyer votre commande. Nous confirmons avec vous les détails, le prix et la disponibilité.</p>
+        <p class="i18n-ar">أضيفوا القطع التي تعجبكم إلى سلتكم، ثم استخدموا زر واتساب لإرسال طلبكم إلينا. نؤكد معكم التفاصيل والسعر والتوفر.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">
+        <span><span class="i18n-fr">Quels modes de paiement acceptez-vous ?</span><span class="i18n-ar">ما هي وسائل الدفع المتاحة؟</span></span>
+        <svg class="icon faq-icon"><use href="#i-chevron"></use></svg>
+      </button>
+      <div class="faq-a">
+        <p class="i18n-fr">Nous convenons du mode de paiement directement avec vous lors de la confirmation de votre commande.</p>
+        <p class="i18n-ar">نتفق معكم مباشرة على وسيلة الدفع عند تأكيد طلبكم.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">
+        <span><span class="i18n-fr">Livrez-vous partout au Maroc ?</span><span class="i18n-ar">هل توصلون إلى جميع مناطق المغرب؟</span></span>
+        <svg class="icon faq-icon"><use href="#i-chevron"></use></svg>
+      </button>
+      <div class="faq-a">
+        <p class="i18n-fr">Nous livrons dans plusieurs villes du Maroc. Contactez-nous avec votre ville pour connaître les délais et modalités exactes.</p>
+        <p class="i18n-ar">نوصل إلى عدة مدن مغربية. راسلونا بمدينتكم لمعرفة الآجال والتفاصيل الدقيقة.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">
+        <span><span class="i18n-fr">Puis-je retourner ou échanger un article ?</span><span class="i18n-ar">هل يمكنني إرجاع أو استبدال قطعة؟</span></span>
+        <svg class="icon faq-icon"><use href="#i-chevron"></use></svg>
+      </button>
+      <div class="faq-a">
+        <p class="i18n-fr">Contactez-nous directement après réception de votre commande, nous étudions chaque situation au cas par cas.</p>
+        <p class="i18n-ar">راسلونا مباشرة بعد استلام طلبكم، وسندرس كل حالة على حدة.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">
+        <span><span class="i18n-fr">Les meubles sont-ils fabriqués au Maroc ?</span><span class="i18n-ar">هل يُصنع الأثاث في المغرب؟</span></span>
+        <svg class="icon faq-icon"><use href="#i-chevron"></use></svg>
+      </button>
+      <div class="faq-a">
+        <p class="i18n-fr">Nos meubles s'inspirent de l'artisanat marocain&nbsp;; l'origine précise de chaque pièce est indiquée sur sa fiche produit.</p>
+        <p class="i18n-ar">يستلهم أثاثنا من الحرفة المغربية؛ المصدر الدقيق لكل قطعة مذكور في صفحتها.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">
+        <span><span class="i18n-fr">Proposez-vous des mesures sur-mesure ?</span><span class="i18n-ar">هل تقدمون مقاسات حسب الطلب؟</span></span>
+        <svg class="icon faq-icon"><use href="#i-chevron"></use></svg>
+      </button>
+      <div class="faq-a">
+        <p class="i18n-fr">Certaines pièces peuvent être adaptées. Parlez-nous de votre espace et de vos contraintes, nous verrons ce qui est possible.</p>
+        <p class="i18n-ar">يمكن تكييف بعض القطع. حدثونا عن مساحتكم ومتطلباتكم وسنرى الممكن.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">
+        <span><span class="i18n-fr">Comment entretenir mes meubles ZELLORA ?</span><span class="i18n-ar">كيف أعتني بأثاث زيلورا؟</span></span>
+        <svg class="icon faq-icon"><use href="#i-chevron"></use></svg>
+      </button>
+      <div class="faq-a">
+        <p class="i18n-fr">Chaque fiche produit indique les conseils d'entretien adaptés au matériau de la pièce (bois, tissu, métal…).</p>
+        <p class="i18n-ar">تتضمن كل صفحة منتج نصائح العناية المناسبة لمادة القطعة (خشب، قماش، معدن...).</p>
+      </div>
+    </div>
+
+    <p style="margin-top:var(--space-8)">
+      <span class="i18n-fr">Une autre question&nbsp;?</span><span class="i18n-ar">سؤال آخر؟</span>
+      <a href="contact.html"><span class="i18n-fr">Contactez-nous</span><span class="i18n-ar">راسلونا</span></a>.
+    </p>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo logo--reversed" aria-label="ZELLORA">
+        <svg class="logo-mark" viewBox="0 0 100 100"><path d="M30,86 L30,40 A20,20 0 0 1 70,40 L70,86" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path class="seat" d="M42,86 L42,60 M58,86 L58,60 M42,68 L58,68" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
+        <span class="logo-word i18n-fr">Zellora</span><span class="logo-word i18n-ar">زيلورا</span>
+      </a>
+      <p style="margin-top:var(--space-4)" class="i18n-fr">L'âme marocaine, l'élégance contemporaine.</p>
+      <p style="margin-top:var(--space-4)" class="i18n-ar">الروح المغربية، الأناقة المعاصرة.</p>
+    </div>
+    <div>
+      <h4 class="i18n-fr">Collections</h4><h4 class="i18n-ar">المجموعات</h4>
+      <div class="footer-links">
+        <a href="collection-moderne.html"><span class="i18n-fr">Moderne</span><span class="i18n-ar">عصري</span></a>
+        <a href="collection-traditionnel.html"><span class="i18n-fr">Traditionnel</span><span class="i18n-ar">تقليدي</span></a>
+        <a href="collection-fusion.html"><span class="i18n-fr">Décoration &amp; Fusion</span><span class="i18n-ar">ديكور وانصهار</span></a>
+      </div>
+    </div>
+    <div>
+      <h4 class="i18n-fr">Catalogue</h4><h4 class="i18n-ar">الكتالوج</h4>
+      <div class="footer-links">
+        <a href="salon.html"><span class="i18n-fr">Salon</span><span class="i18n-ar">الصالون</span></a>
+        <a href="salle-a-manger.html"><span class="i18n-fr">Salle à manger</span><span class="i18n-ar">غرفة الطعام</span></a>
+        <a href="chambre.html"><span class="i18n-fr">Chambre</span><span class="i18n-ar">غرفة النوم</span></a>
+        <a href="luminaires.html"><span class="i18n-fr">Luminaires</span><span class="i18n-ar">الإنارة</span></a>
+        <a href="decoration.html"><span class="i18n-fr">Décoration</span><span class="i18n-ar">الديكور</span></a>
+      </div>
+    </div>
+    <div>
+      <h4 class="i18n-fr">Aide</h4><h4 class="i18n-ar">مساعدة</h4>
+      <div class="footer-links">
+        <a href="a-propos.html"><span class="i18n-fr">À propos</span><span class="i18n-ar">من نحن</span></a>
+        <a href="faq.html"><span class="i18n-fr">FAQ</span><span class="i18n-ar">الأسئلة الشائعة</span></a>
+        <a href="contact.html"><span class="i18n-fr">Contact</span><span class="i18n-ar">اتصل بنا</span></a>
+        <a href="panier.html"><span class="i18n-fr">Panier</span><span class="i18n-ar">السلة</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 ZELLORA. <span class="i18n-fr">Tous droits réservés.</span><span class="i18n-ar">جميع الحقوق محفوظة.</span></span>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
