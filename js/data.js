@@ -11,6 +11,12 @@ const ZELLORA_CONTACT = {
   address_fr: "Casablanca, Maroc",
   address_ar: "الدار البيضاء، المغرب"
 };
+/* Real values, once kk sets them in admin.html, are fetched from data/site.json and merged
+   over the placeholders above — same pattern as ZELLORA_READY below for the catalogue. */
+const ZELLORA_SITE_READY = fetch('data/site.json').then(function(r){ return r.json(); }).then(function(site){
+  Object.assign(ZELLORA_CONTACT, site);
+  return ZELLORA_CONTACT;
+}).catch(function(){ return ZELLORA_CONTACT; });
 
 const ZELLORA_COLLECTIONS = [
   { slug:"moderne", icon:"maison",

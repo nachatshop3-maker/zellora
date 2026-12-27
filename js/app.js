@@ -103,14 +103,16 @@ function showToast(msg){
 
 /* ---------------- product card rendering ---------------- */
 function productPhotoHTML(p, extraCls, iconCls){
+  const ribbon = p.badge_fr ? `<span class="corner-badge">${p.badge_fr}</span>` : '';
   if(p.image){
     return `<div class="ph-shot has-photo ${extraCls||''}">
+      ${ribbon}
       <img src="${p.image}" alt="${p.name_fr}" loading="lazy">
       <span class="photo-caption i18n-fr">Photo d'illustration</span>
       <span class="photo-caption i18n-ar">صورة توضيحية</span>
     </div>`;
   }
-  return `<div class="ph-shot tone-${p.tone||'a'} ${extraCls||''}">${icon(p.icon, iconCls||'icon-lg')}</div>`;
+  return `<div class="ph-shot tone-${p.tone||'a'} ${extraCls||''}">${ribbon}${icon(p.icon, iconCls||'icon-lg')}</div>`;
 }
 function priceBlockHTML(p, size){
   const hasOld = p.old_price != null && p.old_price > p.price;
@@ -118,13 +120,13 @@ function priceBlockHTML(p, size){
   const stockPill = p.in_stock === true
     ? `<span class="stock-pill is-in i18n-fr">En stock</span><span class="stock-pill is-in i18n-ar">متوفر</span>`
     : (p.in_stock === false ? `<span class="stock-pill is-out i18n-fr">Rupture de stock</span><span class="stock-pill is-out i18n-ar">غير متوفر</span>` : '');
+  const badgesRow = (pct!=null || stockPill) ? `<div class="p-badges-row">${pct!=null ? `<span class="discount-badge">-${pct}%</span>` : ''}${stockPill}</div>` : '';
   return `<div class="p-price-wrap ${size||''}">
+    ${badgesRow}
     <div class="p-price-row">
-      ${pct!=null ? `<span class="discount-badge">-${pct}%</span>` : ''}
       <span class="p-price">${formatPrice(p.price)}</span>
       ${hasOld ? `<span class="p-price-old">${formatPrice(p.old_price)}</span>` : ''}
     </div>
-    ${stockPill}
   </div>`;
 }
 function productCardHTML(p){
@@ -551,6 +553,16 @@ function initContactForm(){
   });
 }
 
+function initContactInfo(){
+  const waLinks = qsa('[data-contact-wa]');
+  const emailLinks = qsa('[data-contact-email]');
+  if(!waLinks.length && !emailLinks.length) return;
+  ZELLORA_SITE_READY.then(function(contact){
+    waLinks.forEach(function(a){ a.href = 'https://wa.me/'+contact.whatsapp; });
+    emailLinks.forEach(function(a){ a.href = 'mailto:'+contact.email; a.textContent = contact.email; });
+  });
+}
+
 /* ---------------- boot ----------------
    This file is loaded with <script defer>, which only takes effect on scripts
    with a src attribute — so it already runs after the document is fully
@@ -566,6 +578,7 @@ applyLang(getLang());
 initHeader();
 initFAQ();
 initContactForm();
+initContactInfo();
 window.ZL_renderGrid = renderGrid;
 window.ZL_initListingPage = initListingPage;
 window.ZL_initProductPage = initProductPage;

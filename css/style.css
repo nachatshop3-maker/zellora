@@ -244,12 +244,14 @@ html[dir="rtl"] .product-card .p-name{font-family:var(--font-arabic);font-weight
 .quick-add{width:2.3rem;height:2.3rem;border-radius:50%;border:1.5px solid var(--espresso);display:flex;align-items:center;justify-content:center}
 .quick-add:hover{background:var(--espresso);color:var(--ivory)}
 .p-price-wrap{display:flex;flex-direction:column;gap:.2rem}
+.p-badges-row{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
 .p-price-row{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
 .p-price-old{font-size:.82rem;color:var(--espresso);opacity:.45;text-decoration:line-through}
 .discount-badge{font-size:.7rem;font-weight:600;color:#fff;background:#a33;border-radius:.3rem;padding:.1rem .4rem;line-height:1.4}
 .stock-pill{display:inline-block;font-size:.66rem;padding:.08rem .45rem;border-radius:1rem;border:1px solid var(--line);width:fit-content}
 .stock-pill.is-in{color:#2f6b3f;border-color:rgba(47,107,63,.35);background:rgba(47,107,63,.08)}
 .stock-pill.is-out{color:#a33;border-color:rgba(170,51,51,.35);background:rgba(170,51,51,.08)}
+.corner-badge{position:absolute;top:.5rem;inset-inline-end:.5rem;z-index:2;background:#a33;color:#fff;font-size:.6rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:.25rem .5rem;border-radius:.25rem;box-shadow:0 2px 6px rgba(23,21,19,.2)}
 .p-price-wrap.size-lg{margin:.5rem 0 1rem;gap:.35rem}
 .p-price-wrap.size-lg .p-price{font-family:var(--font-display);font-size:1.9rem;color:var(--walnut);font-weight:500}
 .p-price-wrap.size-lg .p-price-old{font-size:1.1rem}
