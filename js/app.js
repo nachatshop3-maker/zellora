@@ -65,6 +65,7 @@ function addToCart(slug, qty){
   renderCartDrawer();
 }
 function removeFromCart(slug){ saveCart(getCart().filter(function(l){ return l.slug!==slug; })); renderCartDrawer(); }
+function clearCart(){ saveCart([]); renderCartDrawer(); }
 function setQty(slug, qty){
   const cart = getCart();
   const line = cart.find(function(l){ return l.slug===slug; });
@@ -332,6 +333,151 @@ function whatsappProductLink(p){
   return waLink(msg);
 }
 
+/* ---------------- order form (name/phone/ville/adresse → saved order + optional WhatsApp) ----------------
+   Shared by the cart page (full cart) and the product page (single item, quick order modal).
+   Submits to /api/order, a serverless function that commits the order into data/orders.json via the
+   GitHub Contents API — same storage mechanism as every other admin-managed file on this site. If that
+   function isn't configured yet (no GITHUB_TOKEN set in Vercel) or the request fails for any reason, the
+   customer is never stuck: a WhatsApp fallback link with the exact same order details is always offered. */
+function orderFormHTML(opts){
+  const split = opts && opts.split;
+  return `<form class="order-form${split?' is-split':''}" data-order-form novalidate>
+    <div class="admin-form-grid" style="margin:0">
+      <label class="full"><span class="i18n-fr">Nom complet</span><span class="i18n-ar">الاسم الكامل</span>
+        <input type="text" required data-of="name" autocomplete="name"></label>
+      <label><span class="i18n-fr">Téléphone</span><span class="i18n-ar">الهاتف</span>
+        <input type="tel" required data-of="phone" autocomplete="tel" placeholder="06 00 00 00 00"></label>
+      <label><span class="i18n-fr">Ville</span><span class="i18n-ar">المدينة</span>
+        <input type="text" required data-of="city" list="zl-of-cities" autocomplete="address-level2"></label>
+      <datalist id="zl-of-cities"></datalist>
+      <label class="full"><span class="i18n-fr">Adresse</span><span class="i18n-ar">العنوان</span>
+        <textarea required data-of="address" autocomplete="street-address"></textarea></label>
+    </div>
+    <div class="order-summary">
+      <h3 class="order-summary-title i18n-fr">Détail de la commande</h3>
+      <h3 class="order-summary-title i18n-ar">تفاصيل الطلب</h3>
+      <div class="order-summary-items" data-of="items"></div>
+      <div class="subtotal-row"><span class="i18n-fr">Sous-total</span><span class="i18n-ar">المجموع الفرعي</span><span data-of="subtotal"></span></div>
+      <div class="subtotal-row"><span class="i18n-fr">Livraison</span><span class="i18n-ar">التوصيل</span><span data-of="delivery"></span></div>
+      <div class="subtotal-row total"><span class="i18n-fr">Total</span><span class="i18n-ar">المجموع الكلي</span><span data-of="total"></span></div>
+    </div>
+    <p class="admin-status" data-of="status"></p>
+    <div class="order-form-actions">
+      <button type="submit" class="btn btn-primary btn-block" data-of="submit">${icon('bag','icon-sm')} <span class="i18n-fr">Commander</span><span class="i18n-ar">اطلب الآن</span></button>
+      <a class="btn btn-whatsapp btn-block" target="_blank" rel="noopener" data-of="wa-fallback" hidden>${icon('whatsapp','icon-sm')} <span class="i18n-fr">Envoyer via WhatsApp</span><span class="i18n-ar">إرسال عبر واتساب</span></a>
+    </div>
+  </form>`;
+}
+
+function initOrderForm(root, getItems, onSuccess){
+  const form = qs('[data-order-form]', root);
+  if(!form) return;
+  const field = function(name){ return qs('[data-of="'+name+'"]', form); };
+  let deliveryZones = [];
+  ZELLORA_DELIVERY_READY.then(function(zones){
+    deliveryZones = zones;
+    const list = qs('#zl-of-cities', form);
+    if(list) list.innerHTML = zones.map(function(z){ return '<option value="'+z.city_fr+'">'; }).join('');
+    updateSummary();
+  });
+  function matchedZone(){
+    const city = (field('city').value || '').trim().toLowerCase();
+    if(!city) return null;
+    return deliveryZones.find(function(z){ return z.city_fr.trim().toLowerCase() === city; }) || null;
+  }
+  function updateSummary(){
+    const items = getItems();
+    const subtotal = items.reduce(function(s,it){ return s + it.price*it.qty; }, 0);
+    const zone = matchedZone();
+    const lang = getLang();
+    const itemsBox = field('items');
+    if(itemsBox) itemsBox.innerHTML = items.map(function(it){
+      const p = zGetProduct(it.slug);
+      const name = p ? (lang==='ar' ? p.name_ar : p.name_fr) : it.name_fr;
+      return '<div class="order-summary-line"><span>'+name+' × '+it.qty+'</span><span>'+formatPricePlain(it.price*it.qty)+'</span></div>';
+    }).join('');
+    field('subtotal').textContent = formatPricePlain(subtotal);
+    field('delivery').textContent = zone && zone.fee != null ? formatPricePlain(zone.fee) : (lang==='ar' ? 'يُؤكَّد لاحقاً' : 'à confirmer');
+    field('total').textContent = zone && zone.fee != null ? formatPricePlain(subtotal + zone.fee) : formatPricePlain(subtotal) + ' + ' + (lang==='ar' ? 'توصيل' : 'livraison');
+  }
+  field('city').addEventListener('input', updateSummary);
+  updateSummary();
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = field('name').value.trim();
+    const phone = field('phone').value.trim();
+    const city = field('city').value.trim();
+    const address = field('address').value.trim();
+    const status = field('status');
+    const waFallback = field('wa-fallback');
+    if(!name || !phone || !city || !address){
+      setStatusMsg(status, 'err', getLang()==='ar' ? 'يرجى ملء جميع الحقول.' : 'Merci de remplir tous les champs.');
+      return;
+    }
+    const items = getItems();
+    if(!items.length){
+      setStatusMsg(status, 'err', getLang()==='ar' ? 'السلة فارغة.' : 'Le panier est vide.');
+      return;
+    }
+    const subtotal = items.reduce(function(s,it){ return s + it.price*it.qty; }, 0);
+    const zone = matchedZone();
+    const orderInfo = { name:name, phone:phone, city:city, address:address };
+    waFallback.href = whatsappOrderLink(orderInfo, deliveryZones, items, subtotal);
+    waFallback.hidden = false;
+    setStatusMsg(status, 'pending', getLang()==='ar' ? 'جارٍ الإرسال…' : 'Envoi en cours…');
+    field('submit').disabled = true;
+    fetch('/api/order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name, phone: phone, city: city, address: address,
+        items: items.map(function(it){ return { slug: it.slug, name_fr: it.name_fr, qty: it.qty, price: it.price }; }),
+        subtotal: subtotal,
+        deliveryFee: zone && zone.fee != null ? zone.fee : null,
+        total: zone && zone.fee != null ? subtotal + zone.fee : subtotal
+      })
+    }).then(function(r){ return r.json().then(function(data){ return { ok: r.ok, data: data }; }); })
+      .then(function(res){
+        field('submit').disabled = false;
+        if(res.ok && res.data.ok){
+          setStatusMsg(status, 'ok', getLang()==='ar' ? 'تم استلام طلبك! سنتصل بك قريباً.' : 'Commande reçue ! Nous vous contactons très vite.');
+          if(onSuccess) setTimeout(function(){ onSuccess(res.data.order_id); }, 900);
+        } else {
+          setStatusMsg(status, 'err', (res.data && res.data.error) || (getLang()==='ar' ? 'تعذر إرسال الطلب — استخدم واتساب أدناه.' : "Échec de l'envoi — utilisez WhatsApp ci-dessous."));
+        }
+      }).catch(function(){
+        field('submit').disabled = false;
+        setStatusMsg(status, 'err', getLang()==='ar' ? 'تعذر إرسال الطلب — استخدم واتساب أدناه.' : "Échec de l'envoi — utilisez WhatsApp ci-dessous.");
+      });
+  });
+}
+function setStatusMsg(el, kind, text){
+  el.className = 'admin-status is-visible' + (kind ? ' '+kind : '');
+  el.textContent = text;
+}
+/* Full order link — includes the customer's real name/phone/city/address and the
+   delivery fee for their city when a real zone matches (never an invented fee). */
+function whatsappOrderLink(orderInfo, deliveryZones, items, subtotal){
+  const lang = getLang();
+  const lines = items.map(function(it){
+    const p = zGetProduct(it.slug);
+    const name = p ? (lang==='ar' ? p.name_ar : p.name_fr) : it.name_fr;
+    return '• '+name+' x'+it.qty+' — '+formatPricePlain(it.price*it.qty);
+  });
+  const zone = (deliveryZones||[]).find(function(z){ return z.city_fr.trim().toLowerCase() === orderInfo.city.trim().toLowerCase(); });
+  const head = lang==='ar' ? 'مرحباً، أرغب في طلب هذه القطع من زيلورا:' : 'Bonjour, je souhaite commander ces pièces ZELLORA :';
+  const customerBlock = lang==='ar'
+    ? 'الاسم: '+orderInfo.name+'\nالهاتف: '+orderInfo.phone+'\nالمدينة: '+orderInfo.city+'\nالعنوان: '+orderInfo.address
+    : 'Nom : '+orderInfo.name+'\nTéléphone : '+orderInfo.phone+'\nVille : '+orderInfo.city+'\nAdresse : '+orderInfo.address;
+  const subtotalLabel = lang==='ar' ? 'المجموع الفرعي : ' : 'Sous-total : ';
+  const deliveryLabel = lang==='ar' ? 'التوصيل : ' : 'Livraison : ';
+  const deliveryValue = zone && zone.fee != null ? formatPricePlain(zone.fee) : (lang==='ar' ? 'يُؤكَّد لاحقاً' : 'à confirmer');
+  const totalLabel = lang==='ar' ? 'المجموع الكلي : ' : 'Total : ';
+  const totalValue = zone && zone.fee != null ? formatPricePlain(subtotal + zone.fee) : formatPricePlain(subtotal);
+  return waLink(head+'\n'+lines.join('\n')+'\n'+subtotalLabel+formatPricePlain(subtotal)+'\n'+deliveryLabel+deliveryValue+'\n'+totalLabel+totalValue+'\n\n'+customerBlock);
+}
+
 /* ---------------- header / nav / search ---------------- */
 function initHeader(){
   const navToggle = qs('#zl-nav-toggle'), mobileNav = qs('#zl-mobile-nav');
@@ -527,7 +673,11 @@ function initProductPage(){
           <button class="btn btn-primary" id="zl-pdp-add">${icon('bag','icon-sm')} <span class="i18n-fr">Ajouter au panier</span><span class="i18n-ar">أضف إلى السلة</span></button>
           <button class="wish-toggle" style="position:static" data-wish="${p.slug}" aria-pressed="${isWished(p.slug)}" aria-label="Liste d'envies">${icon('heart')}</button>
         </div>
-        <a class="btn btn-whatsapp" style="margin-top:1rem" target="_blank" rel="noopener" href="${whatsappProductLink(p)}">${icon('whatsapp','icon-sm')} <span class="i18n-fr">Une question ? WhatsApp</span><span class="i18n-ar">سؤال؟ واتساب</span></a>
+        <button class="btn btn-outline btn-block" style="margin-top:.8rem" id="zl-pdp-order-toggle">${icon('check','icon-sm')} <span class="i18n-fr">Commander maintenant</span><span class="i18n-ar">اطلب الآن</span></button>
+        <div id="zl-pdp-order-form" class="admin-card" style="margin-top:1rem" hidden></div>
+        <a class="btn btn-whatsapp btn-block" style="margin-top:1rem" target="_blank" rel="noopener" id="zl-pdp-wa-order" href="${whatsappOrderIntentLink(p,1)}">${icon('whatsapp','icon-sm')} <span class="i18n-fr">Commander via WhatsApp</span><span class="i18n-ar">اطلب عبر واتساب</span></a>
+        ${trustGridCompactHTML()}
+        <a class="btn" style="margin-top:.6rem;font-size:.85rem" target="_blank" rel="noopener" href="${whatsappProductLink(p)}">${icon('whatsapp','icon-sm')} <span class="i18n-fr">Une question ? WhatsApp</span><span class="i18n-ar">سؤال؟ واتساب</span></a>
         <div id="zl-delivery-box"></div>
         <div id="zl-delivery-zones"></div>
       </div>
@@ -539,9 +689,22 @@ function initProductPage(){
       <div class="product-grid" id="zl-related"></div>
     </section>`;
   let qty = 1;
-  qs('[data-pdp-inc]', root).addEventListener('click', function(){ qty++; qs('#zl-pdp-qty span').textContent = qty; });
-  qs('[data-pdp-dec]', root).addEventListener('click', function(){ qty = Math.max(1,qty-1); qs('#zl-pdp-qty span').textContent = qty; });
+  function syncWaOrderLink(){ qs('#zl-pdp-wa-order', root).href = whatsappOrderIntentLink(p, qty); }
+  qs('[data-pdp-inc]', root).addEventListener('click', function(){ qty++; qs('#zl-pdp-qty span').textContent = qty; syncWaOrderLink(); });
+  qs('[data-pdp-dec]', root).addEventListener('click', function(){ qty = Math.max(1,qty-1); qs('#zl-pdp-qty span').textContent = qty; syncWaOrderLink(); });
   qs('#zl-pdp-add').addEventListener('click', function(){ addToCart(p.slug, qty); });
+  const orderFormBox = qs('#zl-pdp-order-form', root);
+  const orderToggle = qs('#zl-pdp-order-toggle', root);
+  let orderFormInited = false;
+  orderToggle.addEventListener('click', function(){
+    orderFormBox.hidden = !orderFormBox.hidden;
+    if(!orderFormBox.hidden && !orderFormInited){
+      orderFormInited = true;
+      orderFormBox.innerHTML = orderFormHTML();
+      initOrderForm(orderFormBox, function(){ return [{ slug:p.slug, name_fr:p.name_fr, qty:qty, price:p.price }]; });
+      orderFormBox.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    }
+  });
   qsa('[data-wish]', root).forEach(function(b){ b.addEventListener('click', function(){ toggleWishlist(p.slug); }); });
   if(p.variants){
     qsa('.variant-swatch', root).forEach(function(sw){
@@ -666,7 +829,16 @@ function initCartPage(){
   ZELLORA_READY.then(function(){
   const root = qs('#zl-cart-page-root');
   if(!root) return;
+  let justOrderedId = null;
   function render(){
+    if(justOrderedId){
+      root.innerHTML = `<div class="empty-state">
+        <p class="i18n-fr"><strong>Commande reçue !</strong> Référence ${justOrderedId}. Nous vous contactons très vite pour confirmer la livraison.</p>
+        <p class="i18n-ar"><strong>تم استلام طلبك!</strong> المرجع ${justOrderedId}. سنتصل بك قريباً لتأكيد التوصيل.</p>
+        <a class="btn btn-primary" href="index.html"><span class="i18n-fr">Continuer mes achats</span><span class="i18n-ar">متابعة التسوق</span></a>
+      </div>`;
+      return;
+    }
     const cart = getCart();
     const crossSell = cartCrossSellPool(cart);
     const crossSellHTML = crossSell.length ? `<section class="related-strip" style="margin-top:3rem">
@@ -698,13 +870,16 @@ function initCartPage(){
       </div>`;
     }).join('')}</div>
     <div class="drawer-foot" style="border:none;padding-inline:0">
-      <div class="subtotal-row"><span class="i18n-fr">Sous-total</span><span class="i18n-ar">المجموع الفرعي</span><span>${formatPrice(cartSubtotal())}</span></div>
-      <p class="p-meta i18n-fr">Livraison et règlement confirmés directement avec notre équipe.</p>
-      <p class="p-meta i18n-ar">التوصيل والدفع يُحددان مباشرة مع فريقنا.</p>
-      <a class="btn btn-whatsapp btn-block" target="_blank" rel="noopener" href="${whatsappCartLink()}">${icon('whatsapp')} <span class="i18n-fr">Finaliser via WhatsApp</span><span class="i18n-ar">إتمام الطلب عبر واتساب</span></a>
+      <div class="admin-card" style="margin-top:1.5rem">
+        <h3><span class="i18n-fr">Finaliser la commande</span><span class="i18n-ar">إتمام الطلب</span></h3>
+        ${orderFormHTML({ split:true })}
+      </div>
     </div>${crossSellHTML}`;
     renderGrid('#zl-cart-crosssell', crossSell);
     qsa('[data-wish]', root).forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
+    initOrderForm(root, function(){
+      return getCart().map(function(l){ const p = zGetProduct(l.slug); return p ? { slug:p.slug, name_fr:p.name_fr, qty:l.qty, price:p.price } : null; }).filter(Boolean);
+    }, function(orderId){ justOrderedId = orderId; clearCart(); render(); });
   }
   root.addEventListener('click', function(e){
     const rm = e.target.closest('[data-remove]'); if(rm){ removeFromCart(rm.getAttribute('data-remove')); render(); return; }
@@ -834,6 +1009,29 @@ function trustStripHTML(){
       <p class="i18n-ar">سؤال حول قطعة؟ فريقنا يجيبكم.</p>
     </div></div>
   </section>`;
+}
+
+/* Compact 2x2 version of the same, honest trust-strip claims — sits right under the
+   product page's buy buttons, matching where a "quick quote / delivery time / guarantee"
+   grid usually appears on furniture-store product pages. Icon+label only, no paragraph. */
+function trustGridCompactHTML(){
+  return `<section class="trust-strip is-compact">
+    <div class="trust-item">${icon('whatsapp','icon-sm')}<div><h4 class="i18n-fr">Commande simple</h4><h4 class="i18n-ar">طلب سهل</h4></div></div>
+    <div class="trust-item">${icon('maison','icon-sm')}<div><h4 class="i18n-fr">Livraison au Maroc</h4><h4 class="i18n-ar">التوصيل بالمغرب</h4></div></div>
+    <div class="trust-item">${icon('mesures','icon-sm')}<div><h4 class="i18n-fr">Fabrication soignée</h4><h4 class="i18n-ar">صناعة متقنة</h4></div></div>
+    <div class="trust-item">${icon('check','icon-sm')}<div><h4 class="i18n-fr">Conseil personnalisé</h4><h4 class="i18n-ar">استشارة شخصية</h4></div></div>
+  </section>`;
+}
+
+/* Dedicated "Commander via WhatsApp" CTA — states the chosen quantity, unlike the
+   smaller "Une question ?" inquiry link which stays generic. */
+function whatsappOrderIntentLink(p, qty){
+  const lang = getLang();
+  const name = lang==='ar' ? p.name_ar : p.name_fr;
+  const msg = lang==='ar'
+    ? ('مرحباً، أرغب في طلب '+qty+' x "'+name+'" ('+formatPricePlain(p.price*qty)+').')
+    : ('Bonjour, je souhaite commander '+qty+' x "'+name+'" ('+formatPricePlain(p.price*qty)+').');
+  return waLink(msg);
 }
 
 /* Floating WhatsApp button — every page loads app.js, so this one function

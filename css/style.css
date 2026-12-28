@@ -209,6 +209,11 @@ html[dir="rtl"] .logo-word{letter-spacing:0;text-transform:none;font-family:var(
 .trust-item .icon{flex:none;width:1.9rem;height:1.9rem;color:var(--bronze)}
 .trust-item h4{margin:0;font-size:1rem;color:var(--espresso)}
 .trust-item p{margin:.15rem 0 0;font-size:.82rem;color:var(--walnut)}
+.trust-strip.is-compact{grid-template-columns:repeat(2,1fr);gap:.6rem 1rem;padding-block:1rem;border-block:none;margin-top:1rem}
+.trust-strip.is-compact .trust-item{gap:.5rem}
+.trust-strip.is-compact .trust-item .icon{width:1.3rem;height:1.3rem}
+.trust-strip.is-compact .trust-item p{display:none}
+.trust-strip.is-compact .trust-item h4{font-size:.8rem;font-weight:500}
 
 /* ---------- floating WhatsApp button (every page) ---------- */
 .wa-float{
@@ -292,6 +297,37 @@ html[dir="rtl"] .product-card .p-name{font-family:var(--font-arabic);font-weight
 .review-stars{color:var(--bronze);font-size:.9rem}
 .review-author{font-weight:600;font-size:.88rem}
 .review-date{font-size:.76rem;color:var(--espresso);opacity:.65}
+
+/* ---------- order form (product page "Commander" + cart checkout) ---------- */
+.admin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.admin-form-grid .full{grid-column:1 / -1}
+@media (max-width:640px){.admin-form-grid{grid-template-columns:1fr}}
+.admin-form-grid label{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem}
+.admin-form-grid input,.admin-form-grid select,.admin-form-grid textarea{padding:.65rem .8rem;border:1px solid var(--line);border-radius:var(--radius-s);font-family:var(--font-body);font-size:.95rem}
+.admin-form-grid textarea{min-height:4.5rem;resize:vertical}
+.admin-status{font-size:.85rem;padding:.5rem .8rem;border-radius:var(--radius-s);display:none;margin-top:1rem}
+.admin-status.is-visible{display:block}
+.admin-status.ok{background:#e4ead9;color:#2b4420}
+.admin-status.err{background:#f3dede;color:#7a2a2a}
+.admin-status.pending{background:var(--ivory);color:var(--espresso)}
+.order-form{margin-top:.5rem}
+.order-summary{margin-top:1rem;padding:.85rem 1rem;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--ivory-soft);display:grid;gap:.35rem}
+.order-summary-title{margin:0 0 .3rem;font-size:1rem}
+.order-summary-items{display:grid;gap:.3rem;margin-bottom:.3rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+.order-summary-line{display:flex;justify-content:space-between;font-size:.85rem;color:var(--walnut)}
+.order-summary .subtotal-row{display:flex;justify-content:space-between;font-size:.9rem}
+.order-summary .subtotal-row.total{font-weight:700;font-size:1rem;border-top:1px solid var(--line);padding-top:.35rem;margin-top:.15rem}
+.order-form-actions{display:grid;gap:.6rem;margin-top:1rem}
+.order-form.is-split{display:flex;flex-wrap:wrap;gap:2rem;align-items:flex-start}
+.order-form.is-split .admin-form-grid{flex:1 1 320px;margin:0}
+.order-form.is-split .order-summary{flex:1 1 280px;margin-top:0}
+.order-form.is-split .admin-status{flex:1 1 100%}
+.order-form.is-split .order-form-actions{flex:1 1 100%;margin-top:0}
+.order-modal{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:640px){.order-modal{align-items:center}}
+.order-modal-card{position:relative;background:var(--ivory);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;border-radius:var(--radius-m) var(--radius-m) 0 0;padding:1.5rem}
+@media (min-width:640px){.order-modal-card{border-radius:var(--radius-m)}}
+.order-modal-close{position:absolute;top:1rem;inset-inline-end:1rem;background:none;border:none}
 
 /* ---------- filter bar ---------- */
 .filter-bar{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;justify-content:space-between;padding-block:var(--space-5);border-bottom:1px solid var(--line);margin-bottom:var(--space-6)}
