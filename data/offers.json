@@ -1,6 +1,12 @@
 [
-  { "slot": "hero-main", "enabled": false },
+  { "slot": "hero-main-1", "enabled": false },
+  { "slot": "hero-main-2", "enabled": false },
+  { "slot": "hero-main-3", "enabled": false },
   { "slot": "hero-tile-a", "enabled": false },
   { "slot": "hero-tile-b", "enabled": false },
-  { "slot": "promo-panel", "enabled": false }
+  { "slot": "promo-panel", "enabled": false },
+  { "slot": "offer-card-1", "enabled": false },
+  { "slot": "offer-card-2", "enabled": false },
+  { "slot": "offer-card-3", "enabled": false },
+  { "slot": "offer-card-4", "enabled": false }
 ]

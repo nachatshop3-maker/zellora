@@ -29,10 +29,16 @@ export const PAGE_KEYS = [
 ]
 
 export const OFFER_SLOTS = [
-  { slot: 'hero-main', label: 'Bannière principale (grande image, gauche)' },
+  { slot: 'hero-main-1', label: 'Bannière principale — diapositive 1/3 (grande image, gauche)' },
+  { slot: 'hero-main-2', label: 'Bannière principale — diapositive 2/3' },
+  { slot: 'hero-main-3', label: 'Bannière principale — diapositive 3/3' },
   { slot: 'hero-tile-a', label: 'Vignette 1 — par défaut « Moderne » (haut droite)' },
   { slot: 'hero-tile-b', label: 'Vignette 2 — par défaut « Décoration & Fusion » (bas droite)' },
   { slot: 'promo-panel', label: 'Panneau « Les idées de la semaine »' },
+  { slot: 'offer-card-1', label: 'Carte « Offres du moment » 1 (optionnelle, sous la bannière)' },
+  { slot: 'offer-card-2', label: 'Carte « Offres du moment » 2 (optionnelle, sous la bannière)' },
+  { slot: 'offer-card-3', label: 'Carte « Offres du moment » 3 (optionnelle, sous la bannière)' },
+  { slot: 'offer-card-4', label: 'Carte « Offres du moment » 4 (optionnelle, sous la bannière)' },
 ]
 
 export const BANNER_SLOTS = [
