@@ -361,6 +361,7 @@
     }
     .z-scroll-arrow.prev { left:-18px; }
     .z-scroll-arrow.next { right:-18px; }
+    .z-scroll-arrow[hidden] { display:none; }
     @media(max-width:900px) { .z-scroll-arrow { display:none; } }
 
     /* CATÉGORIES DU MOMENT — spaced heading + "Voir plus", 4 light-grey cards, photo-top / name / underlined link */
@@ -1232,10 +1233,23 @@ document.addEventListener('DOMContentLoaded', function(){
     const rooms = ZELLORA_ROOMS; // [{slug:'salon', name_fr:'Salon', ...}, ...] from js/data.js
     const tabsEl = document.getElementById('zTabs');
     const trackEl = document.getElementById('zTabsTrack');
+    const tabsPrev = document.getElementById('zTabsPrev'), tabsNext = document.getElementById('zTabsNext');
+    const tabsStep = function(){ const c = trackEl.querySelector('.z-stock-card'); return c ? c.getBoundingClientRect().width + 18 : 260; };
+    // When every card already fits (common on wide desktop screens, since the
+    // row's container caps out at 1440px), there's nothing left to scroll —
+    // without this, clicking an arrow there is a silent no-op that looks broken.
+    function updateTabsArrows(){
+      const max = trackEl.scrollWidth - trackEl.clientWidth;
+      if(max <= 1){ tabsPrev.hidden = true; tabsNext.hidden = true; return; }
+      tabsPrev.hidden = false; tabsNext.hidden = false;
+      tabsPrev.disabled = trackEl.scrollLeft <= 1;
+      tabsNext.disabled = trackEl.scrollLeft >= max - 1;
+    }
     function renderTab(roomSlug){
       tabsEl.querySelectorAll('.z-tab').forEach(function(t){ t.classList.toggle('is-active', t.getAttribute('data-room')===roomSlug); });
       trackEl.innerHTML = zProductsByRoom(roomSlug).slice(0,8).map(stockCardHTML).join('');
       trackEl.scrollTo({left:0});
+      updateTabsArrows();
     }
     tabsEl.innerHTML = rooms.map(function(r, i){
       return '<button class="z-tab'+(i===0?' is-active':'')+'" type="button" data-room="'+r.slug+'">'+r.name_fr+'</button>';
@@ -1245,8 +1259,6 @@ document.addEventListener('DOMContentLoaded', function(){
     });
     if(rooms[0]) renderTab(rooms[0].slug);
 
-    const tabsPrev = document.getElementById('zTabsPrev'), tabsNext = document.getElementById('zTabsNext');
-    const tabsStep = function(){ const c = trackEl.querySelector('.z-stock-card'); return c ? c.getBoundingClientRect().width + 18 : 260; };
     tabsPrev.addEventListener('click', function(){ trackEl.scrollBy({left:-tabsStep(), behavior:'smooth'}); });
     tabsNext.addEventListener('click', function(){ trackEl.scrollBy({left:tabsStep(), behavior:'smooth'}); });
     const scrollBar = document.querySelector('#zTabsTrack').closest('.z-section').querySelector('.z-scroll-bar');
@@ -1254,7 +1266,9 @@ document.addEventListener('DOMContentLoaded', function(){
       const max = trackEl.scrollWidth - trackEl.clientWidth;
       const pct = max > 0 ? Math.min(100, (trackEl.scrollLeft / max) * 100) : 0;
       scrollBar.style.width = Math.max(15, pct) + '%';
+      updateTabsArrows();
     });
+    window.addEventListener('resize', updateTabsArrows);
 
     // Featured products: real catalog data + real photos (captioned stock photos
     // standing in for real Zellora photography) and full price details when set.
