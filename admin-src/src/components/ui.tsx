@@ -135,9 +135,22 @@ export function ImageField({
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+  const MAX_BYTES = 5 * 1024 * 1024
+
   async function handleFile(file: File | undefined) {
     if (!file) return
     setError(null)
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setError('Format non accepté — utilisez JPEG, PNG, WebP ou GIF.')
+      if (fileInput.current) fileInput.current.value = ''
+      return
+    }
+    if (file.size > MAX_BYTES) {
+      setError('Image trop lourde (5 Mo max) — compressez-la avant de l\u2019envoyer.')
+      if (fileInput.current) fileInput.current.value = ''
+      return
+    }
     setUploading(true)
     try {
       const path = await uploadImageFile(file)

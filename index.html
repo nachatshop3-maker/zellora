@@ -1263,7 +1263,7 @@ document.addEventListener('DOMContentLoaded', function(){
     // Shared card renderer for the "weekly picks" and tabbed-carousel product rows.
     function stockCardHTML(p){
       return '<a class="z-stock-card" href="produit.html?slug='+p.slug+'">'
-        + '<div class="z-ph'+(p.image?' has-photo':'')+'">'+zPhotoHTML(p)+'</div>'
+        + '<div class="z-ph'+(p.image?' has-photo':'')+'" data-fallback-icon="'+p.icon+'" data-fallback-tone="'+(p.tone||'a')+'">'+zPhotoHTML(p)+'</div>'
         + '<h4>'+p.name_fr+'</h4>'
         + '<span class="z-dims">'+p.dims+'</span>'
         + zPriceHTML(p)
@@ -1320,7 +1320,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const items = zFeatured().slice(0,8);
     grid.innerHTML = items.map(function(p){
       return '<article class="z-product-card">'
-        + '<div class="z-product-image">'
+        + '<div class="z-product-image" data-fallback-icon="'+p.icon+'" data-fallback-tone="'+(p.tone||'a')+'">'
         + (p.is_new ? '<span class="z-corner-badge z-corner-badge-new">Nouveauté</span>' : '')
         + (p.badge_fr ? '<span class="z-corner-badge">'+p.badge_fr+'</span>' : '')
         + (p.image
