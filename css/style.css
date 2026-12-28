@@ -314,7 +314,8 @@ html[dir="rtl"] .product-card .p-name{font-family:var(--font-arabic);font-weight
 .order-summary{margin-top:1rem;padding:.85rem 1rem;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--ivory-soft);display:grid;gap:.35rem}
 .order-summary-title{margin:0 0 .3rem;font-size:1rem}
 .order-summary-items{display:grid;gap:.3rem;margin-bottom:.3rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
-.order-summary-line{display:flex;justify-content:space-between;font-size:.85rem;color:var(--walnut)}
+.order-summary-line{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;font-size:.85rem;color:var(--walnut)}
+.order-summary-dims{display:block;font-size:.76rem;opacity:.72}
 .order-summary .subtotal-row{display:flex;justify-content:space-between;font-size:.9rem}
 .order-summary .subtotal-row.total{font-weight:700;font-size:1rem;border-top:1px solid var(--line);padding-top:.35rem;margin-top:.15rem}
 .order-form-actions{display:grid;gap:.6rem;margin-top:1rem}

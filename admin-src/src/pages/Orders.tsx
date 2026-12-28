@@ -48,7 +48,7 @@ export default function Orders() {
               <span className="text-xs text-walnut">{o.created_at ? new Date(o.created_at).toLocaleString('fr-FR') : ''}</span>
             </div>
             <p className="mb-1 text-sm text-espresso">
-              {o.items.map((it) => `${it.name_fr} x${it.qty}`).join(', ')}
+              {o.items.map((it) => `${it.name_fr}${it.dims ? ` (${it.dims})` : ''} x${it.qty}`).join(', ')}
             </p>
             <p className="mb-1 text-xs text-walnut">
               Tél : {o.phone} · Ville : {o.city} · Adresse : {o.address}

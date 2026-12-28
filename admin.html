@@ -713,7 +713,7 @@ function renderOrdersList(){
   const sorted = currentOrders.slice().sort(function(a,b){ return (b.created_at||'').localeCompare(a.created_at||''); });
   wrap.innerHTML = sorted.map(function(o){
     const date = o.created_at ? new Date(o.created_at).toLocaleString('fr-FR') : '';
-    const itemsText = (o.items||[]).map(function(it){ return it.name_fr+' x'+it.qty; }).join(', ');
+    const itemsText = (o.items||[]).map(function(it){ return it.name_fr+(it.dims?' ('+it.dims+')':'')+' x'+it.qty; }).join(', ');
     return '<fieldset class="admin-offer-block" data-order-row="'+o.id+'">'
       + '<legend>' + escAttr(o.name) + ' — ' + date + '</legend>'
       + '<p class="admin-note">' + escAttr(itemsText) + '</p>'

@@ -72,6 +72,7 @@ module.exports = async function handler(req, res) {
     items: items.map((it) => ({
       slug: String(it.slug || ''),
       name_fr: String(it.name_fr || ''),
+      dims: String(it.dims || ''),
       qty: Number(it.qty) || 1,
       price: Number(it.price) || 0,
     })),
