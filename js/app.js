@@ -587,10 +587,16 @@ function applyPageContent(){
 function initContactInfo(){
   const waLinks = qsa('[data-contact-wa]');
   const emailLinks = qsa('[data-contact-email]');
-  if(!waLinks.length && !emailLinks.length) return;
+  const waLabels = qsa('[data-contact-wa-label]');
+  const addrFr = qsa('[data-contact-address-fr]');
+  const addrAr = qsa('[data-contact-address-ar]');
+  if(!waLinks.length && !emailLinks.length && !waLabels.length && !addrFr.length && !addrAr.length) return;
   ZELLORA_SITE_READY.then(function(contact){
     waLinks.forEach(function(a){ a.href = 'https://wa.me/'+contact.whatsapp; });
     emailLinks.forEach(function(a){ a.href = 'mailto:'+contact.email; a.textContent = contact.email; });
+    waLabels.forEach(function(el){ el.textContent = contact.whatsappDisplay; });
+    addrFr.forEach(function(el){ el.textContent = contact.address_fr; });
+    addrAr.forEach(function(el){ el.textContent = contact.address_ar; });
   });
 }
 
@@ -612,14 +618,16 @@ function initSocialLinks(){
    a plain address/place name/lat,lng — built into a keyless q=…&output=embed
    embed URL in that case). */
 function initContactMap(){
-  const box = qs('[data-map-embed]');
-  if(!box) return;
+  const boxes = qsa('[data-map-embed]');
+  if(!boxes.length) return;
   ZELLORA_SITE_READY.then(function(site){
     const q = (site.map_query || '').trim();
     if(!q) return;
     const src = q.includes('google.com/maps/embed') ? q : 'https://www.google.com/maps?q=' + encodeURIComponent(q) + '&output=embed';
-    box.innerHTML = `<iframe src="${src}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="border:0;width:100%;height:100%" allowfullscreen></iframe>`;
-    box.hidden = false;
+    boxes.forEach(function(box){
+      box.innerHTML = `<iframe src="${src}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="border:0;width:100%;height:100%" allowfullscreen></iframe>`;
+      box.hidden = false;
+    });
   });
 }
 
