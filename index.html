@@ -228,6 +228,21 @@
       color:white;
     }
     .z-hero-content { max-width:620px;padding:48px; }
+    /* HERO SLIDER — 3 banner slides, auto-play + arrows + dots + swipe, set in admin */
+    .z-hero-slider { position:relative;overflow:hidden;min-height:560px; }
+    .z-hero-track { display:flex;height:100%;transition:transform .6s ease; }
+    .z-hero-track .z-hero.slide { flex:0 0 100%;min-width:100%; }
+    .z-hero-arrow {
+      position:absolute;top:50%;transform:translateY(-50%);z-index:3;
+      width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.88);
+      color:var(--brown);font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    }
+    .z-hero-arrow.prev { left:18px; }
+    .z-hero-arrow.next { right:18px; }
+    .z-hero-dots { position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:8px; }
+    .z-hero-dot { width:8px;height:8px;border-radius:50%;border:none;background:rgba(255,255,255,.5);padding:0;cursor:pointer; }
+    .z-hero-dot.is-active { background:white;width:22px;border-radius:4px; }
+    @media(max-width:600px) { .z-hero-arrow { display:none; } }
     .z-hero-side { display:grid;grid-template-rows:1fr 1fr;gap:16px; }
     .z-hero-tile {
       position:relative;
@@ -246,6 +261,14 @@
     .z-hero-tile h4 { font-family:"Playfair Display",serif;font-size:22px;font-weight:500;margin:7px 0 6px; }
     .z-hero-tile p { font-size:12px;opacity:.8;margin:0 0 14px;max-width:22ch; }
     .z-hero-tile .z-btn { min-height:38px;padding:0 18px;font-size:10px;background:white;color:var(--brown);border-color:white; }
+
+    /* Optional offer badge + end-date, shown on the hero/tiles/promo panel only
+       when an offer sets pct/end_date in admin — hidden by default. */
+    .z-offer-badge { position:absolute;top:18px;inset-inline-end:18px;z-index:2;background:var(--champagne);color:var(--dark);font-weight:700;font-size:15px;letter-spacing:.02em;padding:6px 14px;border-radius:4px;box-shadow:0 2px 8px rgba(23,21,19,.25); }
+    .z-hero-tile .z-offer-badge { top:12px;inset-inline-end:12px;font-size:12px;padding:4px 10px; }
+    .z-offer-enddate { display:block;font-size:11px;opacity:.75;margin:-6px 0 12px; }
+    .z-hero-tile .z-offer-enddate { font-size:10px;margin:-4px 0 8px; }
+    .z-promo-enddate { display:block;font-size:11px;color:#cbb79e;margin:-8px 0 14px; }
 
     /* ROOM CATEGORY BANNER — 4-card 12-column grid, 8+4 then 4+8, each a full-bleed
        lifestyle photo with a short label, a 2-line title and a "Je découvre" pill. */
@@ -340,6 +363,28 @@
       font-family:"Playfair Display",serif;font-weight:700;font-size:13px;line-height:1.3;
       margin-bottom:22px;padding:10px;
     }
+
+    /* OFFERS OF THE MOMENT — optional titled row of dated offer cards, set in admin.
+       Hidden entirely unless at least one card is enabled: nothing invented here. */
+    .z-offers-section { padding:50px 0; }
+    .z-offers-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px; }
+    .z-offer-card {
+      position:relative;isolation:isolate;overflow:hidden;
+      min-height:280px;border-radius:6px;display:flex;align-items:flex-end;
+      color:white;background:linear-gradient(150deg,var(--beige),var(--walnut)) center/cover;
+      text-decoration:none;
+    }
+    .z-offer-card::before {
+      content:"";position:absolute;inset:0;z-index:-1;
+      background:linear-gradient(0deg,rgba(23,21,21,.82) 10%,rgba(23,21,21,.1) 60%,transparent 100%);
+    }
+    .z-offer-card-body { padding:26px;width:100%; }
+    .z-offer-card-body h3 { font-family:"Playfair Display",serif;font-size:21px;font-weight:500;margin:0 0 6px; }
+    .z-offer-card-body p { font-size:12px;opacity:.85;margin:0 0 10px;max-width:30ch; }
+    .z-offer-card-body .z-offer-enddate { color:var(--champagne);opacity:1; }
+    .z-offer-card-badge { display:inline-block;background:var(--champagne);color:var(--dark);font-weight:700;font-size:14px;padding:5px 12px;border-radius:4px;margin-bottom:10px; }
+    .z-offer-card .z-btn { min-height:38px;padding:0 18px;font-size:10px;background:white;color:var(--brown);border-color:white; }
+    @media(max-width:600px) { .z-offers-grid { grid-template-columns:1fr; } }
 
     /* TABBED PRODUCT CAROUSEL — pill tabs + scroll row + progress bar, matching KITEA's themed-deal rows */
     .z-tabs { display:flex;justify-content:center;gap:12px;margin-bottom:34px;flex-wrap:wrap; }
@@ -905,27 +950,64 @@
 
   <div class="z-container">
     <div class="z-hero-grid">
-      <div class="z-hero" id="zHeroMain">
-        <div class="z-hero-content">
-          <div class="z-eyebrow">ZELLORA — Collection intérieure</div>
-          <h1 id="zHeroTitle">L'art de vivre<br>autrement.</h1>
-          <p id="zHeroText">Découvrez une sélection de mobilier et de décoration pour créer des espaces qui vous ressemblent.</p>
-          <a href="collection-moderne.html" class="z-btn z-btn-light" id="zHeroCta">Découvrir</a>
+      <div class="z-hero-slider" id="zHeroSlider">
+        <div class="z-hero-track" id="zHeroTrack">
+          <div class="z-hero slide" id="zHeroMain1">
+            <span class="z-offer-badge" id="zHeroBadge1" hidden></span>
+            <div class="z-hero-content">
+              <div class="z-eyebrow">ZELLORA — Collection intérieure</div>
+              <h1 id="zHeroTitle1">L'art de vivre<br>autrement.</h1>
+              <span class="z-offer-enddate" id="zHeroEndDate1" hidden></span>
+              <p id="zHeroText1">Découvrez une sélection de mobilier et de décoration pour créer des espaces qui vous ressemblent.</p>
+              <a href="collection-moderne.html" class="z-btn z-btn-light" id="zHeroCta1">Découvrir</a>
+            </div>
+          </div>
+          <div class="z-hero slide" id="zHeroMain2" style="background:linear-gradient(0deg,#171615d9 8%,#17161540 60%,transparent 100%),url('assets/category-banners/chambre.jpg') center/cover">
+            <span class="z-offer-badge" id="zHeroBadge2" hidden></span>
+            <div class="z-hero-content">
+              <div class="z-eyebrow">ZELLORA — Collection Traditionnelle</div>
+              <h1 id="zHeroTitle2">L'âme marocaine,<br>l'élégance contemporaine.</h1>
+              <span class="z-offer-enddate" id="zHeroEndDate2" hidden></span>
+              <p id="zHeroText2">Des pièces qui portent la main de l'artisan, pensées pour un vrai cocon marocain.</p>
+              <a href="collection-traditionnel.html" class="z-btn z-btn-light" id="zHeroCta2">Découvrir</a>
+            </div>
+          </div>
+          <div class="z-hero slide" id="zHeroMain3" style="background:linear-gradient(0deg,#171615d9 8%,#17161540 60%,transparent 100%),url('assets/category-banners/salon.jpg') center/cover">
+            <span class="z-offer-badge" id="zHeroBadge3" hidden></span>
+            <div class="z-hero-content">
+              <div class="z-eyebrow">ZELLORA — Décoration &amp; Fusion</div>
+              <h1 id="zHeroTitle3">Décoration<br>&amp; Fusion.</h1>
+              <span class="z-offer-enddate" id="zHeroEndDate3" hidden></span>
+              <p id="zHeroText3">Une base contemporaine apaisée, réchauffée par la matière et le geste marocains.</p>
+              <a href="collection-fusion.html" class="z-btn z-btn-light" id="zHeroCta3">Découvrir</a>
+            </div>
+          </div>
+        </div>
+        <button class="z-hero-arrow prev" id="zHeroPrev" aria-label="Précédent" type="button">‹</button>
+        <button class="z-hero-arrow next" id="zHeroNext" aria-label="Suivant" type="button">›</button>
+        <div class="z-hero-dots" id="zHeroDots">
+          <button class="z-hero-dot is-active" data-slide="0" aria-label="Diapositive 1" type="button"></button>
+          <button class="z-hero-dot" data-slide="1" aria-label="Diapositive 2" type="button"></button>
+          <button class="z-hero-dot" data-slide="2" aria-label="Diapositive 3" type="button"></button>
         </div>
       </div>
       <div class="z-hero-side">
         <a class="z-hero-tile tone-a" href="collection-moderne.html" id="zHeroTileA">
+          <span class="z-offer-badge" id="zHeroTileABadge" hidden></span>
           <div>
             <small>Collection</small>
             <h4>Moderne</h4>
+            <span class="z-offer-enddate" id="zHeroTileAEndDate" hidden></span>
             <p>Architecture nette, lumière naturelle.</p>
             <span class="z-btn">Découvrir</span>
           </div>
         </a>
         <a class="z-hero-tile tone-b" href="collection-fusion.html" id="zHeroTileB">
+          <span class="z-offer-badge" id="zHeroTileBBadge" hidden></span>
           <div>
             <small>Collection</small>
             <h4>Décoration &amp; Fusion</h4>
+            <span class="z-offer-enddate" id="zHeroTileBEndDate" hidden></span>
             <p>70% calme, 20% Maroc, 10% signature.</p>
             <span class="z-btn">Découvrir</span>
           </div>
@@ -933,6 +1015,15 @@
       </div>
     </div>
   </div>
+
+  <section class="z-offers-section" id="zOffersSection" hidden>
+    <div class="z-container">
+      <div class="z-cat2-head">
+        <h2 id="zOffersTitle">Offres du moment</h2>
+      </div>
+      <div class="z-offers-grid" id="zOffersGrid"></div>
+    </div>
+  </section>
 
   <div class="z-promo-strip" id="zAnnouncementBar">
     Explorez nos univers <strong>— mobilier, décoration &amp; inspirations</strong>
@@ -999,6 +1090,7 @@
         <div class="z-promo-panel" id="zPromoPanel">
           <div class="z-promo-circle" id="zPromoCircle">IDÉES<br>DE LA<br>SEMAINE</div>
           <h3 id="zPromoTitle">Petites touches</h3>
+          <span class="z-promo-enddate" id="zPromoEndDate" hidden></span>
           <p id="zPromoText">Chaque semaine, une sélection de pièces pour composer votre intérieur pas à pas.</p>
           <a href="salon.html" id="zPromoCta">J'en profite &gt;</a>
         </div>
@@ -1197,6 +1289,47 @@ document.addEventListener('DOMContentLoaded', function(){
     zSearch.classList.toggle("z-open");
     if(zSearch.classList.contains("z-open")) setTimeout(function(){ document.getElementById("zSearchInput").focus(); }, 50);
   });
+
+  // Hero banner slider — 3 slides, arrows + dots + autoplay + touch swipe.
+  // Slide content/images come from offers.json (hero-main-1/2/3) when set in
+  // admin; otherwise the 3 default slides above (real site collections) show.
+  (function(){
+    const track = document.getElementById('zHeroTrack');
+    const dots = Array.from(document.querySelectorAll('#zHeroDots .z-hero-dot'));
+    const prevBtn = document.getElementById('zHeroPrev');
+    const nextBtn = document.getElementById('zHeroNext');
+    if(!track || !dots.length) return;
+    const total = dots.length;
+    let index = 0, timer = null;
+
+    function render(){
+      track.style.transform = 'translateX(-' + (index * 100) + '%)';
+      dots.forEach(function(d, i){ d.classList.toggle('is-active', i === index); });
+    }
+    function goTo(i){ index = (i + total) % total; render(); }
+    function next(){ goTo(index + 1); }
+    function prev(){ goTo(index - 1); }
+    function restartAutoplay(){
+      if(timer) clearInterval(timer);
+      timer = setInterval(next, 6000);
+    }
+
+    prevBtn.addEventListener('click', function(){ prev(); restartAutoplay(); });
+    nextBtn.addEventListener('click', function(){ next(); restartAutoplay(); });
+    dots.forEach(function(d, i){ d.addEventListener('click', function(){ goTo(i); restartAutoplay(); }); });
+
+    let touchStartX = null;
+    track.addEventListener('touchstart', function(e){ touchStartX = e.touches[0].clientX; }, { passive: true });
+    track.addEventListener('touchend', function(e){
+      if(touchStartX == null) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if(Math.abs(dx) > 40){ dx < 0 ? next() : prev(); restartAutoplay(); }
+      touchStartX = null;
+    }, { passive: true });
+
+    render();
+    restartAutoplay();
+  })();
 
   // Live product search (same catalog data as the rest of the site).
   const searchForm = document.getElementById("zSearch");
@@ -1434,25 +1567,40 @@ document.addEventListener('DOMContentLoaded', function(){
     fetch('data/offers.json').then(function(r){ return r.json(); }).then(function(offers){
       function get(slot){ return offers.find(function(o){ return o.slot===slot && o.enabled; }); }
 
-      const hero = get('hero-main');
-      if(hero){
-        if(hero.title) document.getElementById('zHeroTitle').innerHTML = hero.title.replace(/\n/g,'<br>');
-        if(hero.text) document.getElementById('zHeroText').textContent = hero.text;
-        if(hero.link) document.getElementById('zHeroCta').href = hero.link;
-        if(hero.image) document.getElementById('zHeroMain').style.background =
-          'linear-gradient(0deg,#171615d9 8%,#17161540 60%,transparent 100%),url("'+hero.image+'") center/cover';
+      function applyBadgeAndDate(badgeId, dateId, o){
+        const badgeEl = document.getElementById(badgeId), dateEl = document.getElementById(dateId);
+        if(badgeEl){
+          if(o.pct!=null){ badgeEl.textContent = '-'+o.pct+'%'; badgeEl.hidden = false; }
+          else badgeEl.hidden = true;
+        }
+        if(dateEl){
+          if(o.end_date){ dateEl.textContent = 'Jusqu\'au '+o.end_date; dateEl.hidden = false; }
+          else dateEl.hidden = true;
+        }
       }
 
-      function applyTile(id, toneClass, o){
+      ['1','2','3'].forEach(function(n){
+        const hero = get('hero-main-'+n);
+        if(!hero) return;
+        if(hero.title) document.getElementById('zHeroTitle'+n).innerHTML = hero.title.replace(/\n/g,'<br>');
+        if(hero.text) document.getElementById('zHeroText'+n).textContent = hero.text;
+        if(hero.link) document.getElementById('zHeroCta'+n).href = hero.link;
+        if(hero.image) document.getElementById('zHeroMain'+n).style.background =
+          'linear-gradient(0deg,#171615d9 8%,#17161540 60%,transparent 100%),url("'+hero.image+'") center/cover';
+        applyBadgeAndDate('zHeroBadge'+n, 'zHeroEndDate'+n, hero);
+      });
+
+      function applyTile(id, toneClass, badgeId, dateId, o){
         if(!o) return;
         const el = document.getElementById(id);
         if(o.title) el.querySelector('h4').textContent = o.title;
         if(o.text) el.querySelector('p').textContent = o.text;
         if(o.link) el.href = o.link;
         if(o.image) applyTileImage(toneClass, o.image);
+        applyBadgeAndDate(badgeId, dateId, o);
       }
-      applyTile('zHeroTileA', 'tone-a', get('hero-tile-a'));
-      applyTile('zHeroTileB', 'tone-b', get('hero-tile-b'));
+      applyTile('zHeroTileA', 'tone-a', 'zHeroTileABadge', 'zHeroTileAEndDate', get('hero-tile-a'));
+      applyTile('zHeroTileB', 'tone-b', 'zHeroTileBBadge', 'zHeroTileBEndDate', get('hero-tile-b'));
 
       const promo = get('promo-panel');
       if(promo){
@@ -1460,6 +1608,25 @@ document.addEventListener('DOMContentLoaded', function(){
         if(promo.text) document.getElementById('zPromoText').textContent = promo.text;
         if(promo.link) document.getElementById('zPromoCta').href = promo.link;
         if(promo.pct!=null) document.getElementById('zPromoCircle').innerHTML = 'PETIT PRIX<br>DE LA SEMAINE<br>-'+promo.pct+'%';
+        if(promo.end_date){ const d = document.getElementById('zPromoEndDate'); d.textContent = 'Jusqu\'au '+promo.end_date; d.hidden = false; }
+      }
+
+      // "Offres du moment" — up to 4 optional dated offer cards, same safe-fallback
+      // pattern as the slots above. The whole section stays hidden unless at least
+      // one card is enabled in admin.
+      const offerCards = ['offer-card-1','offer-card-2','offer-card-3','offer-card-4'].map(get).filter(Boolean);
+      if(offerCards.length){
+        document.getElementById('zOffersGrid').innerHTML = offerCards.map(function(o){
+          const badge = o.pct!=null ? '<span class="z-offer-card-badge">-'+o.pct+'%</span>' : '';
+          const date = o.end_date ? '<span class="z-offer-enddate">Jusqu\'au '+o.end_date+'</span>' : '';
+          const text = o.text ? '<p>'+o.text+'</p>' : '';
+          const bg = o.image ? ' style="background-image:url(\''+o.image+'\')"' : '';
+          return '<a class="z-offer-card" href="'+(o.link||'#')+'"'+bg+'>'
+            + '<div class="z-offer-card-body">'+badge
+            + '<h3>'+(o.title||'Offre')+'</h3>'+text+date
+            + '<span class="z-btn">D\u00e9couvrir</span></div></a>';
+        }).join('');
+        document.getElementById('zOffersSection').hidden = false;
       }
     }).catch(function(){ /* offers.json missing or invalid: keep the default homepage content */ });
 

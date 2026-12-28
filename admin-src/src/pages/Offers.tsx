@@ -36,7 +36,7 @@ export default function Offers() {
     <div>
       <PageHeader
         title="Offres & promotions"
-        subtitle="Bannière principale, les 2 vignettes à droite et le panneau « Les idées de la semaine ». Une offre désactivée laisse le contenu par défaut du site tel quel — rien n'est inventé tant qu'elle n'est pas activée."
+        subtitle="Les 3 diapositives de la bannière principale (défilement automatique + flèches), les 2 vignettes à droite, le panneau « Les idées de la semaine » et jusqu'à 4 cartes « Offres du moment » (image + réduction + date limite, sous la bannière). Une offre désactivée laisse le contenu par défaut du site tel quel — rien n'est inventé tant qu'elle n'est pas activée."
       />
       {status === 'loading' && <p className="text-sm text-walnut">Chargement…</p>}
       {saveMessage && !draft && <StatusMessage kind="ok">{saveMessage}</StatusMessage>}
