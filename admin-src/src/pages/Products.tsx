@@ -308,6 +308,10 @@ function ProductForm({
             <input type="checkbox" checked={!!p.is_new} onChange={(e) => set('is_new', e.target.checked)} />
             Nouveauté
           </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={!!p.low_stock} onChange={(e) => set('low_stock', e.target.checked)} />
+            Stock limité <span className="text-walnut">— à cocher vous-même, rien n'est deviné</span>
+          </label>
 
           <div className="col-span-full flex gap-2 pt-2">
             <Button type="submit" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer sur GitHub'}</Button>
