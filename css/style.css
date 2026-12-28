@@ -210,6 +210,16 @@ html[dir="rtl"] .logo-word{letter-spacing:0;text-transform:none;font-family:var(
 .trust-item h4{margin:0;font-size:1rem;color:var(--espresso)}
 .trust-item p{margin:.15rem 0 0;font-size:.82rem;color:var(--walnut)}
 
+/* ---------- floating WhatsApp button (every page) ---------- */
+.wa-float{
+  position:fixed;z-index:60;inset-block-end:1.25rem;inset-inline-end:1.25rem;
+  width:3.3rem;height:3.3rem;border-radius:50%;
+  background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(23,21,19,.28);
+}
+.wa-float .icon{width:1.7rem;height:1.7rem}
+@media(max-width:600px){ .wa-float{ width:3rem;height:3rem;inset-block-end:1rem;inset-inline-end:1rem; } }
+
 /* ---------- promo banner duo ---------- */
 .promo-row{display:grid;gap:var(--space-5);grid-template-columns:1fr}
 @media(min-width:720px){.promo-row{grid-template-columns:1fr 1fr}}
@@ -257,6 +267,7 @@ html[dir="rtl"] .product-card .p-name{font-family:var(--font-arabic);font-weight
 .stock-pill{display:inline-block;font-size:.66rem;padding:.08rem .45rem;border-radius:1rem;border:1px solid var(--line);width:fit-content}
 .stock-pill.is-in{color:#2f6b3f;border-color:rgba(47,107,63,.35);background:rgba(47,107,63,.08)}
 .stock-pill.is-out{color:#a33;border-color:rgba(170,51,51,.35);background:rgba(170,51,51,.08)}
+.stock-pill.is-low{color:var(--bronze);border-color:rgba(173,137,98,.4);background:rgba(173,137,98,.1)}
 .corner-badge{position:absolute;top:.5rem;inset-inline-end:.5rem;z-index:2;background:#a33;color:#fff;font-size:.6rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:.25rem .5rem;border-radius:.25rem;box-shadow:0 2px 6px rgba(23,21,19,.2)}
 .corner-badge-new{inset-inline-end:auto;inset-inline-start:.5rem;background:var(--espresso)}
 .p-price-wrap.size-lg{margin:.5rem 0 1rem;gap:.35rem}

@@ -16,6 +16,7 @@ export interface Product {
   sku?: string
   featured?: boolean
   is_new?: boolean
+  low_stock?: boolean
   material_fr: string
   material_ar: string
   dims: string
@@ -62,6 +63,9 @@ export interface SiteSettings {
   tiktok?: string
   youtube?: string
   map_query?: string
+  meta_pixel_id?: string
+  ga4_id?: string
+  tiktok_pixel_id?: string
 }
 
 export interface PageContentEntry {

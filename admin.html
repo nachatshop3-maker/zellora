@@ -127,6 +127,7 @@
             </label>
             <label><input type="checkbox" id="f-featured" style="width:auto;display:inline-block;margin-inline-end:.4rem">Mettre en vedette (page d'accueil + « Les idées de la semaine »)</label>
             <label><input type="checkbox" id="f-is_new" style="width:auto;display:inline-block;margin-inline-end:.4rem">Nouveauté <span class="admin-note">— étiquette "Nouveauté" sur la photo</span></label>
+            <label><input type="checkbox" id="f-low_stock" style="width:auto;display:inline-block;margin-inline-end:.4rem">Stock limité <span class="admin-note">— à cocher vous-même selon le stock réel, rien n'est deviné automatiquement</span></label>
             <label>Matière (français)
               <input type="text" id="f-material_fr">
             </label>
@@ -238,6 +239,15 @@
           </label>
           <label class="full">Carte Google Maps (page Contact) <span class="admin-note">— adresse/nom de lieu, ou un lien d'intégration Google Maps ; optionnel, la carte n'apparaît que si ce champ est rempli</span>
             <input type="text" id="s-map_query" placeholder="ex. Zellora, Casablanca">
+          </label>
+          <label>Meta Pixel ID <span class="admin-note">— Facebook/Instagram Ads, optionnel ; rien n'est envoyé tant que ce champ est vide</span>
+            <input type="text" id="s-meta_pixel_id" placeholder="ex. 123456789012345">
+          </label>
+          <label>Google Analytics 4 — Measurement ID <span class="admin-note">— optionnel, ex. G-XXXXXXXXXX</span>
+            <input type="text" id="s-ga4_id" placeholder="G-XXXXXXXXXX">
+          </label>
+          <label>TikTok Pixel ID <span class="admin-note">— optionnel</span>
+            <input type="text" id="s-tiktok_pixel_id" placeholder="ex. CXXXXXXXXXXXXXXXXXXX">
           </label>
         </div>
         <div class="admin-row" style="margin-block-start:.5rem">
@@ -402,6 +412,7 @@ function fillFormFor(p){
   qs('#f-sku').value = p.sku || '';
   qs('#f-featured').checked = !!p.featured;
   qs('#f-is_new').checked = !!p.is_new;
+  qs('#f-low_stock').checked = !!p.low_stock;
   qs('#f-material_fr').value = p.material_fr || '';
   qs('#f-material_ar').value = p.material_ar || '';
   qs('#f-dims').value = p.dims || '';
@@ -568,6 +579,9 @@ function renderSiteForm(){
   qs('#s-tiktok').value = currentSite.tiktok || '';
   qs('#s-youtube').value = currentSite.youtube || '';
   qs('#s-map_query').value = currentSite.map_query || '';
+  qs('#s-meta_pixel_id').value = currentSite.meta_pixel_id || '';
+  qs('#s-ga4_id').value = currentSite.ga4_id || '';
+  qs('#s-tiktok_pixel_id').value = currentSite.tiktok_pixel_id || '';
   qs('#zl-site-form').hidden = false;
   qs('#zl-site-status').classList.remove('is-visible');
 }
@@ -737,6 +751,7 @@ qs('#zl-admin-form').addEventListener('submit', async function(e){
   };
   if(qs('#f-featured').checked) product.featured = true;
   if(qs('#f-is_new').checked) product.is_new = true;
+  if(qs('#f-low_stock').checked) product.low_stock = true;
   const oldPriceVal = qs('#f-old_price').value;
   if(oldPriceVal !== '') product.old_price = Number(oldPriceVal);
   const inStockVal = qs('#f-in_stock').value;
@@ -851,7 +866,10 @@ qs('#zl-site-save').addEventListener('click', async function(){
     facebook: qs('#s-facebook').value.trim(),
     tiktok: qs('#s-tiktok').value.trim(),
     youtube: qs('#s-youtube').value.trim(),
-    map_query: qs('#s-map_query').value.trim()
+    map_query: qs('#s-map_query').value.trim(),
+    meta_pixel_id: qs('#s-meta_pixel_id').value.trim(),
+    ga4_id: qs('#s-ga4_id').value.trim(),
+    tiktok_pixel_id: qs('#s-tiktok_pixel_id').value.trim()
   };
   setStatus(formStatus, 'pending', 'Enregistrement sur GitHub…');
   try {

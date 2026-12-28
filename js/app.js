@@ -160,7 +160,9 @@ function priceBlockHTML(p, size){
   const stockPill = p.in_stock === true
     ? `<span class="stock-pill is-in i18n-fr">En stock</span><span class="stock-pill is-in i18n-ar">متوفر</span>`
     : (p.in_stock === false ? `<span class="stock-pill is-out i18n-fr">Rupture de stock</span><span class="stock-pill is-out i18n-ar">غير متوفر</span>` : '');
-  const badgesRow = (pct!=null || stockPill) ? `<div class="p-badges-row">${pct!=null ? `<span class="discount-badge">-${pct}%</span>` : ''}${stockPill}</div>` : '';
+  const lowStockPill = (p.low_stock === true && p.in_stock !== false)
+    ? `<span class="stock-pill is-low i18n-fr">Stock limité</span><span class="stock-pill is-low i18n-ar">كمية محدودة</span>` : '';
+  const badgesRow = (pct!=null || stockPill || lowStockPill) ? `<div class="p-badges-row">${pct!=null ? `<span class="discount-badge">-${pct}%</span>` : ''}${stockPill}${lowStockPill}</div>` : '';
   const savingsRow = (size==='size-lg' && hasOld)
     ? `<p class="p-savings i18n-fr">Économisez ${formatPrice(p.old_price-p.price)}</p><p class="p-savings i18n-ar">وفّر ${formatPrice(p.old_price-p.price)}</p>`
     : '';
@@ -504,6 +506,7 @@ function initProductPage(){
         <div id="zl-delivery-box"></div>
       </div>
     </div>
+    ${trustStripHTML()}
     <section class="related-strip">
       <h2><span class="i18n-fr">On aime aussi</span><span class="i18n-ar">يعجبنا أيضاً</span></h2>
       <div class="product-grid" id="zl-related"></div>
@@ -532,6 +535,24 @@ function initProductPage(){
   });
 }
 
+/* Cross-sell shown on the cart page: real catalog products only, no invented
+   "frequently bought together" data — with items in the cart, suggests other
+   products from the same room(s) that aren't already in the cart; with an
+   empty cart, falls back to the catalog's real featured picks. */
+function cartCrossSellPool(cart){
+  if(cart.length){
+    const rooms = new Set();
+    const inCart = new Set();
+    cart.forEach(function(l){
+      inCart.add(l.slug);
+      const p = zGetProduct(l.slug);
+      if(p) rooms.add(p.room);
+    });
+    return ZELLORA_PRODUCTS.filter(function(p){ return rooms.has(p.room) && !inCart.has(p.slug); }).slice(0,4);
+  }
+  return ZELLORA_PRODUCTS.filter(function(p){ return p.featured; }).slice(0,4);
+}
+
 /* ---------------- cart page ---------------- */
 function initCartPage(){
   ZELLORA_READY.then(function(){
@@ -539,11 +560,17 @@ function initCartPage(){
   if(!root) return;
   function render(){
     const cart = getCart();
+    const crossSell = cartCrossSellPool(cart);
+    const crossSellHTML = crossSell.length ? `<section class="related-strip" style="margin-top:3rem">
+      <h2><span class="i18n-fr">Vous aimerez aussi</span><span class="i18n-ar">قد يعجبكم أيضاً</span></h2>
+      <div class="product-grid" id="zl-cart-crosssell"></div>
+    </section>` : '';
     if(!cart.length){
       root.innerHTML = `<div class="empty-state">
         <p class="i18n-fr">Votre panier est vide.</p><p class="i18n-ar">سلتك فارغة.</p>
         <a class="btn btn-primary" href="index.html"><span class="i18n-fr">Découvrir le catalogue</span><span class="i18n-ar">اكتشف الكتالوج</span></a>
-      </div>`;
+      </div>${crossSellHTML}`;
+      renderGrid('#zl-cart-crosssell', crossSell);
       return;
     }
     root.innerHTML = `<div>${cart.map(function(l){
@@ -567,12 +594,16 @@ function initCartPage(){
       <p class="p-meta i18n-fr">Livraison et règlement confirmés directement avec notre équipe.</p>
       <p class="p-meta i18n-ar">التوصيل والدفع يُحددان مباشرة مع فريقنا.</p>
       <a class="btn btn-whatsapp btn-block" target="_blank" rel="noopener" href="${whatsappCartLink()}">${icon('whatsapp')} <span class="i18n-fr">Finaliser via WhatsApp</span><span class="i18n-ar">إتمام الطلب عبر واتساب</span></a>
-    </div>`;
+    </div>${crossSellHTML}`;
+    renderGrid('#zl-cart-crosssell', crossSell);
+    qsa('[data-wish]', root).forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
   }
   root.addEventListener('click', function(e){
     const rm = e.target.closest('[data-remove]'); if(rm){ removeFromCart(rm.getAttribute('data-remove')); render(); return; }
     const inc = e.target.closest('[data-inc]'); if(inc){ const l=getCart().find(x=>x.slug===inc.getAttribute('data-inc')); if(l) setQty(l.slug,l.qty+1); render(); return; }
     const dec = e.target.closest('[data-dec]'); if(dec){ const l=getCart().find(x=>x.slug===dec.getAttribute('data-dec')); if(l) setQty(l.slug,l.qty-1); render(); return; }
+    const add = e.target.closest('[data-add]'); if(add){ addToCart(add.getAttribute('data-add'), 1); render(); return; }
+    const wish = e.target.closest('[data-wish]'); if(wish){ toggleWishlist(wish.getAttribute('data-wish')); render(); return; }
   });
   render();
   });
@@ -669,6 +700,77 @@ function initContactMap(){
   });
 }
 
+/* Reusable trust strip — 4 honest, non-numeric reassurance points (no invented
+   review counts/ratings/guarantees). Used on the product page; same markup
+   convention (trust-strip/trust-item in css/style.css). */
+function trustStripHTML(){
+  return `<section class="trust-strip">
+    <div class="trust-item">${icon('whatsapp')}<div>
+      <h4 class="i18n-fr">Commande simple</h4><h4 class="i18n-ar">طلب سهل</h4>
+      <p class="i18n-fr">Choisissez vos pièces, on confirme tout par WhatsApp.</p>
+      <p class="i18n-ar">اختاروا قطعكم، ونؤكد كل شيء عبر واتساب.</p>
+    </div></div>
+    <div class="trust-item">${icon('maison')}<div>
+      <h4 class="i18n-fr">Livraison au Maroc</h4><h4 class="i18n-ar">التوصيل بالمغرب</h4>
+      <p class="i18n-fr">Partout au Maroc, directement chez vous.</p>
+      <p class="i18n-ar">في جميع أنحاء المغرب، مباشرة إلى منزلكم.</p>
+    </div></div>
+    <div class="trust-item">${icon('mesures')}<div>
+      <h4 class="i18n-fr">Fabrication soignée</h4><h4 class="i18n-ar">صناعة متقنة</h4>
+      <p class="i18n-fr">Des pièces pensées avec des ateliers marocains.</p>
+      <p class="i18n-ar">قطع مصممة بالتعاون مع ورشات مغربية.</p>
+    </div></div>
+    <div class="trust-item">${icon('check')}<div>
+      <h4 class="i18n-fr">Conseil personnalisé</h4><h4 class="i18n-ar">استشارة شخصية</h4>
+      <p class="i18n-fr">Une question sur une pièce ? Notre équipe répond.</p>
+      <p class="i18n-ar">سؤال حول قطعة؟ فريقنا يجيبكم.</p>
+    </div></div>
+  </section>`;
+}
+
+/* Floating WhatsApp button — every page loads app.js, so this one function
+   covers all 15 pages with no per-page markup. Hidden until the real/
+   placeholder WhatsApp number resolves (same ZELLORA_SITE_READY merge used
+   everywhere else), then shown bottom-corner, always above the page content. */
+function initWhatsAppFloat(){
+  const a = document.createElement('a');
+  a.className = 'wa-float';
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.setAttribute('aria-label', 'WhatsApp');
+  a.innerHTML = icon('whatsapp', 'icon-lg');
+  document.body.appendChild(a);
+  ZELLORA_SITE_READY.then(function(site){
+    a.href = waLink(getLang()==='ar' ? 'مرحباً، عندي سؤال.' : 'Bonjour, j\'ai une question.');
+  });
+}
+
+/* Marketing tracking pixels — Meta Pixel / GA4 / TikTok. Fields in
+   data/site.json (meta_pixel_id/ga4_id/tiktok_pixel_id) are empty by default,
+   so nothing is injected or sent anywhere until kk pastes a real id in admin. */
+function initMarketingPixels(){
+  ZELLORA_SITE_READY.then(function(site){
+    if(site.ga4_id){
+      const s1 = document.createElement('script'); s1.async = true; s1.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(site.ga4_id);
+      document.head.appendChild(s1);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', site.ga4_id);
+    }
+    if(site.meta_pixel_id){
+      const s = document.createElement('script');
+      s.textContent = '!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","' + site.meta_pixel_id.replace(/[^0-9]/g,'') + '");fbq("track","PageView");';
+      document.head.appendChild(s);
+    }
+    if(site.tiktok_pixel_id){
+      const s = document.createElement('script');
+      s.textContent = '!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<e.methods.length;n++)ttq.setAndDefer(e,e.methods[n]);return e},ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load("' + site.tiktok_pixel_id.replace(/[^A-Za-z0-9]/g,'') + '"),ttq.page()}(window,document,"ttq");';
+      document.head.appendChild(s);
+    }
+  });
+}
+
 /* ---------------- boot ----------------
    This file is loaded with <script defer>, which only takes effect on scripts
    with a src attribute — so it already runs after the document is fully
@@ -689,6 +791,8 @@ initSocialLinks();
 initContactMap();
 applyPageContent();
 initImageFallback();
+initWhatsAppFloat();
+initMarketingPixels();
 window.ZL_renderGrid = renderGrid;
 window.ZL_initListingPage = initListingPage;
 window.ZL_initProductPage = initProductPage;
