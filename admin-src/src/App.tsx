@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import GithubGate from './components/GithubGate'
 import Dashboard from './pages/Dashboard'
 import Products from './pages/Products'
+import Orders from './pages/Orders'
 import Offers from './pages/Offers'
 import Banners from './pages/Banners'
 import Pages from './pages/Pages'
@@ -17,6 +18,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="products" element={<Products />} />
+            <Route path="orders" element={<Orders />} />
             <Route path="offers" element={<Offers />} />
             <Route path="banners" element={<Banners />} />
             <Route path="pages" element={<Pages />} />

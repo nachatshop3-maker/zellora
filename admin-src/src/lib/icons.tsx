@@ -63,6 +63,13 @@ export const IconTruck = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 )
 
+export const IconBag = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M6 7h12l1 13H5z" />
+    <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+  </svg>
+)
+
 export const IconSettings = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}>
     <circle cx="12" cy="12" r="3" />

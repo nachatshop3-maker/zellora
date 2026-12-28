@@ -202,6 +202,17 @@
       </section>
 
       <section class="admin-card">
+        <h2>Commandes</h2>
+        <p class="admin-note">Les commandes passées depuis le bouton « Commander » du site et le panier. Changez le statut puis enregistrez.</p>
+        <p class="admin-status pending is-visible" id="zl-orders-status">Chargement…</p>
+        <div id="zl-orders-list" hidden></div>
+        <div class="admin-row" style="margin-block-start:.5rem">
+          <button type="button" class="btn btn-primary" id="zl-orders-save">Enregistrer les statuts sur GitHub</button>
+        </div>
+        <p class="admin-status" id="zl-orders-form-status"></p>
+      </section>
+
+      <section class="admin-card">
         <h2>Livraison par ville</h2>
         <p class="admin-note">Frais et délais de livraison par ville, affichés sur chaque fiche produit. Aucune ville n'est ajoutée tant que vous ne cliquez pas sur « Ajouter une ville ».</p>
         <p class="admin-status pending is-visible" id="zl-delivery-status">Chargement…</p>
@@ -306,6 +317,7 @@ const BANNERS_PATH = 'data/category-banners.json';
 const SITE_PATH = 'data/site.json';
 const PAGES_PATH = 'data/pages.json';
 const DELIVERY_PATH = 'data/delivery.json';
+const ORDERS_PATH = 'data/orders.json';
 const PAGE_KEYS = [
   { key: 'salon', label: 'Salon' },
   { key: 'chambre', label: 'Chambre' },
@@ -351,6 +363,9 @@ let currentPages = {};
 let pagesSha = null;
 let currentDelivery = [];
 let deliverySha = null;
+let currentOrders = [];
+let ordersSha = null;
+const ORDER_STATUSES = ['nouveau','confirmé','expédié','livré','annulé'];
 
 function qs(sel){ return document.querySelector(sel); }
 function qsa(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
@@ -693,6 +708,50 @@ function collectPagesForm(){
   return result;
 }
 
+function renderOrdersList(){
+  const wrap = qs('#zl-orders-list');
+  const sorted = currentOrders.slice().sort(function(a,b){ return (b.created_at||'').localeCompare(a.created_at||''); });
+  wrap.innerHTML = sorted.map(function(o){
+    const date = o.created_at ? new Date(o.created_at).toLocaleString('fr-FR') : '';
+    const itemsText = (o.items||[]).map(function(it){ return it.name_fr+' x'+it.qty; }).join(', ');
+    return '<fieldset class="admin-offer-block" data-order-row="'+o.id+'">'
+      + '<legend>' + escAttr(o.name) + ' — ' + date + '</legend>'
+      + '<p class="admin-note">' + escAttr(itemsText) + '</p>'
+      + '<p class="admin-note">Tél : ' + escAttr(o.phone) + ' · Ville : ' + escAttr(o.city) + ' · Adresse : ' + escAttr(o.address) + '</p>'
+      + '<p class="admin-note">Sous-total : ' + (o.subtotal||0) + ' DH · Livraison : ' + (o.delivery_fee!=null?o.delivery_fee+' DH':'—') + ' · Total : ' + (o.total||0) + ' DH</p>'
+      + '<label>Statut<select class="ord-status">'
+      +   ORDER_STATUSES.map(function(s){ return '<option value="'+s+'"'+(o.status===s?' selected':'')+'>'+s+'</option>'; }).join('')
+      + '</select></label>'
+      + '</fieldset>';
+  }).join('') || '<p class="admin-note">Aucune commande pour le moment.</p>';
+  wrap.hidden = false;
+  qs('#zl-orders-status').classList.remove('is-visible');
+}
+
+function collectOrdersList(){
+  const bySlugStatus = {};
+  qsa('[data-order-row]').forEach(function(block){
+    bySlugStatus[block.getAttribute('data-order-row')] = block.querySelector('.ord-status').value;
+  });
+  return currentOrders.map(function(o){
+    return Object.assign({}, o, { status: bySlugStatus[o.id] || o.status });
+  });
+}
+
+async function loadOrders(){
+  const status = qs('#zl-orders-status');
+  setStatus(status, 'pending', 'Chargement des commandes depuis GitHub…');
+  try {
+    const data = await ghRequest('/repos/'+OWNER+'/'+REPO+'/contents/'+ORDERS_PATH+'?ref='+BRANCH);
+    ordersSha = data.sha;
+    currentOrders = JSON.parse(b64DecodeUtf8(data.content));
+  } catch(err){
+    if(err.status === 404){ currentOrders = []; ordersSha = null; }
+    else { setStatus(status, 'err', 'Erreur : ' + err.message); return; }
+  }
+  renderOrdersList();
+}
+
 function renderDeliveryForm(){
   const wrap = qs('#zl-delivery-form');
   wrap.innerHTML = currentDelivery.map(function(z, i){
@@ -773,6 +832,7 @@ async function tryConnect(token){
     await loadSite();
     await loadPages();
     await loadDelivery();
+    await loadOrders();
   } catch(err){
     localStorage.removeItem(TOKEN_KEY);
     if(err.status === 401){
@@ -1065,6 +1125,33 @@ qs('#zl-delivery-save').addEventListener('click', async function(){
     if(err.status === 409){
       setStatus(formStatus, 'err', 'Le fichier a changé entretemps sur GitHub — rechargement, réessayez.');
       try { await loadDelivery(); } catch(e2){}
+    } else {
+      setStatus(formStatus, 'err', 'Échec de l\'enregistrement : ' + err.message);
+    }
+  }
+});
+
+qs('#zl-orders-save').addEventListener('click', async function(){
+  const formStatus = qs('#zl-orders-form-status');
+  const newOrders = collectOrdersList();
+  setStatus(formStatus, 'pending', 'Enregistrement sur GitHub…');
+  try {
+    const content = b64EncodeUtf8(JSON.stringify(newOrders, null, 2) + '\n');
+    const body = { message: 'Update order statuses (via admin)', content: content, branch: BRANCH };
+    if(ordersSha) body.sha = ordersSha;
+    const result = await ghRequest('/repos/'+OWNER+'/'+REPO+'/contents/'+ORDERS_PATH, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    ordersSha = result.content.sha;
+    currentOrders = newOrders;
+    renderOrdersList();
+    setStatus(formStatus, 'ok', 'Enregistré.');
+  } catch(err){
+    if(err.status === 409){
+      setStatus(formStatus, 'err', 'Le fichier a changé entretemps sur GitHub — rechargement, réessayez.');
+      try { await loadOrders(); } catch(e2){}
     } else {
       setStatus(formStatus, 'err', 'Échec de l\'enregistrement : ' + err.message);
     }

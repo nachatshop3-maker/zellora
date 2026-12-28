@@ -1,9 +1,10 @@
 import { NavLink } from 'react-router-dom'
-import { IconDashboard, IconBox, IconPercent, IconImage, IconSettings, IconTag, IconTruck } from '../lib/icons'
+import { IconDashboard, IconBox, IconPercent, IconImage, IconSettings, IconTag, IconTruck, IconBag } from '../lib/icons'
 
 const items = [
   { to: '/', label: 'Tableau de bord', icon: IconDashboard, end: true },
   { to: '/products', label: 'Produits', icon: IconBox },
+  { to: '/orders', label: 'Commandes', icon: IconBag },
   { to: '/offers', label: 'Offres', icon: IconPercent },
   { to: '/banners', label: 'Bannières', icon: IconImage },
   { to: '/pages', label: 'Contenu des pages', icon: IconTag },

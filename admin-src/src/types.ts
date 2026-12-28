@@ -46,6 +46,29 @@ export interface DeliveryZone {
   days_ar?: string
 }
 
+export interface OrderItem {
+  slug: string
+  name_fr: string
+  qty: number
+  price: number
+}
+
+export interface Order {
+  id: string
+  created_at: string
+  status: string
+  name: string
+  phone: string
+  city: string
+  address: string
+  items: OrderItem[]
+  subtotal: number
+  delivery_fee?: number | null
+  total: number
+}
+
+export const ORDER_STATUSES = ['nouveau', 'confirmé', 'expédié', 'livré', 'annulé'] as const
+
 export interface OfferSlot {
   slot: string
   enabled: boolean
