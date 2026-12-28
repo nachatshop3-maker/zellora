@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useJsonResource } from '../hooks/useJsonResource'
-import { Button, Card, Field, PageHeader, StatusMessage, inputClass } from '../components/ui'
+import { Button, Card, Field, ImageField, PageHeader, StatusMessage, inputClass } from '../components/ui'
 import { OFFER_SLOTS } from '../lib/constants'
 import type { OfferSlot } from '../types'
 
@@ -61,9 +61,7 @@ export default function Offers() {
                 <Field label="Texte">
                   <textarea className={inputClass} value={o.text || ''} onChange={(e) => updateSlot(slot, { text: e.target.value })} />
                 </Field>
-                <Field label="Image (URL)" hint="optionnel">
-                  <input className={inputClass} value={o.image || ''} onChange={(e) => updateSlot(slot, { image: e.target.value })} />
-                </Field>
+                <ImageField label="Image" hint="optionnel" value={o.image || ''} onChange={(path) => updateSlot(slot, { image: path })} />
                 <Field label="Réduction %" hint="optionnel, affichage seulement">
                   <input className={inputClass} type="number" min={0} max={95} value={o.pct ?? ''}
                     onChange={(e) => updateSlot(slot, { pct: e.target.value === '' ? undefined : Number(e.target.value) })} />

@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { uploadImageFile } from '../lib/github'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
@@ -117,6 +118,66 @@ export function StatusMessage({ kind, children }: { kind: 'ok' | 'err' | 'pendin
         ? 'text-rose-700'
         : 'text-walnut'
   return <p className={`text-sm ${classes}`}>{children}</p>
+}
+
+export function ImageField({
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  label: string
+  hint?: string
+  value: string
+  onChange: (path: string) => void
+}) {
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [uploading, setUploading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function handleFile(file: File | undefined) {
+    if (!file) return
+    setError(null)
+    setUploading(true)
+    try {
+      const path = await uploadImageFile(file)
+      onChange(path)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Échec de l'envoi")
+    } finally {
+      setUploading(false)
+      if (fileInput.current) fileInput.current.value = ''
+    }
+  }
+
+  return (
+    <Field label={label} hint={hint}>
+      <div className="flex items-center gap-3">
+        {value && (
+          <img
+            src={/^(https?:)?\/\//.test(value) || value.startsWith('/') ? value : '/' + value}
+            alt=""
+            className="h-12 w-12 shrink-0 rounded-md border border-stone/40 object-cover"
+            onError={(e) => {
+              ;(e.target as HTMLImageElement).style.visibility = 'hidden'
+            }}
+          />
+        )}
+        <input className={inputClass + ' flex-1'} placeholder="URL ou chemin de l'image" value={value} onChange={(e) => onChange(e.target.value)} />
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => handleFile(e.target.files?.[0])}
+        />
+        <Button type="button" variant="outline" disabled={uploading} onClick={() => fileInput.current?.click()}>
+          {uploading ? 'Envoi…' : 'Choisir une image'}
+        </Button>
+      </div>
+      {error && <StatusMessage kind="err">{error}</StatusMessage>}
+    </Field>
+  )
 }
 
 export function Pill({ tone, children }: { tone: 'amber' | 'green' | 'red' | 'gray'; children: ReactNode }) {

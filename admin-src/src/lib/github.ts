@@ -105,3 +105,40 @@ export async function writeJsonFile(path: string, value: unknown, sha: string | 
   })
   return result.content.sha
 }
+
+function slugifyFileStem(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const result = reader.result as string
+      resolve(result.slice(result.indexOf(',') + 1))
+    }
+    reader.onerror = () => reject(new Error('Impossible de lire le fichier'))
+    reader.readAsDataURL(file)
+  })
+}
+
+// Uploads an image under assets/uploads/ and returns its repo-relative path,
+// ready to drop straight into a product/offer/banner "image" field.
+export async function uploadImageFile(file: File, folder = 'assets/uploads'): Promise<string> {
+  const dot = file.name.lastIndexOf('.')
+  const ext = dot >= 0 ? file.name.slice(dot).toLowerCase() : ''
+  const stem = slugifyFileStem(dot >= 0 ? file.name.slice(0, dot) : file.name) || 'image'
+  const path = `${folder}/${Date.now()}-${stem}${ext}`
+  const content = await fileToBase64(file)
+  await ghRequest<{ content: { sha: string } }>(`/repos/${OWNER}/${REPO}/contents/${path}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: `Upload image: ${path} (via admin)`, content, branch: BRANCH }),
+  })
+  return path
+}

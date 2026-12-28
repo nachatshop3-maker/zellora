@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useJsonResource } from '../hooks/useJsonResource'
-import { Button, Card, Field, FilterPills, PageHeader, Pill, StatPill, StatusMessage, inputClass } from '../components/ui'
+import { Button, Card, Field, FilterPills, ImageField, PageHeader, Pill, StatPill, StatusMessage, inputClass } from '../components/ui'
 import { ROOMS, COLLECTIONS, ICONS } from '../lib/constants'
 import type { Product } from '../types'
 import { IconCheck, IconX } from '../lib/icons'
@@ -267,9 +267,9 @@ function ProductForm({
               <option value="false">Rupture</option>
             </select>
           </Field>
-          <Field label="Photo (URL)" hint="optionnel">
-            <input className={inputClass} value={p.image || ''} onChange={(e) => set('image', e.target.value)} />
-          </Field>
+          <div className="sm:col-span-2">
+            <ImageField label="Photo" hint="optionnel" value={p.image || ''} onChange={(path) => set('image', path)} />
+          </div>
           <Field label="Étiquette (ex. « Matelas inclus »)" hint="optionnel">
             <input className={inputClass} value={p.badge_fr || ''} onChange={(e) => set('badge_fr', e.target.value)} />
           </Field>
