@@ -72,7 +72,16 @@ function setQty(slug, qty){
   line.qty = Math.max(1, qty);
   saveCart(cart); renderCartDrawer();
 }
-function cartCount(){ return getCart().reduce(function(n,l){ return n+l.qty; },0); }
+function cartCount(){
+  return getCart().reduce(function(n,l){
+    // Before the catalog loads, ZELLORA_PRODUCTS is still empty — count raw
+    // quantities so the badge isn't wrongly 0 on first paint. Once it has
+    // loaded, only count lines that still resolve to a real product, so a
+    // product removed from the catalog doesn't inflate the badge forever.
+    if(ZELLORA_PRODUCTS.length === 0) return n + l.qty;
+    return zGetProduct(l.slug) ? n + l.qty : n;
+  }, 0);
+}
 function cartSubtotal(){
   return getCart().reduce(function(sum,l){ const p=zGetProduct(l.slug); return sum + (p?p.price*l.qty:0); },0);
 }
@@ -106,12 +115,37 @@ function showToast(msg){
   toastTimer = setTimeout(function(){ t.classList.remove('is-open'); }, 2200);
 }
 
+/* A product photo that 404s (moved/renamed/deleted file) would otherwise
+   just show the browser's broken-image icon forever. `error` doesn't
+   bubble, so this listens in the capture phase and swaps it for the same
+   icon placeholder used when no photo is set at all. */
+function initImageFallback(){
+  document.addEventListener('error', function(e){
+    const img = e.target;
+    if(!img || img.tagName !== 'IMG') return;
+    const wrap = img.closest('.ph-shot.has-photo, .z-ph.has-photo, .z-product-image');
+    if(!wrap || wrap.dataset.fallbackApplied) return;
+    wrap.dataset.fallbackApplied = '1';
+    const iconName = wrap.getAttribute('data-fallback-icon');
+    const tone = wrap.getAttribute('data-fallback-tone') || 'a';
+    wrap.classList.remove('has-photo');
+    wrap.classList.add('tone-'+tone);
+    img.remove();
+    const cap = wrap.querySelector('.photo-caption, .z-photo-cap');
+    if(cap) cap.remove();
+    if(!iconName) return;
+    wrap.insertAdjacentHTML('afterbegin', wrap.classList.contains('z-product-image')
+      ? '<div class="z-ph">'+icon(iconName, 'icon-lg')+'</div>'
+      : icon(iconName, 'icon-lg'));
+  }, true);
+}
+
 /* ---------------- product card rendering ---------------- */
 function productPhotoHTML(p, extraCls, iconCls){
   const ribbon = p.badge_fr ? `<span class="corner-badge">${p.badge_fr}</span>` : '';
   const newTag = p.is_new ? `<span class="corner-badge corner-badge-new i18n-fr">Nouveauté</span><span class="corner-badge corner-badge-new i18n-ar">جديد</span>` : '';
   if(p.image){
-    return `<div class="ph-shot has-photo ${extraCls||''}">
+    return `<div class="ph-shot has-photo ${extraCls||''}" data-fallback-icon="${p.icon}" data-fallback-tone="${p.tone||'a'}">
       ${newTag}${ribbon}
       <img src="${p.image}" alt="${p.name_fr}" loading="lazy">
       <span class="photo-caption i18n-fr">Photo d'illustration</span>
@@ -284,7 +318,7 @@ function whatsappCartLink(){
     const p = zGetProduct(l.slug); if(!p) return '';
     const name = lang==='ar' ? p.name_ar : p.name_fr;
     return '• '+name+' x'+l.qty+' — '+formatPricePlain(p.price*l.qty);
-  });
+  }).filter(Boolean);
   const head = lang==='ar' ? 'مرحباً، أرغب في طلب هذه القطع من زيلورا:' : 'Bonjour, je souhaite commander ces pièces ZELLORA :';
   const tail = lang==='ar' ? 'المجموع: ' : 'Total : ';
   return waLink(head+'\n'+lines.join('\n')+'\n'+tail+formatPricePlain(cartSubtotal()));
@@ -340,6 +374,7 @@ function initHeader(){
   qsa('[data-wish]').forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
   updateBadges();
   ZELLORA_READY.then(initMegaMenu);
+  ZELLORA_READY.then(updateBadges);
 }
 
 /* ---------------- desktop mega-menu (room nav links get a collections dropdown) ---------------- */
@@ -653,6 +688,7 @@ initContactInfo();
 initSocialLinks();
 initContactMap();
 applyPageContent();
+initImageFallback();
 window.ZL_renderGrid = renderGrid;
 window.ZL_initListingPage = initListingPage;
 window.ZL_initProductPage = initProductPage;
