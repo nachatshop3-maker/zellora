@@ -394,7 +394,8 @@ function initOrderForm(root, getItems, onSuccess){
     if(itemsBox) itemsBox.innerHTML = items.map(function(it){
       const p = zGetProduct(it.slug);
       const name = p ? (lang==='ar' ? p.name_ar : p.name_fr) : it.name_fr;
-      return '<div class="order-summary-line"><span>'+name+' × '+it.qty+'</span><span>'+formatPricePlain(it.price*it.qty)+'</span></div>';
+      const dims = it.dims || (p && p.dims) || '';
+      return '<div class="order-summary-line"><div><span>'+name+' × '+it.qty+'</span>'+(dims?'<small class="order-summary-dims">'+dims+'</small>':'')+'</div><span>'+formatPricePlain(it.price*it.qty)+'</span></div>';
     }).join('');
     field('subtotal').textContent = formatPricePlain(subtotal);
     field('delivery').textContent = zone && zone.fee != null ? formatPricePlain(zone.fee) : (lang==='ar' ? 'يُؤكَّد لاحقاً' : 'à confirmer');
@@ -432,7 +433,7 @@ function initOrderForm(root, getItems, onSuccess){
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: name, phone: phone, city: city, address: address,
-        items: items.map(function(it){ return { slug: it.slug, name_fr: it.name_fr, qty: it.qty, price: it.price }; }),
+        items: items.map(function(it){ return { slug: it.slug, name_fr: it.name_fr, qty: it.qty, price: it.price, dims: it.dims || '' }; }),
         subtotal: subtotal,
         deliveryFee: zone && zone.fee != null ? zone.fee : null,
         total: zone && zone.fee != null ? subtotal + zone.fee : subtotal
@@ -463,7 +464,8 @@ function whatsappOrderLink(orderInfo, deliveryZones, items, subtotal){
   const lines = items.map(function(it){
     const p = zGetProduct(it.slug);
     const name = p ? (lang==='ar' ? p.name_ar : p.name_fr) : it.name_fr;
-    return '• '+name+' x'+it.qty+' — '+formatPricePlain(it.price*it.qty);
+    const dims = it.dims || (p && p.dims) || '';
+    return '• '+name+(dims?' ('+dims+')':'')+' x'+it.qty+' — '+formatPricePlain(it.price*it.qty);
   });
   const zone = (deliveryZones||[]).find(function(z){ return z.city_fr.trim().toLowerCase() === orderInfo.city.trim().toLowerCase(); });
   const head = lang==='ar' ? 'مرحباً، أرغب في طلب هذه القطع من زيلورا:' : 'Bonjour, je souhaite commander ces pièces ZELLORA :';
@@ -701,7 +703,7 @@ function initProductPage(){
     if(!orderFormBox.hidden && !orderFormInited){
       orderFormInited = true;
       orderFormBox.innerHTML = orderFormHTML();
-      initOrderForm(orderFormBox, function(){ return [{ slug:p.slug, name_fr:p.name_fr, qty:qty, price:p.price }]; });
+      initOrderForm(orderFormBox, function(){ return [{ slug:p.slug, name_fr:p.name_fr, qty:qty, price:p.price, dims:p.dims }]; });
       orderFormBox.scrollIntoView({ behavior:'smooth', block:'nearest' });
     }
   });
@@ -859,6 +861,7 @@ function initCartPage(){
         <div class="ph-shot tone-${p.tone||'a'}">${icon(p.icon)}</div>
         <div class="li-info">
           <span class="p-name"><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></span>
+          ${p.dims?`<span class="p-meta">${p.dims}</span>`:''}
           <span class="p-price">${formatPrice(p.price)}</span>
           <div class="p-row">
             <div class="qty-stepper">
@@ -878,7 +881,7 @@ function initCartPage(){
     renderGrid('#zl-cart-crosssell', crossSell);
     qsa('[data-wish]', root).forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
     initOrderForm(root, function(){
-      return getCart().map(function(l){ const p = zGetProduct(l.slug); return p ? { slug:p.slug, name_fr:p.name_fr, qty:l.qty, price:p.price } : null; }).filter(Boolean);
+      return getCart().map(function(l){ const p = zGetProduct(l.slug); return p ? { slug:p.slug, name_fr:p.name_fr, qty:l.qty, price:p.price, dims:p.dims } : null; }).filter(Boolean);
     }, function(orderId){ justOrderedId = orderId; clearCart(); render(); });
   }
   root.addEventListener('click', function(e){
@@ -1028,9 +1031,10 @@ function trustGridCompactHTML(){
 function whatsappOrderIntentLink(p, qty){
   const lang = getLang();
   const name = lang==='ar' ? p.name_ar : p.name_fr;
+  const dims = p.dims ? ' ('+p.dims+')' : '';
   const msg = lang==='ar'
-    ? ('مرحباً، أرغب في طلب '+qty+' x "'+name+'" ('+formatPricePlain(p.price*qty)+').')
-    : ('Bonjour, je souhaite commander '+qty+' x "'+name+'" ('+formatPricePlain(p.price*qty)+').');
+    ? ('مرحباً، أرغب في طلب '+qty+' x "'+name+'"'+dims+' ('+formatPricePlain(p.price*qty)+').')
+    : ('Bonjour, je souhaite commander '+qty+' x "'+name+'"'+dims+' ('+formatPricePlain(p.price*qty)+').');
   return waLink(msg);
 }
 

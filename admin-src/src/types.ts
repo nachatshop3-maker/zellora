@@ -49,6 +49,7 @@ export interface DeliveryZone {
 export interface OrderItem {
   slug: string
   name_fr: string
+  dims?: string
   qty: number
   price: number
 }
