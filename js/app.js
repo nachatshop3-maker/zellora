@@ -416,13 +416,38 @@ function initMegaMenu(){
 }
 
 /* ---------------- filter / sort listing pages ---------------- */
+const PRICE_BUCKETS = [
+  { id:'u5', max:5000, label_fr:'Moins de 5 000 DH', label_ar:'أقل من 5000 درهم' },
+  { id:'5-10', min:5000, max:10000, label_fr:'5 000 – 10 000 DH', label_ar:'5000 – 10000 درهم' },
+  { id:'10-20', min:10000, max:20000, label_fr:'10 000 – 20 000 DH', label_ar:'10000 – 20000 درهم' },
+  { id:'20plus', min:20000, label_fr:'Plus de 20 000 DH', label_ar:'أكثر من 20000 درهم' }
+];
+function priceBucketMatch(bucketId, price){
+  const b = PRICE_BUCKETS.find(function(x){ return x.id===bucketId; });
+  if(!b) return true;
+  if(b.min!=null && price < b.min) return false;
+  if(b.max!=null && price >= b.max) return false;
+  return true;
+}
 function initListingPage(spec, gridSel){
   ZELLORA_READY.then(function(){
     const baseProducts = spec.room ? zProductsByRoom(spec.room) : zProductsByCollection(spec.collection);
-    let roomFilter = 'all', collectionFilter = 'all', sort = 'default';
+    let roomFilter = 'all', collectionFilter = 'all', sort = 'default', priceFilter = 'all';
+    const sortSel = qs('#zl-sort');
+    const availableBuckets = PRICE_BUCKETS.filter(function(b){ return baseProducts.some(function(p){ return priceBucketMatch(b.id, p.price); }); });
+    if(sortSel && availableBuckets.length){
+      const priceSel = document.createElement('select');
+      priceSel.className = 'select-sort';
+      priceSel.id = 'zl-price-filter';
+      priceSel.innerHTML = `<option value="all">Tous les prix</option>` + availableBuckets.map(function(b){
+        return `<option value="${b.id}">${b.label_fr}</option>`;
+      }).join('');
+      sortSel.insertAdjacentElement('beforebegin', priceSel);
+      priceSel.addEventListener('change', function(){ priceFilter = priceSel.value; apply(); });
+    }
     function apply(){
       let list = baseProducts.filter(function(p){
-        return (roomFilter==='all'||p.room===roomFilter) && (collectionFilter==='all'||p.collection===collectionFilter);
+        return (roomFilter==='all'||p.room===roomFilter) && (collectionFilter==='all'||p.collection===collectionFilter) && (priceFilter==='all'||priceBucketMatch(priceFilter, p.price));
       });
       if(sort==='price-asc') list = list.slice().sort(function(a,b){ return a.price-b.price; });
       if(sort==='price-desc') list = list.slice().sort(function(a,b){ return b.price-a.price; });
@@ -444,7 +469,6 @@ function initListingPage(spec, gridSel){
         apply();
       });
     });
-    const sortSel = qs('#zl-sort');
     if(sortSel){ sortSel.addEventListener('change', function(){ sort = sortSel.value; apply(); }); }
     apply();
   });
@@ -485,6 +509,7 @@ function initProductPage(){
         <p class="eyebrow i18n-fr">${zCollection(p.collection)?zCollection(p.collection).name_fr:''}</p>
         <p class="eyebrow i18n-ar">${zCollection(p.collection)?zCollection(p.collection).name_ar:''}</p>
         <h1><span class="i18n-fr">${p.name_fr}${p.dims?' – '+p.dims:''}</span><span class="i18n-ar">${p.name_ar}</span></h1>
+        ${zReviewAvg(p)!=null ? `<p class="pdp-rating" aria-hidden="true">${'★'.repeat(Math.round(zReviewAvg(p)))}${'☆'.repeat(5-Math.round(zReviewAvg(p)))} <span>${zReviewAvg(p).toFixed(1)}/5</span> · <a href="#zl-reviews-anchor" class="i18n-fr">${p.reviews.length} avis</a><a href="#zl-reviews-anchor" class="i18n-ar">${p.reviews.length} تقييم</a></p>` : ''}
         ${p.sku ? `<p class="pdp-sku i18n-fr">Référence : ${p.sku}</p><p class="pdp-sku i18n-ar">المرجع: ${p.sku}</p>` : ''}
         ${priceBlockHTML(p, 'size-lg')}
         <p class="i18n-fr">${p.desc_fr}</p><p class="i18n-ar">${p.desc_ar}</p>
@@ -504,9 +529,11 @@ function initProductPage(){
         </div>
         <a class="btn btn-whatsapp" style="margin-top:1rem" target="_blank" rel="noopener" href="${whatsappProductLink(p)}">${icon('whatsapp','icon-sm')} <span class="i18n-fr">Une question ? WhatsApp</span><span class="i18n-ar">سؤال؟ واتساب</span></a>
         <div id="zl-delivery-box"></div>
+        <div id="zl-delivery-zones"></div>
       </div>
     </div>
     ${trustStripHTML()}
+    ${reviewsHTML(p)}
     <section class="related-strip">
       <h2><span class="i18n-fr">On aime aussi</span><span class="i18n-ar">يعجبنا أيضاً</span></h2>
       <div class="product-grid" id="zl-related"></div>
@@ -528,11 +555,92 @@ function initProductPage(){
   const related = zProductsByRoom(p.room).filter(function(r){ return r.slug!==p.slug; }).slice(0,4);
   renderGrid('#zl-related', related);
   qsa('[data-wish]').forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
+  injectProductSchema(p);
   ZELLORA_SITE_READY.then(function(site){
     const text = getLang()==='ar' ? site.delivery_text_ar : site.delivery_text_fr;
     if(text) qs('#zl-delivery-box').innerHTML = `<div class="delivery-box">${text}</div>`;
   });
+  ZELLORA_DELIVERY_READY.then(function(zones){
+    const box = qs('#zl-delivery-zones');
+    if(!box || !zones.length) return;
+    box.innerHTML = `<div class="delivery-box delivery-zones">
+      <p class="i18n-fr"><strong>Livraison par ville</strong></p>
+      <p class="i18n-ar"><strong>التوصيل حسب المدينة</strong></p>
+      <table class="spec-table">
+        ${zones.map(function(z){
+          return `<tr>
+            <td><span class="i18n-fr">${z.city_fr}</span><span class="i18n-ar">${z.city_ar||z.city_fr}</span></td>
+            <td>${z.fee!=null && z.fee!=='' ? formatPrice(z.fee) : ''}</td>
+            <td><span class="i18n-fr">${z.days_fr||''}</span><span class="i18n-ar">${z.days_ar||''}</span></td>
+          </tr>`;
+        }).join('')}
+      </table>
+    </div>`;
   });
+  });
+}
+
+/* Product structured data (schema.org/Product) for search engines — only real fields,
+   no invented review counts or prices. Injected via JS since pages are static templates. */
+function injectProductSchema(p){
+  const old = document.getElementById('zl-product-schema');
+  if(old) old.remove();
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name_fr,
+    description: p.desc_fr,
+    sku: p.sku || p.slug,
+    brand: { '@type': 'Brand', name: 'ZELLORA' },
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'MAD',
+      price: p.price,
+      availability: p.in_stock === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      url: location.href
+    }
+  };
+  if(p.image) data.image = location.origin + location.pathname.replace('produit.html','') + p.image;
+  const avg = zReviewAvg(p);
+  if(avg != null){
+    data.aggregateRating = { '@type': 'AggregateRating', ratingValue: avg.toFixed(1), reviewCount: p.reviews.length };
+  }
+  const el = document.createElement('script');
+  el.type = 'application/ld+json';
+  el.id = 'zl-product-schema';
+  el.textContent = JSON.stringify(data);
+  document.head.appendChild(el);
+}
+
+/* Reviews are real customer feedback kk types in from admin — never generated,
+   never shown as "no reviews yet" when there are none; the section is simply absent. */
+function reviewsHTML(p){
+  if(!p.reviews || !p.reviews.length) return '';
+  const avg = zReviewAvg(p);
+  const starRow = function(n){
+    let s = '';
+    for(let i=1;i<=5;i++) s += i<=Math.round(n) ? '★' : '☆';
+    return s;
+  };
+  return `<section class="reviews-strip" id="zl-reviews-anchor">
+    <h2>
+      <span class="i18n-fr">Avis clients</span><span class="i18n-ar">آراء العملاء</span>
+      <span class="review-avg" aria-hidden="true">${starRow(avg)} <span>${avg.toFixed(1)}/5</span> · <span class="i18n-fr">${p.reviews.length} avis</span><span class="i18n-ar">${p.reviews.length} تقييم</span></span>
+    </h2>
+    <div class="review-list">
+      ${p.reviews.map(function(r){
+        return `<div class="review-item">
+          <div class="review-head">
+            <span class="review-stars" aria-hidden="true">${starRow(r.rating||0)}</span>
+            <span class="review-author">${r.author||''}</span>
+            ${r.date ? `<span class="review-date">${r.date}</span>` : ''}
+          </div>
+          ${r.text_fr ? `<p class="i18n-fr">${r.text_fr}</p>` : ''}
+          ${r.text_ar ? `<p class="i18n-ar">${r.text_ar}</p>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+  </section>`;
 }
 
 /* Cross-sell shown on the cart page: real catalog products only, no invented

@@ -278,6 +278,20 @@ html[dir="rtl"] .product-card .p-name{font-family:var(--font-arabic);font-weight
 .p-savings{font-size:.8rem;color:#2f6b3f;margin:0}
 .pdp-sku{font-size:.78rem;color:var(--espresso);opacity:.72;margin:.2rem 0 0}
 .delivery-box{margin-top:1rem;padding:.85rem 1rem;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--ivory-soft);font-size:.85rem}
+.delivery-zones .spec-table{margin-top:.5rem}
+.pdp-rating{font-size:.88rem;color:var(--bronze);margin:.2rem 0 .6rem}
+.pdp-rating span{color:var(--espresso)}
+.pdp-rating a{color:var(--espresso);text-decoration:underline}
+.reviews-strip{margin-top:var(--space-7);padding-top:var(--space-6);border-top:1px solid var(--line)}
+.reviews-strip h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem;font-size:1.3rem}
+.review-avg{font-size:.85rem;font-family:var(--font-body);color:var(--bronze);font-weight:400}
+.review-avg span{color:var(--espresso)}
+.review-list{display:grid;gap:var(--space-4);margin-top:var(--space-4)}
+.review-item{padding:1rem 1.1rem;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--ivory-soft)}
+.review-head{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:.35rem}
+.review-stars{color:var(--bronze);font-size:.9rem}
+.review-author{font-weight:600;font-size:.88rem}
+.review-date{font-size:.76rem;color:var(--espresso);opacity:.65}
 
 /* ---------- filter bar ---------- */
 .filter-bar{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;justify-content:space-between;padding-block:var(--space-5);border-bottom:1px solid var(--line);margin-bottom:var(--space-6)}

@@ -27,6 +27,23 @@ export interface Product {
   desc_fr: string
   desc_ar: string
   variants?: { label_fr: string; label_ar: string; hex: string }[]
+  reviews?: Review[]
+}
+
+export interface Review {
+  author: string
+  rating: number
+  date?: string
+  text_fr?: string
+  text_ar?: string
+}
+
+export interface DeliveryZone {
+  city_fr: string
+  city_ar?: string
+  fee?: number | null
+  days_fr?: string
+  days_ar?: string
 }
 
 export interface OfferSlot {

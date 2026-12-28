@@ -6,6 +6,7 @@ import Products from './pages/Products'
 import Offers from './pages/Offers'
 import Banners from './pages/Banners'
 import Pages from './pages/Pages'
+import Delivery from './pages/Delivery'
 import Settings from './pages/Settings'
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
             <Route path="offers" element={<Offers />} />
             <Route path="banners" element={<Banners />} />
             <Route path="pages" element={<Pages />} />
+            <Route path="delivery" element={<Delivery />} />
             <Route path="settings" element={<Settings />} />
           </Route>
         </Routes>
