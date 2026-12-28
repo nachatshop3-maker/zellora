@@ -30,7 +30,7 @@
       --ivory:#f7f4ef;
       --beige:#eae2d5;
       --champagne:#ad8962;
-      --muted:#81776f;
+      --muted:#675f58;
       --white:#fff;
       --border:#e9e4dd;
       --container:1440px;
@@ -38,6 +38,7 @@
 
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
+    :focus-visible { outline:2px solid var(--walnut); outline-offset:3px; }
     body {
       margin:0;
       color:var(--dark);
@@ -94,10 +95,10 @@
     .z-search input {
       width:100%;
       border:0;
-      outline:0;
       padding:0 15px;
       font-size:13px;
     }
+    .z-search input:focus-visible { outline:2px solid var(--walnut); outline-offset:-2px; }
     .z-search button {
       border:0;
       background:var(--brown);
@@ -1023,7 +1024,7 @@
   </section>
 
   <section class="z-editorial">
-    <img src="https://images.unsplash.com/photo-1600210491369-e753d80a41f3?auto=format&fit=crop&w=1200&q=85" alt="Intérieur contemporain chaleureux">
+    <img src="https://images.unsplash.com/photo-1600210491369-e753d80a41f3?auto=format&fit=crop&w=1200&q=85" alt="Intérieur contemporain chaleureux" loading="lazy">
     <div class="z-editorial-content">
       <small>L'univers ZELLORA</small>
       <h2>Un intérieur.<br>Une signature.</h2>
@@ -1041,19 +1042,19 @@
       </div>
       <div class="z-products">
         <a href="salle-a-manger.html" class="z-product-card">
-          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1604578762246-41134e37f9cc?auto=format&fit=crop&w=700&q=85" alt="Mobilier de salle à manger"></div>
+          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1604578762246-41134e37f9cc?auto=format&fit=crop&w=700&q=85" alt="Mobilier de salle à manger" loading="lazy"></div>
           <div class="z-product-info"><h3>Mobilier &amp; salle à manger</h3><span class="z-price">Explorer →</span></div>
         </a>
         <a href="salon.html" class="z-product-card">
-          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=700&q=85" alt="Salon"></div>
+          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=700&q=85" alt="Salon" loading="lazy"></div>
           <div class="z-product-info"><h3>Salon contemporain</h3><span class="z-price">Explorer →</span></div>
         </a>
         <a href="chambre.html" class="z-product-card">
-          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=700&q=85" alt="Chambre"></div>
+          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=700&q=85" alt="Chambre" loading="lazy"></div>
           <div class="z-product-info"><h3>Univers chambre</h3><span class="z-price">Explorer →</span></div>
         </a>
         <a href="decoration.html" class="z-product-card">
-          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=700&q=85" alt="Décoration"></div>
+          <div class="z-product-image"><img src="https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=700&q=85" alt="Décoration" loading="lazy"></div>
           <div class="z-product-info"><h3>Décoration intérieure</h3><span class="z-price">Explorer →</span></div>
         </a>
       </div>
