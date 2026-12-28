@@ -109,6 +109,24 @@ export default function Settings() {
             />
           </Field>
         </Card>
+
+        <Card className="lg:col-span-2">
+          <h3 className="mb-3 font-medium text-espresso">Pixels marketing</h3>
+          <p className="mb-3 text-sm text-walnut">
+            Rien n'est envoyé à Meta, Google ou TikTok tant que ces champs restent vides.
+          </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Field label="Meta Pixel ID" hint="Facebook / Instagram Ads">
+              <input className={inputClass} placeholder="ex. 123456789012345" value={s.meta_pixel_id || ''} onChange={(e) => set('meta_pixel_id', e.target.value)} />
+            </Field>
+            <Field label="Google Analytics 4" hint="Measurement ID, ex. G-XXXXXXXXXX">
+              <input className={inputClass} placeholder="G-XXXXXXXXXX" value={s.ga4_id || ''} onChange={(e) => set('ga4_id', e.target.value)} />
+            </Field>
+            <Field label="TikTok Pixel ID">
+              <input className={inputClass} value={s.tiktok_pixel_id || ''} onChange={(e) => set('tiktok_pixel_id', e.target.value)} />
+            </Field>
+          </div>
+        </Card>
       </div>
 
       <div className="mt-4 flex items-center gap-3">
