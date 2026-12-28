@@ -86,7 +86,7 @@
               <input type="text" id="f-name_fr" required>
             </label>
             <label>Identifiant (slug) <span class="admin-note">— ne change pas après création</span>
-              <input type="text" id="f-slug" required pattern="[a-z0-9-]+">
+              <input type="text" id="f-slug" required pattern="[a-z0-9\-]+">
             </label>
             <label>Nom (arabe)
               <input type="text" id="f-name_ar" dir="rtl">
@@ -354,13 +354,13 @@ function populateSelects(){
   iconSel.innerHTML = ICONS.map(function(i){ return '<option value="'+i+'">'+i+'</option>'; }).join('');
 }
 
-function resetForm(){
+function resetForm(keepStatus){
   editingSlug = null;
   qs('#zl-admin-form-title').textContent = 'Ajouter un produit';
   qs('#zl-admin-form').reset();
   qs('#f-slug').disabled = false;
   qs('#zl-admin-cancel-edit').hidden = true;
-  clearStatus(qs('#zl-admin-form-status'));
+  if(!keepStatus) clearStatus(qs('#zl-admin-form-status'));
 }
 
 function fillFormFor(p){
@@ -746,7 +746,7 @@ qs('#zl-admin-form').addEventListener('submit', async function(e){
     await saveList(newList, (editingSlug ? 'Update product: ' : 'Add product: ') + product.name_fr + ' (via admin)');
     renderTable();
     setStatus(formStatus, 'ok', 'Enregistré. Le site se redéploie automatiquement dans 1-2 minutes.');
-    resetForm();
+    resetForm(true);
   } catch(err){
     if(err.status === 409){
       setStatus(formStatus, 'err', 'Le fichier a changé entretemps sur GitHub — rechargement du catalogue, réessayez.');
