@@ -156,6 +156,12 @@
               <textarea id="f-desc_ar" dir="rtl"></textarea>
             </label>
           </div>
+          <div class="admin-card" style="margin-block-start:1rem;background:var(--ivory-soft,#faf7f2)">
+            <h3 style="margin-block-start:0">Avis clients</h3>
+            <p class="admin-note">Avis réels que vous saisissez vous-même (par exemple reçus par WhatsApp ou en magasin) — rien n'est généré automatiquement.</p>
+            <div id="zl-reviews-editor"></div>
+            <button type="button" class="btn btn-outline" id="zl-review-add" style="margin-top:.5rem">Ajouter un avis</button>
+          </div>
           <div class="admin-row" style="margin-block-start:1rem">
             <button type="submit" class="btn btn-primary" id="zl-admin-save">Enregistrer sur GitHub</button>
             <button type="button" class="btn btn-outline" id="zl-admin-cancel-edit" hidden>Annuler la modification</button>
@@ -193,6 +199,18 @@
           <button type="button" class="btn btn-primary" id="zl-banners-save">Enregistrer la bannière sur GitHub</button>
         </div>
         <p class="admin-status" id="zl-banners-form-status"></p>
+      </section>
+
+      <section class="admin-card">
+        <h2>Livraison par ville</h2>
+        <p class="admin-note">Frais et délais de livraison par ville, affichés sur chaque fiche produit. Aucune ville n'est ajoutée tant que vous ne cliquez pas sur « Ajouter une ville ».</p>
+        <p class="admin-status pending is-visible" id="zl-delivery-status">Chargement…</p>
+        <div id="zl-delivery-form" hidden></div>
+        <div class="admin-row" style="margin-block-start:.5rem">
+          <button type="button" class="btn btn-outline" id="zl-delivery-add">Ajouter une ville</button>
+          <button type="button" class="btn btn-primary" id="zl-delivery-save">Enregistrer la livraison sur GitHub</button>
+        </div>
+        <p class="admin-status" id="zl-delivery-form-status"></p>
       </section>
 
       <section class="admin-card">
@@ -287,6 +305,7 @@ const OFFERS_PATH = 'data/offers.json';
 const BANNERS_PATH = 'data/category-banners.json';
 const SITE_PATH = 'data/site.json';
 const PAGES_PATH = 'data/pages.json';
+const DELIVERY_PATH = 'data/delivery.json';
 const PAGE_KEYS = [
   { key: 'salon', label: 'Salon' },
   { key: 'chambre', label: 'Chambre' },
@@ -321,6 +340,7 @@ const BANNER_SLOTS = [
 let currentList = [];
 let currentSha = null;
 let editingSlug = null; // null = add mode, else editing this slug
+let currentReviews = []; // reviews for the product currently being added/edited
 let currentOffers = [];
 let offersSha = null;
 let currentBanners = [];
@@ -329,8 +349,11 @@ let currentSite = {};
 let siteSha = null;
 let currentPages = {};
 let pagesSha = null;
+let currentDelivery = [];
+let deliverySha = null;
 
 function qs(sel){ return document.querySelector(sel); }
+function qsa(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
 function getToken(){ return localStorage.getItem(TOKEN_KEY) || ''; }
 
 function setStatus(el, kind, text){
@@ -385,12 +408,48 @@ function populateSelects(){
   iconSel.innerHTML = ICONS.map(function(i){ return '<option value="'+i+'">'+i+'</option>'; }).join('');
 }
 
+function renderReviewsEditor(){
+  const wrap = qs('#zl-reviews-editor');
+  wrap.innerHTML = currentReviews.map(function(r, i){
+    return '<fieldset class="admin-offer-block" data-review-row="'+i+'">'
+      + '<legend>Avis ' + (i+1) + ' <button type="button" class="btn btn-outline" data-review-remove="'+i+'" style="margin-inline-start:.5rem">Supprimer</button></legend>'
+      + '<div class="admin-form-grid">'
+      +   '<label>Nom du client<input type="text" class="rv-author" value="'+escAttr(r.author)+'"></label>'
+      +   '<label>Note <select class="rv-rating"><option value="5"'+(r.rating===5?' selected':'')+'>5</option><option value="4"'+(r.rating===4?' selected':'')+'>4</option><option value="3"'+(r.rating===3?' selected':'')+'>3</option><option value="2"'+(r.rating===2?' selected':'')+'>2</option><option value="1"'+(r.rating===1?' selected':'')+'>1</option></select></label>'
+      +   '<label>Date <span class="admin-note">— ex. "Décembre 2026"</span><input type="text" class="rv-date" value="'+escAttr(r.date)+'"></label>'
+      +   '<label class="full">Avis (français)<textarea class="rv-text_fr">'+escAttr(r.text_fr)+'</textarea></label>'
+      +   '<label class="full">Avis (arabe)<textarea class="rv-text_ar" dir="rtl">'+escAttr(r.text_ar)+'</textarea></label>'
+      + '</div>'
+      + '</fieldset>';
+  }).join('') || '<p class="admin-note">Aucun avis pour ce produit.</p>';
+  qsa('[data-review-remove]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      currentReviews.splice(Number(btn.getAttribute('data-review-remove')), 1);
+      renderReviewsEditor();
+    });
+  });
+}
+
+function collectReviewsEditor(){
+  return qsa('[data-review-row]').map(function(block){
+    return {
+      author: block.querySelector('.rv-author').value.trim(),
+      rating: Number(block.querySelector('.rv-rating').value),
+      date: block.querySelector('.rv-date').value.trim(),
+      text_fr: block.querySelector('.rv-text_fr').value.trim(),
+      text_ar: block.querySelector('.rv-text_ar').value.trim()
+    };
+  }).filter(function(r){ return r.author || r.text_fr; });
+}
+
 function resetForm(keepStatus){
   editingSlug = null;
   qs('#zl-admin-form-title').textContent = 'Ajouter un produit';
   qs('#zl-admin-form').reset();
   qs('#f-slug').disabled = false;
   qs('#zl-admin-cancel-edit').hidden = true;
+  currentReviews = [];
+  renderReviewsEditor();
   if(!keepStatus) clearStatus(qs('#zl-admin-form-status'));
 }
 
@@ -413,6 +472,8 @@ function fillFormFor(p){
   qs('#f-featured').checked = !!p.featured;
   qs('#f-is_new').checked = !!p.is_new;
   qs('#f-low_stock').checked = !!p.low_stock;
+  currentReviews = (p.reviews || []).slice();
+  renderReviewsEditor();
   qs('#f-material_fr').value = p.material_fr || '';
   qs('#f-material_ar').value = p.material_ar || '';
   qs('#f-dims').value = p.dims || '';
@@ -632,6 +693,56 @@ function collectPagesForm(){
   return result;
 }
 
+function renderDeliveryForm(){
+  const wrap = qs('#zl-delivery-form');
+  wrap.innerHTML = currentDelivery.map(function(z, i){
+    return '<fieldset class="admin-offer-block" data-delivery-row="'+i+'">'
+      + '<legend>Ville ' + (i+1) + ' <button type="button" class="btn btn-outline" data-delivery-remove="'+i+'" style="margin-inline-start:.5rem">Supprimer</button></legend>'
+      + '<div class="admin-form-grid">'
+      +   '<label>Ville (français)<input type="text" class="dz-city_fr" value="'+escAttr(z.city_fr)+'"></label>'
+      +   '<label>Ville (arabe)<input type="text" class="dz-city_ar" dir="rtl" value="'+escAttr(z.city_ar)+'"></label>'
+      +   '<label>Frais de livraison (DH) <span class="admin-note">— laisser vide si inconnu</span><input type="number" class="dz-fee" min="0" step="1" value="'+(z.fee!=null?z.fee:'')+'"></label>'
+      +   '<label>Délai (français) <span class="admin-note">— ex. "2 à 3 jours"</span><input type="text" class="dz-days_fr" value="'+escAttr(z.days_fr)+'"></label>'
+      +   '<label>Délai (arabe)<input type="text" class="dz-days_ar" dir="rtl" value="'+escAttr(z.days_ar)+'"></label>'
+      + '</div>'
+      + '</fieldset>';
+  }).join('') || '<p class="admin-note">Aucune ville ajoutée pour le moment.</p>';
+  wrap.hidden = false;
+  qs('#zl-delivery-status').classList.remove('is-visible');
+  qsa('[data-delivery-remove]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      currentDelivery.splice(Number(btn.getAttribute('data-delivery-remove')), 1);
+      renderDeliveryForm();
+    });
+  });
+}
+
+function collectDeliveryForm(){
+  return qsa('[data-delivery-row]').map(function(block){
+    return {
+      city_fr: block.querySelector('.dz-city_fr').value.trim(),
+      city_ar: block.querySelector('.dz-city_ar').value.trim(),
+      fee: block.querySelector('.dz-fee').value.trim() === '' ? null : Number(block.querySelector('.dz-fee').value),
+      days_fr: block.querySelector('.dz-days_fr').value.trim(),
+      days_ar: block.querySelector('.dz-days_ar').value.trim()
+    };
+  }).filter(function(z){ return z.city_fr; });
+}
+
+async function loadDelivery(){
+  const status = qs('#zl-delivery-status');
+  setStatus(status, 'pending', 'Chargement de la livraison depuis GitHub…');
+  try {
+    const data = await ghRequest('/repos/'+OWNER+'/'+REPO+'/contents/'+DELIVERY_PATH+'?ref='+BRANCH);
+    deliverySha = data.sha;
+    currentDelivery = JSON.parse(b64DecodeUtf8(data.content));
+  } catch(err){
+    if(err.status === 404){ currentDelivery = []; deliverySha = null; }
+    else { setStatus(status, 'err', 'Erreur : ' + err.message); return; }
+  }
+  renderDeliveryForm();
+}
+
 async function loadPages(){
   const status = qs('#zl-pages-status');
   setStatus(status, 'pending', 'Chargement du contenu des pages depuis GitHub…');
@@ -661,6 +772,7 @@ async function tryConnect(token){
     await loadBanners();
     await loadSite();
     await loadPages();
+    await loadDelivery();
   } catch(err){
     localStorage.removeItem(TOKEN_KEY);
     if(err.status === 401){
@@ -752,6 +864,8 @@ qs('#zl-admin-form').addEventListener('submit', async function(e){
   if(qs('#f-featured').checked) product.featured = true;
   if(qs('#f-is_new').checked) product.is_new = true;
   if(qs('#f-low_stock').checked) product.low_stock = true;
+  const reviews = collectReviewsEditor();
+  if(reviews.length) product.reviews = reviews;
   const oldPriceVal = qs('#f-old_price').value;
   if(oldPriceVal !== '') product.old_price = Number(oldPriceVal);
   const inStockVal = qs('#f-in_stock').value;
@@ -920,7 +1034,45 @@ qs('#zl-pages-save').addEventListener('click', async function(){
   }
 });
 
+qs('#zl-review-add').addEventListener('click', function(){
+  currentReviews.push({ author: '', rating: 5, date: '', text_fr: '', text_ar: '' });
+  renderReviewsEditor();
+});
+
+qs('#zl-delivery-add').addEventListener('click', function(){
+  currentDelivery.push({ city_fr: '', city_ar: '', fee: null, days_fr: '', days_ar: '' });
+  renderDeliveryForm();
+});
+
+qs('#zl-delivery-save').addEventListener('click', async function(){
+  const formStatus = qs('#zl-delivery-form-status');
+  const newDelivery = collectDeliveryForm();
+  setStatus(formStatus, 'pending', 'Enregistrement sur GitHub…');
+  try {
+    const content = b64EncodeUtf8(JSON.stringify(newDelivery, null, 2) + '\n');
+    const body = { message: 'Update delivery zones (via admin)', content: content, branch: BRANCH };
+    if(deliverySha) body.sha = deliverySha;
+    const result = await ghRequest('/repos/'+OWNER+'/'+REPO+'/contents/'+DELIVERY_PATH, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    deliverySha = result.content.sha;
+    currentDelivery = newDelivery;
+    renderDeliveryForm();
+    setStatus(formStatus, 'ok', 'Enregistré. Le site se redéploie automatiquement dans 1-2 minutes.');
+  } catch(err){
+    if(err.status === 409){
+      setStatus(formStatus, 'err', 'Le fichier a changé entretemps sur GitHub — rechargement, réessayez.');
+      try { await loadDelivery(); } catch(e2){}
+    } else {
+      setStatus(formStatus, 'err', 'Échec de l\'enregistrement : ' + err.message);
+    }
+  }
+});
+
 (function init(){
+  renderReviewsEditor();
   const token = getToken();
   if(token){
     qs('#zl-admin-token-input').value = token;

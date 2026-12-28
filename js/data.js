@@ -77,6 +77,13 @@ const ZELLORA_READY = fetch('data/products.json').then(function(r){ return r.jso
   return ZELLORA_PRODUCTS;
 });
 
+/* Delivery zones/fees by city — kk fills these in from admin; empty by default (no zones
+   invented). Each entry: {city_fr, city_ar, fee, days_fr, days_ar}. */
+let ZELLORA_DELIVERY = [];
+const ZELLORA_DELIVERY_READY = fetch('data/delivery.json').then(function(r){ return r.json(); }).then(function(list){
+  ZELLORA_DELIVERY = list;
+  return ZELLORA_DELIVERY;
+}).catch(function(){ return ZELLORA_DELIVERY; });
 
 function zGetProduct(slug){ return ZELLORA_PRODUCTS.find(p=>p.slug===slug); }
 function zProductsByRoom(room){ return ZELLORA_PRODUCTS.filter(p=>p.room===room); }
@@ -84,3 +91,10 @@ function zProductsByCollection(col){ return ZELLORA_PRODUCTS.filter(p=>p.collect
 function zFeatured(){ return ZELLORA_PRODUCTS.filter(p=>p.featured); }
 function zRoom(slug){ return ZELLORA_ROOMS.find(r=>r.slug===slug); }
 function zCollection(slug){ return ZELLORA_COLLECTIONS.find(c=>c.slug===slug); }
+/* Reviews are real customer feedback kk types in from admin — never generated. A product
+   with no reviews array (or an empty one) shows no rating at all, never a fake "no reviews yet". */
+function zReviewAvg(p){
+  if(!p.reviews || !p.reviews.length) return null;
+  const sum = p.reviews.reduce(function(a,r){ return a + (r.rating||0); }, 0);
+  return sum / p.reviews.length;
+}

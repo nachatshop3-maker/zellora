@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useJsonResource } from '../hooks/useJsonResource'
 import { Button, Card, Field, FilterPills, ImageField, PageHeader, Pill, StatPill, StatusMessage, inputClass } from '../components/ui'
 import { ROOMS, COLLECTIONS, ICONS } from '../lib/constants'
-import type { Product } from '../types'
+import type { Product, Review } from '../types'
 import { IconCheck, IconX } from '../lib/icons'
 
 const EMPTY: Product = {
@@ -71,6 +71,9 @@ export default function Products() {
     // The form has no UI for color/fabric variants — carry over whatever
     // the product already had so saving another field doesn't wipe them.
     if (editing?.variants) next.variants = editing.variants
+    const cleanReviews = (next.reviews || []).filter((r) => r.author.trim() || (r.text_fr || '').trim())
+    if (cleanReviews.length) next.reviews = cleanReviews
+    else delete next.reviews
 
     setSaving(true)
     try {
@@ -312,6 +315,106 @@ function ProductForm({
             <input type="checkbox" checked={!!p.low_stock} onChange={(e) => set('low_stock', e.target.checked)} />
             Stock limité <span className="text-walnut">— à cocher vous-même, rien n'est deviné</span>
           </label>
+
+          <div className="col-span-full">
+            <h3 className="mb-1 mt-2 font-medium text-espresso">Avis clients</h3>
+            <p className="mb-3 text-sm text-walnut">Avis réels que vous saisissez vous-même — rien n'est généré automatiquement.</p>
+            <div className="grid grid-cols-1 gap-3">
+              {(p.reviews || []).map((r, i) => (
+                <Card key={i} className="!p-4">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-sm font-medium text-espresso">Avis {i + 1}</span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        const next = (p.reviews || []).slice()
+                        next.splice(i, 1)
+                        set('reviews', next)
+                      }}
+                    >
+                      Supprimer
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Field label="Nom du client">
+                      <input
+                        className={inputClass}
+                        value={r.author}
+                        onChange={(e) => {
+                          const next = (p.reviews || []).slice()
+                          next[i] = { ...next[i], author: e.target.value }
+                          set('reviews', next)
+                        }}
+                      />
+                    </Field>
+                    <Field label="Note">
+                      <select
+                        className={inputClass}
+                        value={r.rating}
+                        onChange={(e) => {
+                          const next = (p.reviews || []).slice()
+                          next[i] = { ...next[i], rating: Number(e.target.value) }
+                          set('reviews', next)
+                        }}
+                      >
+                        {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}
+                      </select>
+                    </Field>
+                    <Field label="Date" hint='ex. "Décembre 2026"'>
+                      <input
+                        className={inputClass}
+                        value={r.date || ''}
+                        onChange={(e) => {
+                          const next = (p.reviews || []).slice()
+                          next[i] = { ...next[i], date: e.target.value }
+                          set('reviews', next)
+                        }}
+                      />
+                    </Field>
+                    <div className="sm:col-span-2">
+                      <Field label="Avis (français)">
+                        <textarea
+                          className={inputClass}
+                          value={r.text_fr || ''}
+                          onChange={(e) => {
+                            const next = (p.reviews || []).slice()
+                            next[i] = { ...next[i], text_fr: e.target.value }
+                            set('reviews', next)
+                          }}
+                        />
+                      </Field>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <Field label="Avis (arabe)">
+                        <textarea
+                          className={inputClass}
+                          dir="rtl"
+                          value={r.text_ar || ''}
+                          onChange={(e) => {
+                            const next = (p.reviews || []).slice()
+                            next[i] = { ...next[i], text_ar: e.target.value }
+                            set('reviews', next)
+                          }}
+                        />
+                      </Field>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-3"
+              onClick={() => {
+                const next: Review[] = (p.reviews || []).concat([{ author: '', rating: 5, date: '', text_fr: '', text_ar: '' }])
+                set('reviews', next)
+              }}
+            >
+              Ajouter un avis
+            </Button>
+          </div>
 
           <div className="col-span-full flex gap-2 pt-2">
             <Button type="submit" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer sur GitHub'}</Button>
