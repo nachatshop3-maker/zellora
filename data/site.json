@@ -7,5 +7,10 @@
   "announcement_enabled": false,
   "announcement_text": "",
   "delivery_text_fr": "",
-  "delivery_text_ar": ""
+  "delivery_text_ar": "",
+  "instagram": "",
+  "facebook": "",
+  "tiktok": "",
+  "youtube": "",
+  "map_query": ""
 }

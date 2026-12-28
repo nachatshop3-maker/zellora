@@ -76,6 +76,39 @@ export default function Settings() {
             </Field>
           </div>
         </Card>
+
+        <Card className="lg:col-span-2">
+          <h3 className="mb-3 font-medium text-espresso">Réseaux sociaux</h3>
+          <p className="mb-3 text-sm text-walnut">
+            Une icône n'apparaît sur le site que si son lien est rempli ici — laissez vide pour la garder masquée.
+          </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Instagram" hint="URL complète">
+              <input className={inputClass} value={s.instagram || ''} onChange={(e) => set('instagram', e.target.value)} />
+            </Field>
+            <Field label="Facebook" hint="URL complète">
+              <input className={inputClass} value={s.facebook || ''} onChange={(e) => set('facebook', e.target.value)} />
+            </Field>
+            <Field label="TikTok" hint="URL complète">
+              <input className={inputClass} value={s.tiktok || ''} onChange={(e) => set('tiktok', e.target.value)} />
+            </Field>
+            <Field label="YouTube" hint="URL complète">
+              <input className={inputClass} value={s.youtube || ''} onChange={(e) => set('youtube', e.target.value)} />
+            </Field>
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <h3 className="mb-3 font-medium text-espresso">Carte (page Contact)</h3>
+          <Field label="Adresse ou lien Google Maps" hint="optionnel — la carte n'apparaît que si ce champ est rempli">
+            <input
+              className={inputClass}
+              placeholder="ex. Zellora, Casablanca"
+              value={s.map_query || ''}
+              onChange={(e) => set('map_query', e.target.value)}
+            />
+          </Field>
+        </Card>
       </div>
 
       <div className="mt-4 flex items-center gap-3">

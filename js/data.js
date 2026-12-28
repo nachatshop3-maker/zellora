@@ -9,7 +9,12 @@ const ZELLORA_CONTACT = {
   whatsappDisplay: "+212 6 00 00 00 00",
   email: "contact@zellora.ma", // TODO kk: confirm real inbox
   address_fr: "Casablanca, Maroc",
-  address_ar: "الدار البيضاء، المغرب"
+  address_ar: "الدار البيضاء، المغرب",
+  instagram: "", // TODO kk: real Instagram URL — the icon only shows once this is set
+  facebook: "", // TODO kk: real Facebook URL — the icon only shows once this is set
+  tiktok: "", // TODO kk: real TikTok URL — the icon only shows once this is set
+  youtube: "", // TODO kk: real YouTube URL — the icon only shows once this is set
+  map_query: "" // TODO kk: real address/place name — the map only shows once this is set
 };
 /* Real values, once kk sets them in admin.html, are fetched from data/site.json and merged
    over the placeholders above — same pattern as ZELLORA_READY below for the catalogue. */
