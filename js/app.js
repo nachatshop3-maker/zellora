@@ -455,7 +455,7 @@ function initProductPage(){
   const p = zGetProduct(params.get('slug'));
   const root = qs('#zl-product-root');
   if(!root) return;
-  if(!p){ root.innerHTML = `<p class="i18n-fr">Produit introuvable.</p><p class="i18n-ar">المنتج غير موجود.</p><a class="btn btn-outline" href="index.html">Retour à l'accueil</a>`; return; }
+  if(!p){ root.innerHTML = `<p class="i18n-fr">Produit introuvable.</p><p class="i18n-ar">المنتج غير موجود.</p><a class="btn btn-outline" href="index.html"><span class="i18n-fr">Retour à l'accueil</span><span class="i18n-ar">العودة إلى الصفحة الرئيسية</span></a>`; return; }
   document.title = p.name_fr + ' — ZELLORA';
   const variantsHTML = p.variants ? `<div class="variant-row" id="zl-variants">${p.variants.map(function(v,i){
       return `<button class="variant-swatch" style="background:${v.hex}" aria-pressed="${i===0}" data-variant-label-fr="${v.label_fr}" data-variant-label-ar="${v.label_ar}" aria-label="${v.label_fr}"></button>`;
