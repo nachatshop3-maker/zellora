@@ -258,6 +258,13 @@ function ProductForm({
           <Field label="Référence (SKU)" hint="optionnel">
             <input className={inputClass} value={p.sku || ''} onChange={(e) => set('sku', e.target.value)} />
           </Field>
+          <Field label="Teinte de la vignette" hint="fond de l'icône quand il n'y a pas de photo">
+            <select className={inputClass} value={p.tone || 'a'} onChange={(e) => set('tone', e.target.value)}>
+              <option value="a">a (claire)</option>
+              <option value="b">b (moyenne)</option>
+              <option value="c">c (foncée)</option>
+            </select>
+          </Field>
           <Field label="Ancien prix" hint="optionnel — affiche une remise">
             <input className={inputClass} type="number" min={0} value={p.old_price ?? ''}
               onChange={(e) => set('old_price', e.target.value === '' ? undefined : Number(e.target.value))} />
