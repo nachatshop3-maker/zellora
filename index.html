@@ -584,6 +584,24 @@
     }
     .z-add:hover { background:var(--brown);color:white; }
 
+    /* SHOP THE LOOK */
+    .z-looks-grid { display:grid;grid-template-columns:repeat(2,1fr);gap:22px; }
+    .z-look-card { background:var(--ivory);padding:22px;display:flex;flex-direction:column;gap:14px; }
+    .z-look-card h3 { font-family:"Playfair Display",serif;font-size:17px;margin:0; }
+    .z-look-thumbs { display:grid;grid-template-columns:repeat(5,1fr);gap:8px; }
+    .z-look-thumb { aspect-ratio:1;background:#f2f0ec;overflow:hidden;position:relative; }
+    .z-look-thumb img { width:100%;height:100%;object-fit:contain;padding:8%; }
+    .z-look-thumb .z-look-price { position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.88);font-size:9px;text-align:center;padding:3px 2px; }
+    .z-look-foot { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px; }
+    .z-look-total { font-size:13px; }
+    .z-look-total b { font-size:15px;color:var(--brown); }
+    .z-look-add { height:38px;padding:0 16px;background:var(--brown);color:white;border:0;font-size:11px;text-transform:uppercase;letter-spacing:1px;white-space:nowrap; }
+    .z-look-add:hover { background:var(--black); }
+    @media(max-width:700px) {
+      .z-looks-grid { grid-template-columns:1fr; }
+      .z-look-thumbs { grid-template-columns:repeat(4,1fr); }
+    }
+
     /* WIDE EDITORIAL */
     .z-editorial {
       display:grid;
@@ -1019,6 +1037,17 @@
     </div>
   </section>
 
+  <section class="z-section">
+    <div class="z-container">
+      <div class="z-section-head">
+        <small>Shoppez l'ambiance</small>
+        <h2>Composez la pièce en un clic</h2>
+        <p>Des sélections déjà assorties, prêtes à ajouter au panier d'un coup.</p>
+      </div>
+      <div class="z-looks-grid" id="zLooksGrid"></div>
+    </div>
+  </section>
+
   <section class="z-section" style="background:var(--ivory)">
     <div class="z-container">
       <div class="z-section-head">
@@ -1317,6 +1346,49 @@ document.addEventListener('DOMContentLoaded', function(){
     grid.querySelectorAll('[data-add]').forEach(function(btn){
       btn.addEventListener('click', function(){ ZL_addToCart(btn.getAttribute('data-add')); });
     });
+
+    // "Shoppez l'ambiance" — real coordinated sets (every piece a photographed catalog
+    // product in that room), add-the-whole-look-at-once. No invented bundle/discount:
+    // the total is just the sum of each item's real price.
+    (function(){
+      const looksEl = document.getElementById('zLooksGrid');
+      if(!looksEl) return;
+      const looks = [
+        { room:'salon', title:'L\u2019ambiance salon' },
+        { room:'chambre', title:'L\u2019ambiance chambre' }
+      ].map(function(l){
+        return { room:l.room, title:l.title, items: zProductsByRoom(l.room).filter(function(p){ return p.image; }).slice(0,5) };
+      }).filter(function(l){ return l.items.length >= 3; });
+
+      looksEl.innerHTML = looks.map(function(l){
+        const total = l.items.reduce(function(sum, p){ return sum + p.price; }, 0);
+        return '<article class="z-look-card" data-look-room="'+l.room+'">'
+          + '<h3>'+l.title+'</h3>'
+          + '<div class="z-look-thumbs">'
+          + l.items.map(function(p){
+              return '<a class="z-look-thumb" href="produit.html?slug='+p.slug+'" title="'+p.name_fr+'">'
+                + '<img src="'+p.image+'" alt="'+p.name_fr+'" loading="lazy">'
+                + '<span class="z-look-price">'+ZL_formatPrice(p.price)+'</span>'
+                + '</a>';
+            }).join('')
+          + '</div>'
+          + '<div class="z-look-foot">'
+          + '<span class="z-look-total">'+l.items.length+' pi\u00e8ces \u00b7 <b>'+ZL_formatPrice(total)+'</b></span>'
+          + '<button class="z-look-add" type="button" data-look-add="'+l.room+'">Tout ajouter</button>'
+          + '</div></article>';
+      }).join('');
+
+      looksEl.querySelectorAll('[data-look-add]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          const room = btn.getAttribute('data-look-add');
+          const look = looks.find(function(l){ return l.room === room; });
+          if(!look) return;
+          look.items.forEach(function(p){ ZL_addToCart(p.slug, 1); });
+          btn.textContent = 'Ajout\u00e9 \u2713';
+          setTimeout(function(){ btn.textContent = 'Tout ajouter'; }, 1800);
+        });
+      });
+    })();
 
     // Optional homepage offers (hero banner, the 2 side tiles, the weekly-picks panel),
     // set in admin.html. A disabled or missing offer leaves the default content above
