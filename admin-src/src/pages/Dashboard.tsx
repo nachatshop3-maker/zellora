@@ -1,16 +1,20 @@
 import { useAuthStore } from '../store/authStore'
 import { useJsonResource } from '../hooks/useJsonResource'
 import { Card, PageHeader, Pill } from '../components/ui'
-import type { Product, OfferSlot, BannerSlot } from '../types'
+import type { Product, OfferSlot, BannerSlot, Order } from '../types'
 
 export default function Dashboard() {
   const { githubConnected } = useAuthStore()
   const products = useJsonResource<Product[]>('data/products.json', [])
   const offers = useJsonResource<OfferSlot[]>('data/offers.json', [])
   const banners = useJsonResource<BannerSlot[]>('data/category-banners.json', [])
+  const orders = useJsonResource<Order[]>('data/orders.json', [])
 
   const activeOffers = offers.status === 'ready' ? offers.data.filter((o) => o.enabled).length : null
   const activeBanners = banners.status === 'ready' ? banners.data.filter((b) => b.enabled).length : null
+  const totalOrders = orders.status === 'ready' ? orders.data.length : null
+  const newOrders = orders.status === 'ready' ? orders.data.filter((o) => o.status === 'nouveau').length : null
+  const outOfStock = products.status === 'ready' ? products.data.filter((p) => p.in_stock === false).length : null
 
   return (
     <div>
@@ -32,6 +36,19 @@ export default function Dashboard() {
           <div className="mt-1 text-3xl font-semibold text-espresso">
             {products.status === 'ready' ? products.data.length : '—'}
           </div>
+        </Card>
+
+        <Card>
+          <div className="text-sm text-walnut">Commandes reçues</div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-3xl font-semibold text-espresso">{totalOrders ?? '—'}</span>
+            {!!newOrders && <Pill tone="amber">{newOrders} nouvelle{newOrders > 1 ? 's' : ''}</Pill>}
+          </div>
+        </Card>
+
+        <Card>
+          <div className="text-sm text-walnut">Produits en rupture</div>
+          <div className="mt-1 text-3xl font-semibold text-espresso">{outOfStock ?? '—'}</div>
         </Card>
 
         <Card>
