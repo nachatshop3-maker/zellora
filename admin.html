@@ -184,6 +184,17 @@
       </section>
 
       <section class="admin-card">
+        <h2>Bannière catégories (page d'accueil)</h2>
+        <p class="admin-note">Les 4 cartes photo « Salon / Chambre / Salle à manger / Luminaires » juste sous la bannière principale. Une carte désactivée garde la photo, le titre et le lien par défaut du site tel quel.</p>
+        <p class="admin-status pending is-visible" id="zl-banners-status">Chargement…</p>
+        <div id="zl-banners-form" hidden></div>
+        <div class="admin-row" style="margin-block-start:.5rem">
+          <button type="button" class="btn btn-primary" id="zl-banners-save">Enregistrer la bannière sur GitHub</button>
+        </div>
+        <p class="admin-status" id="zl-banners-form-status"></p>
+      </section>
+
+      <section class="admin-card">
         <h2>Paramètres du site</h2>
         <p class="admin-note">WhatsApp, email et bandeau d'annonce en haut de l'accueil. Utilisés partout sur le site (panier, fiche produit, page contact).</p>
         <p class="admin-status pending is-visible" id="zl-site-status">Chargement…</p>
@@ -248,6 +259,7 @@ const REPO = 'zellora';
 const BRANCH = 'main';
 const DATA_PATH = 'data/products.json';
 const OFFERS_PATH = 'data/offers.json';
+const BANNERS_PATH = 'data/category-banners.json';
 const SITE_PATH = 'data/site.json';
 const PAGES_PATH = 'data/pages.json';
 const PAGE_KEYS = [
@@ -268,12 +280,20 @@ const OFFER_SLOTS = [
   { slot: 'hero-tile-b', label: 'Vignette 2 — par défaut « Décoration & Fusion » (bas droite)' },
   { slot: 'promo-panel', label: 'Panneau « Les idées de la semaine »' }
 ];
+const BANNER_SLOTS = [
+  { slot: 'salon', label: 'Salon (grande carte, 1ère ligne)' },
+  { slot: 'chambre', label: 'Chambre (petite carte, 1ère ligne)' },
+  { slot: 'salle-a-manger', label: 'Salle à manger (petite carte, 2e ligne)' },
+  { slot: 'luminaires', label: 'Luminaires (grande carte, 2e ligne)' }
+];
 
 let currentList = [];
 let currentSha = null;
 let editingSlug = null; // null = add mode, else editing this slug
 let currentOffers = [];
 let offersSha = null;
+let currentBanners = [];
+let bannersSha = null;
 let currentSite = {};
 let siteSha = null;
 let currentPages = {};
@@ -469,6 +489,49 @@ async function loadOffers(){
   renderOffersForm();
 }
 
+function renderBannersForm(){
+  const wrap = qs('#zl-banners-form');
+  wrap.innerHTML = BANNER_SLOTS.map(function(s){
+    const o = currentBanners.find(function(x){ return x.slot === s.slot; }) || {};
+    return '<fieldset class="admin-offer-block" data-banner-slot="'+s.slot+'">'
+      + '<legend>'+s.label+'</legend>'
+      + '<label><input type="checkbox" class="b-enabled" style="width:auto;display:inline-block;margin-inline-end:.4rem"'+(o.enabled?' checked':'')+'>Activer (remplace la photo/titre/lien par défaut de cette carte)</label>'
+      + '<div class="admin-form-grid">'
+      +   '<label>Titre (2 lignes) <span class="admin-note">— ex. « Un salon qui\\nvous ressemble »</span><textarea class="b-title">'+(o.title||'')+'</textarea></label>'
+      +   '<label>Lien <span class="admin-note">— ex. salon.html</span><input type="text" class="b-link" value="'+escAttr(o.link)+'"></label>'
+      +   '<label class="full">Image (URL) <span class="admin-note">— optionnel, remplace la photo par défaut</span><input type="text" class="b-image" value="'+escAttr(o.image)+'" placeholder="https://…"></label>'
+      + '</div>'
+      + '</fieldset>';
+  }).join('');
+  wrap.hidden = false;
+  qs('#zl-banners-status').classList.remove('is-visible');
+}
+
+function collectBannersForm(){
+  return BANNER_SLOTS.map(function(s){
+    const block = document.querySelector('.admin-offer-block[data-banner-slot="'+s.slot+'"]');
+    const o = { slot: s.slot, enabled: block.querySelector('.b-enabled').checked };
+    const title = block.querySelector('.b-title').value.trim(); if(title) o.title = title;
+    const image = block.querySelector('.b-image').value.trim(); if(image) o.image = image;
+    const link = block.querySelector('.b-link').value.trim(); if(link) o.link = link;
+    return o;
+  });
+}
+
+async function loadBanners(){
+  const status = qs('#zl-banners-status');
+  setStatus(status, 'pending', 'Chargement de la bannière depuis GitHub…');
+  try {
+    const data = await ghRequest('/repos/'+OWNER+'/'+REPO+'/contents/'+BANNERS_PATH+'?ref='+BRANCH);
+    bannersSha = data.sha;
+    currentBanners = JSON.parse(b64DecodeUtf8(data.content));
+  } catch(err){
+    if(err.status === 404){ currentBanners = []; bannersSha = null; }
+    else { setStatus(status, 'err', 'Erreur : ' + err.message); return; }
+  }
+  renderBannersForm();
+}
+
 function renderSiteForm(){
   qs('#s-whatsapp').value = currentSite.whatsapp || '';
   qs('#s-whatsappDisplay').value = currentSite.whatsappDisplay || '';
@@ -555,6 +618,7 @@ async function tryConnect(token){
     populateSelects();
     await loadProducts();
     await loadOffers();
+    await loadBanners();
     await loadSite();
     await loadPages();
   } catch(err){
@@ -713,6 +777,32 @@ qs('#zl-offers-save').addEventListener('click', async function(){
     if(err.status === 409){
       setStatus(formStatus, 'err', 'Le fichier a changé entretemps sur GitHub — rechargement, réessayez.');
       try { await loadOffers(); } catch(e2){}
+    } else {
+      setStatus(formStatus, 'err', 'Échec de l\'enregistrement : ' + err.message);
+    }
+  }
+});
+
+qs('#zl-banners-save').addEventListener('click', async function(){
+  const formStatus = qs('#zl-banners-form-status');
+  const newBanners = collectBannersForm();
+  setStatus(formStatus, 'pending', 'Enregistrement sur GitHub…');
+  try {
+    const content = b64EncodeUtf8(JSON.stringify(newBanners, null, 2) + '\n');
+    const body = { message: 'Update homepage category banner (via admin)', content: content, branch: BRANCH };
+    if(bannersSha) body.sha = bannersSha;
+    const result = await ghRequest('/repos/'+OWNER+'/'+REPO+'/contents/'+BANNERS_PATH, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    bannersSha = result.content.sha;
+    currentBanners = newBanners;
+    setStatus(formStatus, 'ok', 'Enregistré. Le site se redéploie automatiquement dans 1-2 minutes.');
+  } catch(err){
+    if(err.status === 409){
+      setStatus(formStatus, 'err', 'Le fichier a changé entretemps sur GitHub — rechargement, réessayez.');
+      try { await loadBanners(); } catch(e2){}
     } else {
       setStatus(formStatus, 'err', 'Échec de l\'enregistrement : ' + err.message);
     }
