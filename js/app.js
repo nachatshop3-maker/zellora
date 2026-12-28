@@ -269,7 +269,7 @@ function renderCartDrawer(){
       <div class="ph-shot tone-${p.tone||'a'}">${icon(p.icon)}</div>
       <div class="li-info">
         <span class="p-name"><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></span>
-        <span class="p-price">${formatPrice(p.price)}</span>
+        ${priceBlockHTML(p)}
         <div class="p-row">
           <div class="qty-stepper">
             <button data-dec="${p.slug}" aria-label="Moins">${icon('minus','icon-sm')}</button>
@@ -302,7 +302,7 @@ function renderWishlistDrawer(){
       <div class="ph-shot tone-${p.tone||'a'}">${icon(p.icon)}</div>
       <div class="li-info">
         <span class="p-name"><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></span>
-        <span class="p-price">${formatPrice(p.price)}</span>
+        ${priceBlockHTML(p)}
         <div class="p-row">
           <button class="btn btn-sm btn-outline" data-add-from-wish="${p.slug}"><span class="i18n-fr">Ajouter</span><span class="i18n-ar">إضافة</span></button>
           <button class="icon-btn" data-unwish="${p.slug}" aria-label="Retirer">${icon('trash','icon-sm')}</button>
@@ -862,7 +862,7 @@ function initCartPage(){
         <div class="li-info">
           <span class="p-name"><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></span>
           ${p.dims?`<span class="p-meta">${p.dims}</span>`:''}
-          <span class="p-price">${formatPrice(p.price)}</span>
+          ${priceBlockHTML(p)}
           <div class="p-row">
             <div class="qty-stepper">
               <button data-dec="${p.slug}" aria-label="Moins">${icon('minus','icon-sm')}</button><span>${l.qty}</span><button data-inc="${p.slug}" aria-label="Plus">${icon('plus','icon-sm')}</button>
