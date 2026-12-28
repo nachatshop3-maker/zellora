@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", serif;
+  --font-sans: "DM Sans", sans-serif;
+
+  --color-ivory: #f7f4ef;
+  --color-ivory-soft: #eee7dc;
+  --color-beige: #eae2d5;
+  --color-stone: #c7b8a2;
+  --color-walnut: #806044;
+  --color-espresso: #38251e;
+  --color-black: #171513;
+  --color-bronze: #ad8962;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-ivory);
+  color: var(--color-espresso);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+}

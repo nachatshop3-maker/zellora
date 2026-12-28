@@ -1,0 +1,89 @@
+import { useState } from 'react'
+import { useJsonResource } from '../hooks/useJsonResource'
+import { Button, Card, Field, PageHeader, StatusMessage, inputClass } from '../components/ui'
+import type { SiteSettings } from '../types'
+
+export default function Settings() {
+  const { data, status, save, saveMessage } = useJsonResource<SiteSettings>('data/site.json', {})
+  const [draft, setDraft] = useState<SiteSettings | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const s = draft ?? data
+  const set = <K extends keyof SiteSettings>(key: K, value: SiteSettings[K]) =>
+    setDraft({ ...(draft ?? data), [key]: value })
+
+  async function handleSave() {
+    setError(null)
+    setSaving(true)
+    try {
+      await save(s, 'Update site settings (via admin)')
+      setDraft(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Échec de l'enregistrement")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div>
+      <PageHeader title="Paramètres du site" subtitle="Coordonnées, annonce du bandeau et texte de livraison, utilisés sur tout le site." />
+      {status === 'loading' && <p className="text-sm text-walnut">Chargement…</p>}
+      {saveMessage && !draft && <StatusMessage kind="ok">{saveMessage}</StatusMessage>}
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card>
+          <h3 className="mb-3 font-medium text-espresso">Contact</h3>
+          <div className="grid grid-cols-1 gap-3">
+            <Field label="Numéro WhatsApp" hint="format international, ex. 212600000000">
+              <input className={inputClass} value={s.whatsapp || ''} onChange={(e) => set('whatsapp', e.target.value)} />
+            </Field>
+            <Field label="Numéro affiché" hint="optionnel, format lisible">
+              <input className={inputClass} value={s.whatsappDisplay || ''} onChange={(e) => set('whatsappDisplay', e.target.value)} />
+            </Field>
+            <Field label="E-mail">
+              <input className={inputClass} type="email" value={s.email || ''} onChange={(e) => set('email', e.target.value)} />
+            </Field>
+            <Field label="Adresse (français)">
+              <input className={inputClass} value={s.address_fr || ''} onChange={(e) => set('address_fr', e.target.value)} />
+            </Field>
+            <Field label="Adresse (arabe)">
+              <input className={inputClass} dir="rtl" value={s.address_ar || ''} onChange={(e) => set('address_ar', e.target.value)} />
+            </Field>
+          </div>
+        </Card>
+
+        <Card>
+          <h3 className="mb-3 font-medium text-espresso">Bandeau d'annonce</h3>
+          <label className="mb-3 flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={!!s.announcement_enabled} onChange={(e) => set('announcement_enabled', e.target.checked)} />
+            Afficher le bandeau en haut du site
+          </label>
+          <Field label="Texte du bandeau">
+            <input className={inputClass} value={s.announcement_text || ''} onChange={(e) => set('announcement_text', e.target.value)} />
+          </Field>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <h3 className="mb-3 font-medium text-espresso">Livraison</h3>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Texte de livraison (français)">
+              <textarea className={inputClass} value={s.delivery_text_fr || ''} onChange={(e) => set('delivery_text_fr', e.target.value)} />
+            </Field>
+            <Field label="Texte de livraison (arabe)">
+              <textarea className={inputClass} dir="rtl" value={s.delivery_text_ar || ''} onChange={(e) => set('delivery_text_ar', e.target.value)} />
+            </Field>
+          </div>
+        </Card>
+      </div>
+
+      <div className="mt-4 flex items-center gap-3">
+        <Button onClick={handleSave} disabled={saving || !draft}>
+          {saving ? 'Enregistrement…' : 'Enregistrer sur GitHub'}
+        </Button>
+        {error && <StatusMessage kind="err">{error}</StatusMessage>}
+      </div>
+    </div>
+  )
+}

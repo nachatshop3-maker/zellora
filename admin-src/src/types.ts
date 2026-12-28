@@ -1,0 +1,69 @@
+// Shared types, matching the real data/*.json files on the main site.
+
+export interface Product {
+  slug: string
+  room: string
+  collection: string
+  icon: string
+  tone: string
+  name_fr: string
+  name_ar: string
+  price: number
+  old_price?: number
+  in_stock?: boolean
+  image?: string
+  badge_fr?: string
+  sku?: string
+  featured?: boolean
+  is_new?: boolean
+  material_fr: string
+  material_ar: string
+  dims: string
+  care_fr: string
+  care_ar: string
+  origin_fr: string
+  origin_ar: string
+  desc_fr: string
+  desc_ar: string
+  variants?: { label_fr: string; label_ar: string; hex: string }[]
+}
+
+export interface OfferSlot {
+  slot: string
+  enabled: boolean
+  title?: string
+  text?: string
+  image?: string
+  link?: string
+  pct?: number
+  end_date?: string
+}
+
+export interface BannerSlot {
+  slot: string
+  enabled: boolean
+  title?: string
+  image?: string
+  link?: string
+}
+
+export interface SiteSettings {
+  whatsapp?: string
+  whatsappDisplay?: string
+  email?: string
+  address_fr?: string
+  address_ar?: string
+  announcement_enabled?: boolean
+  announcement_text?: string
+  delivery_text_fr?: string
+  delivery_text_ar?: string
+}
+
+export interface PageContentEntry {
+  h1_fr?: string
+  h1_ar?: string
+  text_fr?: string
+  text_ar?: string
+}
+
+export type PagesContent = Record<string, PageContentEntry>
