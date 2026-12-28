@@ -156,6 +156,7 @@
       font-size:10px;
     }
     .z-cart-count[hidden] { display:none; }
+    .z-search-toggle { display:none; }
 
     .z-nav {
       border-top:1px solid var(--border);
@@ -722,9 +723,24 @@
         display:flex;
         justify-content:space-between;
         gap:12px;
+        position:relative;
       }
       .z-logo { font-size:25px;letter-spacing:3px; }
       .z-search { display:none; }
+      .z-search.z-open {
+        display:flex;
+        position:absolute;
+        top:100%;
+        left:0;
+        right:0;
+        max-width:none;
+        margin:0;
+        background:white;
+        border-top:1px solid var(--border);
+        padding:10px 16px;
+        z-index:60;
+      }
+      .z-search-toggle { display:inline-flex; }
       .z-actions { gap:12px; }
       .z-action { font-size:0; }
       .z-action span { font-size:19px; }
@@ -802,6 +818,9 @@
     </form>
 
     <div class="z-actions">
+      <button class="z-action z-search-toggle" id="zSearchToggle" aria-label="Rechercher">
+        <span>⌕</span>Recherche
+      </button>
       <button class="z-action" aria-label="Compte" onclick="location.href='contact.html'">
         <span>♙</span>Compte
       </button>
@@ -1118,6 +1137,14 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // Header wishlist button opens the site's existing wishlist panel (no separate page exists).
   document.getElementById("zWishlistBtn").addEventListener("click", function(){ ZL_openDrawer('wishlist'); });
+
+  // Mobile search toggle — the full search bar is hidden on narrow screens, so give it a button to open it.
+  const zSearch = document.getElementById("zSearch");
+  const zSearchToggle = document.getElementById("zSearchToggle");
+  zSearchToggle.addEventListener("click", function(){
+    zSearch.classList.toggle("z-open");
+    if(zSearch.classList.contains("z-open")) setTimeout(function(){ document.getElementById("zSearchInput").focus(); }, 50);
+  });
 
   // Live product search (same catalog data as the rest of the site).
   const searchForm = document.getElementById("zSearch");
