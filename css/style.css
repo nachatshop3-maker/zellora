@@ -122,6 +122,12 @@ html[dir="rtl"] .logo-word{letter-spacing:0;text-transform:none;font-family:var(
 .lang-btn{font-family:var(--font-body);font-size:.85rem;font-weight:500;border:1px solid var(--line);border-radius:999px;padding:.35rem .9rem}
 .nav-toggle{display:inline-flex;width:2.4rem;height:2.4rem;align-items:center;justify-content:center}
 @media(min-width:960px){.nav-toggle{display:none}}
+@media(max-width:479px){
+  .site-header .container{gap:var(--space-2);padding-inline:var(--space-3)}
+  .header-actions{gap:.15rem}
+  .lang-btn{padding:.25rem .35rem;font-size:.68rem}
+  .header-actions .icon-btn{width:2.2rem;height:2.2rem}
+}
 .mobile-nav{display:none;flex-direction:column;gap:var(--space-2);padding:var(--space-4) var(--space-5) var(--space-6);border-bottom:1px solid var(--line);background:var(--ivory)}
 .mobile-nav.is-open{display:flex}
 .mobile-nav a{padding:.6rem 0;font-size:1.05rem;border-bottom:1px solid var(--line)}
