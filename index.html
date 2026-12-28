@@ -352,6 +352,7 @@
     .z-scroll-row { position:relative; }
     .z-scroll-track { display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px; }
     .z-scroll-track > .z-stock-card { flex:0 0 auto;width:min(250px,70vw);scroll-snap-align:start; }
+    .z-scroll-track > .z-product-card { flex:0 0 auto;width:min(240px,70vw);scroll-snap-align:start; }
     .z-scroll-progress { height:2px;background:var(--border);margin-top:22px;position:relative; }
     .z-scroll-bar { position:absolute;left:0;top:0;bottom:0;width:25%;background:var(--brown); }
     .z-scroll-arrow {
@@ -1056,9 +1057,14 @@
         <p>Une sélection de mobilier pour votre intérieur.</p>
       </div>
 
-      <div class="z-products" id="zFeaturedProducts">
-        <p style="text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1">Chargement du catalogue…</p>
+      <div class="z-scroll-row">
+        <button class="z-scroll-arrow prev" id="zFeaturedPrev" aria-label="Précédent" type="button">‹</button>
+        <div class="z-scroll-track" id="zFeaturedProducts">
+          <p style="text-align:center;color:var(--muted);font-size:13px">Chargement du catalogue…</p>
+        </div>
+        <button class="z-scroll-arrow next" id="zFeaturedNext" aria-label="Suivant" type="button">›</button>
       </div>
+      <div class="z-scroll-progress"><div class="z-scroll-bar" id="zFeaturedBar"></div></div>
     </div>
   </section>
 
@@ -1346,6 +1352,33 @@ document.addEventListener('DOMContentLoaded', function(){
     grid.querySelectorAll('[data-add]').forEach(function(btn){
       btn.addEventListener('click', function(){ ZL_addToCart(btn.getAttribute('data-add')); });
     });
+
+    // Left/right browsing for "Les pièces incontournables" — same scroll-row
+    // pattern as "Nos univers du moment" above (native swipe on mobile where
+    // the arrows are hidden, click-to-scroll arrows on desktop/tablet).
+    (function(){
+      const featPrev = document.getElementById('zFeaturedPrev'), featNext = document.getElementById('zFeaturedNext');
+      const featBar = document.getElementById('zFeaturedBar');
+      if(!featPrev || !featNext || !grid) return;
+      const featStep = function(){ const c = grid.querySelector('.z-product-card'); return c ? c.getBoundingClientRect().width + 20 : 260; };
+      function updateFeaturedArrows(){
+        const max = grid.scrollWidth - grid.clientWidth;
+        if(max <= 1){ featPrev.hidden = true; featNext.hidden = true; return; }
+        featPrev.hidden = false; featNext.hidden = false;
+        featPrev.disabled = grid.scrollLeft <= 1;
+        featNext.disabled = grid.scrollLeft >= max - 1;
+      }
+      featPrev.addEventListener('click', function(){ grid.scrollBy({left:-featStep(), behavior:'smooth'}); });
+      featNext.addEventListener('click', function(){ grid.scrollBy({left:featStep(), behavior:'smooth'}); });
+      grid.addEventListener('scroll', function(){
+        const max = grid.scrollWidth - grid.clientWidth;
+        const pct = max > 0 ? Math.min(100, (grid.scrollLeft / max) * 100) : 0;
+        if(featBar) featBar.style.width = Math.max(15, pct) + '%';
+        updateFeaturedArrows();
+      });
+      window.addEventListener('resize', updateFeaturedArrows);
+      updateFeaturedArrows();
+    })();
 
     // "Shoppez l'ambiance" — real coordinated sets (every piece a photographed catalog
     // product in that room), add-the-whole-look-at-once. No invented bundle/discount:
