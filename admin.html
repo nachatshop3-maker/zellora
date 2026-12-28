@@ -224,6 +224,21 @@
           <label class="full">Encadré livraison — arabe
             <input type="text" id="s-delivery_text_ar" dir="rtl">
           </label>
+          <label>Instagram <span class="admin-note">— URL complète, optionnel</span>
+            <input type="text" id="s-instagram" placeholder="https://instagram.com/zellora">
+          </label>
+          <label>Facebook <span class="admin-note">— URL complète, optionnel</span>
+            <input type="text" id="s-facebook" placeholder="https://facebook.com/zellora">
+          </label>
+          <label>TikTok <span class="admin-note">— URL complète, optionnel</span>
+            <input type="text" id="s-tiktok" placeholder="https://tiktok.com/@zellora">
+          </label>
+          <label>YouTube <span class="admin-note">— URL complète, optionnel</span>
+            <input type="text" id="s-youtube" placeholder="https://youtube.com/@zellora">
+          </label>
+          <label class="full">Carte Google Maps (page Contact) <span class="admin-note">— adresse/nom de lieu, ou un lien d'intégration Google Maps ; optionnel, la carte n'apparaît que si ce champ est rempli</span>
+            <input type="text" id="s-map_query" placeholder="ex. Zellora, Casablanca">
+          </label>
         </div>
         <div class="admin-row" style="margin-block-start:.5rem">
           <button type="button" class="btn btn-primary" id="zl-site-save">Enregistrer sur GitHub</button>
@@ -542,6 +557,11 @@ function renderSiteForm(){
   qs('#s-announcement_text').value = currentSite.announcement_text || '';
   qs('#s-delivery_text_fr').value = currentSite.delivery_text_fr || '';
   qs('#s-delivery_text_ar').value = currentSite.delivery_text_ar || '';
+  qs('#s-instagram').value = currentSite.instagram || '';
+  qs('#s-facebook').value = currentSite.facebook || '';
+  qs('#s-tiktok').value = currentSite.tiktok || '';
+  qs('#s-youtube').value = currentSite.youtube || '';
+  qs('#s-map_query').value = currentSite.map_query || '';
   qs('#zl-site-form').hidden = false;
   qs('#zl-site-status').classList.remove('is-visible');
 }
@@ -820,7 +840,12 @@ qs('#zl-site-save').addEventListener('click', async function(){
     announcement_enabled: qs('#s-announcement_enabled').checked,
     announcement_text: qs('#s-announcement_text').value.trim(),
     delivery_text_fr: qs('#s-delivery_text_fr').value.trim(),
-    delivery_text_ar: qs('#s-delivery_text_ar').value.trim()
+    delivery_text_ar: qs('#s-delivery_text_ar').value.trim(),
+    instagram: qs('#s-instagram').value.trim(),
+    facebook: qs('#s-facebook').value.trim(),
+    tiktok: qs('#s-tiktok').value.trim(),
+    youtube: qs('#s-youtube').value.trim(),
+    map_query: qs('#s-map_query').value.trim()
   };
   setStatus(formStatus, 'pending', 'Enregistrement sur GitHub…');
   try {

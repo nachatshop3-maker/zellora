@@ -26,6 +26,10 @@ const ICON_DEFS = `<svg aria-hidden="true" style="position:absolute;width:0;heig
 <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-13"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+<symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-facebook" viewBox="0 0 24 24"><path d="M14 21v-7.5h2.5l.5-3H14V8.3c0-.9.3-1.5 1.6-1.5H17V4.2A20 20 0 0 0 14.7 4C12.4 4 11 5.4 11 8v2.5H8.5v3H11V21"/></symbol>
+<symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14 3v10.6a3 3 0 1 1-2.6-3V8a5.6 5.6 0 0 0 2.6 10.6A5.6 5.6 0 0 0 19.6 13V9.3a7 7 0 0 0 3.4 1V7a4.5 4.5 0 0 1-4.5-4z"/></symbol>
+<symbol id="i-youtube" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M10.5 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></symbol>
 </defs></svg>`;
 
 function icon(name,cls){ return `<svg class="icon ${cls||''}"><use href="#i-${name}"></use></svg>`; }
@@ -590,6 +594,35 @@ function initContactInfo(){
   });
 }
 
+/* Social links: hidden by default in the markup (the real handles aren't
+   set yet) — each icon only appears once its own URL is set in admin. */
+function initSocialLinks(){
+  const links = qsa('[data-social]');
+  if(!links.length) return;
+  ZELLORA_SITE_READY.then(function(site){
+    links.forEach(function(a){
+      const url = site[a.getAttribute('data-social')];
+      if(url){ a.href = url; a.hidden = false; }
+    });
+  });
+}
+
+/* Contact-page Google Map: no real store address exists yet, so the embed
+   only appears once kk sets one in admin (either a full Maps embed URL, or
+   a plain address/place name/lat,lng — built into a keyless q=…&output=embed
+   embed URL in that case). */
+function initContactMap(){
+  const box = qs('[data-map-embed]');
+  if(!box) return;
+  ZELLORA_SITE_READY.then(function(site){
+    const q = (site.map_query || '').trim();
+    if(!q) return;
+    const src = q.includes('google.com/maps/embed') ? q : 'https://www.google.com/maps?q=' + encodeURIComponent(q) + '&output=embed';
+    box.innerHTML = `<iframe src="${src}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="border:0;width:100%;height:100%" allowfullscreen></iframe>`;
+    box.hidden = false;
+  });
+}
+
 /* ---------------- boot ----------------
    This file is loaded with <script defer>, which only takes effect on scripts
    with a src attribute — so it already runs after the document is fully
@@ -606,6 +639,8 @@ initHeader();
 initFAQ();
 initContactForm();
 initContactInfo();
+initSocialLinks();
+initContactMap();
 applyPageContent();
 window.ZL_renderGrid = renderGrid;
 window.ZL_initListingPage = initListingPage;

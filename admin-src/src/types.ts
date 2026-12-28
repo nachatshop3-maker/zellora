@@ -57,6 +57,11 @@ export interface SiteSettings {
   announcement_text?: string
   delivery_text_fr?: string
   delivery_text_ar?: string
+  instagram?: string
+  facebook?: string
+  tiktok?: string
+  youtube?: string
+  map_query?: string
 }
 
 export interface PageContentEntry {
