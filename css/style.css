@@ -273,12 +273,19 @@ html[dir="rtl"] .product-card .p-name{font-family:var(--font-arabic);font-weight
 /* ---------- footer ---------- */
 .site-footer{background:var(--espresso);color:var(--ivory);padding-block:var(--space-8) var(--space-6)}
 .footer-grid{display:grid;gap:var(--space-6);grid-template-columns:1fr}
-@media(min-width:780px){.footer-grid{grid-template-columns:1.4fr 1fr 1fr 1fr}}
-.footer-grid h4{color:var(--bronze);font-family:var(--font-body);text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:500}
+@media(min-width:780px){.footer-grid{grid-template-columns:1.2fr 1fr 1fr}}
+.footer-grid h4{color:var(--bronze);font-family:var(--font-body);text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:500;margin-bottom:var(--space-3)}
 .footer-grid a,.footer-grid p{color:var(--ivory);opacity:.78;font-size:.92rem}
 .footer-links{display:grid;gap:.6rem}
+@media(min-width:780px){.footer-links{grid-template-columns:1fr 1fr}}
 .footer-links a:hover{opacity:1;text-decoration:underline}
-.footer-bottom{border-top:1px solid rgba(238,231,220,.15);margin-top:var(--space-7);padding-top:var(--space-5);display:flex;flex-wrap:wrap;gap:var(--space-3);justify-content:space-between;font-size:.78rem;opacity:.6}
+.footer-contact{margin-top:var(--space-4);display:grid;gap:.5rem}
+.footer-contact-line{display:flex;align-items:center;gap:.5rem}
+.footer-contact-line .icon{flex-shrink:0;opacity:.85}
+.footer-map{margin-top:var(--space-1);height:190px;border-radius:var(--radius-s,8px);overflow:hidden;background:rgba(238,231,220,.08)}
+.footer-bottom{border-top:1px solid rgba(238,231,220,.15);margin-top:var(--space-7);padding-top:var(--space-5);display:flex;flex-wrap:wrap;gap:var(--space-3);justify-content:space-between;align-items:center;font-size:.78rem;opacity:.6}
+.footer-bottom-links{display:flex;flex-wrap:wrap;gap:var(--space-4)}
+.footer-bottom-links a{color:inherit}
 .social-row{display:flex;gap:var(--space-3);margin-top:var(--space-3)}
 .social-row a{width:2.2rem;height:2.2rem;border:1px solid rgba(238,231,220,.3);border-radius:50%;display:flex;align-items:center;justify-content:center}
 

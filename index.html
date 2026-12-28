@@ -680,7 +680,7 @@
     }
     .z-footer-grid {
       display:grid;
-      grid-template-columns:1.5fr 1fr 1fr 1fr;
+      grid-template-columns:1.3fr 1fr 1fr;
       gap:40px;
       padding-bottom:45px;
     }
@@ -699,14 +699,23 @@
       margin:13px 0;
     }
     .z-footer a:hover { color:white; }
+    .z-footer-contact { margin-top:4px; }
+    .z-footer-contact p { margin:10px 0 0;font-size:12px;color:#aaa29a; }
+    .z-footer-contact a { display:flex;margin:10px 0 0;font-size:12px; }
+    .z-footer-map { height:170px;border-radius:4px;overflow:hidden;background:#232120; }
     .z-footer-bottom {
       border-top:1px solid #403b37;
       padding-top:22px;
       display:flex;
+      flex-wrap:wrap;
+      gap:14px;
       justify-content:space-between;
+      align-items:center;
       color:#aaa29a;
       font-size:10px;
     }
+    .z-footer-bottom a { display:inline;margin:0;font-size:10px; }
+    .z-footer-bottom a:hover { color:white; }
     .z-mobile-nav { display:none; }
 
     @media(max-width:1000px) {
@@ -1089,6 +1098,14 @@
       <div>
         <a href="index.html" class="z-logo">ZELLORA</a>
         <p>L'univers du mobilier et de la décoration. Une vision contemporaine de l'art de vivre.</p>
+        <div class="z-footer-contact">
+          <p data-contact-address-fr style="margin:10px 0 0">Casablanca, Maroc</p>
+          <a href="#" data-contact-wa style="display:flex;align-items:center;gap:8px;color:#aaa29a">
+            <svg style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5"><use href="#i-whatsapp"></use></svg>
+            <span data-contact-wa-label>+212 6 00 00 00 00</span>
+          </a>
+          <a href="#" data-contact-email style="color:#aaa29a">contact@zellora.ma</a>
+        </div>
         <div style="margin-top:14px;display:flex;gap:14px;color:#aaa29a">
           <a href="#" data-social="instagram" target="_blank" rel="noopener" aria-label="Instagram" hidden style="color:inherit"><svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><use href="#i-instagram"></use></svg></a>
           <a href="#" data-social="facebook" target="_blank" rel="noopener" aria-label="Facebook" hidden style="color:inherit"><svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><use href="#i-facebook"></use></svg></a>
@@ -1097,30 +1114,28 @@
         </div>
       </div>
       <div>
-        <h4>Découvrir</h4>
+        <h4>Nous trouver</h4>
+        <div class="z-footer-map" data-map-embed hidden></div>
+      </div>
+      <div>
+        <h4>Collections &amp; catégories</h4>
         <a href="salon.html">Salon &amp; séjour</a>
         <a href="salle-a-manger.html">Salle à manger</a>
         <a href="chambre.html">Chambre</a>
         <a href="decoration.html">Décoration</a>
-      </div>
-      <div>
-        <h4>Informations</h4>
-        <a href="a-propos.html">À propos</a>
-        <a href="contact.html">Contact</a>
-        <a href="contact.html">Livraison</a>
-        <a href="faq.html">Conditions générales</a>
-      </div>
-      <div>
-        <h4>Service client</h4>
-        <a href="faq.html">FAQ</a>
-        <a href="contact.html">Retours</a>
-        <a href="contact.html">Confidentialité</a>
-        <a href="contact.html">Nous contacter</a>
+        <a href="collection-moderne.html">Moderne</a>
+        <a href="collection-traditionnel.html">Traditionnel</a>
+        <a href="collection-fusion.html">Décoration &amp; Fusion</a>
       </div>
     </div>
     <div class="z-footer-bottom">
       <span>© <span id="zYear"></span> ZELLORA. Tous droits réservés.</span>
-      <span>Mobilier · Décoration · Art de vivre</span>
+      <div style="display:flex;gap:18px">
+        <a href="a-propos.html" style="margin:0">À propos</a>
+        <a href="faq.html" style="margin:0">FAQ</a>
+        <a href="contact.html" style="margin:0">Contact</a>
+        <a href="panier.html" style="margin:0">Panier</a>
+      </div>
     </div>
   </div>
 </footer>
