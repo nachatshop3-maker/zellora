@@ -548,7 +548,10 @@ function initFAQ(){
   qsa('.faq-item').forEach(function(item){
     const q = qs('.faq-q', item);
     if(!q) return;
-    q.addEventListener('click', function(){ item.classList.toggle('is-open'); });
+    q.addEventListener('click', function(){
+      const open = item.classList.toggle('is-open');
+      q.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
   });
 }
 
