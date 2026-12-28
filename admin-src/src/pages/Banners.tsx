@@ -52,7 +52,7 @@ export default function Banners() {
                 Activer (remplace la photo/titre/lien par défaut de cette carte)
               </label>
               <div className="grid grid-cols-1 gap-3">
-                <Field label="Titre (2 lignes)" hint={'ex. « Un salon qui\\nvous ressemble »'}>
+                <Field label="Titre (2 lignes)" hint="ex. « Un salon qui vous ressemble »">
                   <textarea className={inputClass} value={b.title || ''} onChange={(e) => updateSlot(slot, { title: e.target.value })} />
                 </Field>
                 <Field label="Lien" hint="ex. salon.html">
