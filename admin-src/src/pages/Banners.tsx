@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useJsonResource } from '../hooks/useJsonResource'
-import { Button, Card, Field, PageHeader, StatusMessage, inputClass } from '../components/ui'
+import { Button, Card, Field, ImageField, PageHeader, StatusMessage, inputClass } from '../components/ui'
 import { BANNER_SLOTS } from '../lib/constants'
 import type { BannerSlot } from '../types'
 
@@ -58,9 +58,12 @@ export default function Banners() {
                 <Field label="Lien" hint="ex. salon.html">
                   <input className={inputClass} value={b.link || ''} onChange={(e) => updateSlot(slot, { link: e.target.value })} />
                 </Field>
-                <Field label="Image (URL)" hint="optionnel, remplace la photo par défaut">
-                  <input className={inputClass} value={b.image || ''} onChange={(e) => updateSlot(slot, { image: e.target.value })} />
-                </Field>
+                <ImageField
+                  label="Image"
+                  hint="optionnel, remplace la photo par défaut"
+                  value={b.image || ''}
+                  onChange={(path) => updateSlot(slot, { image: path })}
+                />
               </div>
             </Card>
           )
