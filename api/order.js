@@ -3,12 +3,15 @@
 // feature on this site already uses. The write-access GitHub token lives only
 // in this server-side environment variable (GITHUB_TOKEN) — it is never sent
 // to or readable by the browser, unlike the admin's own token which the
-// (forced redeploy so a newly-added GITHUB_TOKEN env var actually takes effect, round 4)
 // shopkeeper pastes in themselves.
 //
 // Requires a Vercel project environment variable:
 //   GITHUB_TOKEN = a fine-grained GitHub token scoped to this repo only,
 //   with Contents: Read and write.
+//
+// Optional (enables the Google Sheet mirror below):
+//   SHEETS_WEBHOOK_URL = the Apps Script /exec web app URL
+//   SHEETS_API_KEY     = the shared secret the script checks
 
 const OWNER = 'nachatshop3-maker';
 const REPO = 'zellora';
@@ -38,7 +41,6 @@ function isNonEmptyString(v) {
   return typeof v === 'string' && v.trim().length > 0;
 }
 
-// (forced redeploy round 9, after kk added the API_KEY script property properly)
 // Best-effort mirror of the order into a Google Sheet (set up separately by
 // the shopkeeper, see /mnt/project-files/zellora-orders-sheet/Code.gs — not
 // part of this repo since it has no secrets of its own to protect, just a
