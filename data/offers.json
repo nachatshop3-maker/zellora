@@ -1,12 +1,64 @@
 [
-  { "slot": "hero-main-1", "enabled": false },
-  { "slot": "hero-main-2", "enabled": false },
-  { "slot": "hero-main-3", "enabled": false },
-  { "slot": "hero-tile-a", "enabled": false },
-  { "slot": "hero-tile-b", "enabled": false },
-  { "slot": "promo-panel", "enabled": false },
-  { "slot": "offer-card-1", "enabled": true, "title": "Canapé modulable Nour", "text": "12 900 DH — Salon", "link": "produit.html?slug=canape-nour", "image": "assets/products/canape-nour.png" },
-  { "slot": "offer-card-2", "enabled": true, "title": "Table à manger Oudaya", "text": "7 200 DH — Salle à manger", "link": "produit.html?slug=table-manger-oudaya", "image": "assets/products/table-manger-oudaya.png" },
-  { "slot": "offer-card-3", "enabled": true, "title": "Lit Marrakech", "text": "6 400 DH — Chambre", "link": "produit.html?slug=lit-marrakech", "image": "assets/products/lit-marrakech.png" },
-  { "slot": "offer-card-4", "enabled": true, "title": "Lampe à poser Ambre", "text": "980 DH — Luminaires", "link": "produit.html?slug=lampe-poser-ambre", "image": "assets/products/lampe-poser-ambre.png" }
+  {
+    "slot": "hero-main-1",
+    "enabled": true,
+    "image": "assets/uploads/1798556374433-photo-6033001597480583634-y.jpg",
+    "title": "okok",
+    "end_date": "ok",
+    "pct": 30,
+    "link": "https://zellora-n2vb.vercel.app/produit.html?slug=canape-safran",
+    "text": "okk"
+  },
+  {
+    "slot": "hero-main-2",
+    "enabled": false
+  },
+  {
+    "slot": "hero-main-3",
+    "enabled": false
+  },
+  {
+    "slot": "hero-tile-a",
+    "enabled": false
+  },
+  {
+    "slot": "hero-tile-b",
+    "enabled": false
+  },
+  {
+    "slot": "promo-panel",
+    "enabled": false
+  },
+  {
+    "slot": "offer-card-1",
+    "enabled": true,
+    "title": "Canapé modulable Nour",
+    "text": "12 900 DH — Salon",
+    "link": "produit.html?slug=canape-nour",
+    "image": "assets/products/canape-nour.png"
+  },
+  {
+    "slot": "offer-card-2",
+    "enabled": true,
+    "title": "Table à manger Oudaya",
+    "text": "7 200 DH — Salle à manger",
+    "link": "produit.html?slug=table-manger-oudaya",
+    "image": "assets/products/table-manger-oudaya.png"
+  },
+  {
+    "slot": "offer-card-3",
+    "enabled": true,
+    "title": "Lit Marrakech",
+    "text": "6 400 DH — Chambre",
+    "link": "produit.html?slug=lit-marrakech",
+    "image": "assets/products/lit-marrakech.png"
+  },
+  {
+    "slot": "offer-card-4",
+    "enabled": true,
+    "title": "Lampe à poser Ambre",
+    "text": "980 DH — Luminaires",
+    "link": "produit.html?slug=lampe-poser-ambre",
+    "image": "assets/products/lampe-poser-ambre.png"
+  }
 ]
