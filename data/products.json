@@ -18,7 +18,8 @@
     "origin_fr": "Maroc — atelier partenaire (à confirmer)",
     "origin_ar": "المغرب — ورشة شريكة (قيد التأكيد)",
     "desc_fr": "Un canapé bas et profond, pensé pour les après-midis qui s'étirent et les invités de dernière minute.",
-    "desc_ar": "أريكة منخفضة وعميقة، صُممت لأمسيات تطول ولضيوف يصلون في آخر لحظة."
+    "desc_ar": "أريكة منخفضة وعميقة، صُممت لأمسيات تطول ولضيوف يصلون في آخر لحظة.",
+    "old_price": 100
   },
   {
     "slug": "canape-safran",
