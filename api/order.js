@@ -38,6 +38,28 @@ function isNonEmptyString(v) {
   return typeof v === 'string' && v.trim().length > 0;
 }
 
+// Best-effort mirror of the order into a Google Sheet (set up separately by
+// the shopkeeper, see /mnt/project-files/zellora-orders-sheet/Code.gs — not
+// part of this repo since it has no secrets of its own to protect, just a
+// convenience view). Never blocks or fails the order if this is unset,
+// slow, or down: orders.json via the GitHub API remains the source of truth.
+async function mirrorToSheet(order) {
+  if (!process.env.SHEETS_WEBHOOK_URL || !process.env.SHEETS_API_KEY) return;
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    await fetch(process.env.SHEETS_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...order, apiKey: process.env.SHEETS_API_KEY }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+  } catch (err) {
+    console.error('Sheets mirror failed (order still saved to GitHub):', err.message);
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -105,6 +127,7 @@ module.exports = async function handler(req, res) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(putBody),
     });
+    await mirrorToSheet(order);
     return res.status(200).json({ ok: true, order_id: order.id });
   } catch (err) {
     if (err.status === 409) {
@@ -119,6 +142,7 @@ module.exports = async function handler(req, res) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: 'New order: ' + order.name + ' (' + order.id + ')', content, branch: BRANCH, sha: file.sha }),
         });
+        await mirrorToSheet(order);
         return res.status(200).json({ ok: true, order_id: order.id });
       } catch (err2) {
         return res.status(500).json({ error: "Échec de l'enregistrement, réessayez." });
