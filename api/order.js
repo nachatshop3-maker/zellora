@@ -72,10 +72,14 @@ async function mirrorToSheet(order) {
     if (!resp.ok) {
       return 'error: HTTP ' + resp.status + (text ? ' - ' + text.slice(0, 200) : '');
     }
-    if (parsed && parsed.success === false) {
-      return 'error: ' + (parsed.message || 'Apps Script reported failure');
+    if (parsed && parsed.success === true) {
+      return 'ok';
     }
-    return 'ok';
+    // Anything other than an explicit {success:true} counts as a failure —
+    // covers {success:false, message}, a non-JSON body (e.g. Google's HTML
+    // sign-in/error page for a misconfigured deployment), or a JSON body
+    // with no success field at all.
+    return 'error: ' + (parsed && parsed.message ? parsed.message : 'Unexpected response: ' + text.slice(0, 200));
   } catch (err) {
     console.error('Sheets mirror failed (order still saved to GitHub):', err.message);
     return 'error: ' + err.message;
