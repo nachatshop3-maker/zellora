@@ -44,20 +44,41 @@ function isNonEmptyString(v) {
 // part of this repo since it has no secrets of its own to protect, just a
 // convenience view). Never blocks or fails the order if this is unset,
 // slow, or down: orders.json via the GitHub API remains the source of truth.
+// Returns a short status string (never the webhook URL or API key) so the
+// caller can surface, in the API response, whether the mirror is configured
+// and whether Apps Script accepted the row — useful for diagnosing the
+// setup from outside without needing server log access.
 async function mirrorToSheet(order) {
-  if (!process.env.SHEETS_WEBHOOK_URL || !process.env.SHEETS_API_KEY) return;
+  if (!process.env.SHEETS_WEBHOOK_URL || !process.env.SHEETS_API_KEY) {
+    return 'skipped: no env';
+  }
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
-    await fetch(process.env.SHEETS_WEBHOOK_URL, {
+    const resp = await fetch(process.env.SHEETS_WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...order, apiKey: process.env.SHEETS_API_KEY }),
       signal: controller.signal,
     });
     clearTimeout(timeout);
+    const text = await resp.text().catch(() => '');
+    let parsed = null;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      // not JSON, fall through
+    }
+    if (!resp.ok) {
+      return 'error: HTTP ' + resp.status + (text ? ' - ' + text.slice(0, 200) : '');
+    }
+    if (parsed && parsed.success === false) {
+      return 'error: ' + (parsed.message || 'Apps Script reported failure');
+    }
+    return 'ok';
   } catch (err) {
     console.error('Sheets mirror failed (order still saved to GitHub):', err.message);
+    return 'error: ' + err.message;
   }
 }
 
@@ -128,8 +149,8 @@ module.exports = async function handler(req, res) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(putBody),
     });
-    await mirrorToSheet(order);
-    return res.status(200).json({ ok: true, order_id: order.id });
+    const sheets = await mirrorToSheet(order);
+    return res.status(200).json({ ok: true, order_id: order.id, sheets });
   } catch (err) {
     if (err.status === 409) {
       // Someone else's order committed at the exact same moment — retry once.
@@ -143,8 +164,8 @@ module.exports = async function handler(req, res) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: 'New order: ' + order.name + ' (' + order.id + ')', content, branch: BRANCH, sha: file.sha }),
         });
-        await mirrorToSheet(order);
-        return res.status(200).json({ ok: true, order_id: order.id });
+        const sheets = await mirrorToSheet(order);
+        return res.status(200).json({ ok: true, order_id: order.id, sheets });
       } catch (err2) {
         return res.status(500).json({ error: "Échec de l'enregistrement, réessayez." });
       }
