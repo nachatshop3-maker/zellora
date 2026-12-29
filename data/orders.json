@@ -19,5 +19,26 @@
     "subtotal": 12900,
     "delivery_fee": null,
     "total": 12900
+  },
+  {
+    "id": "cmd-my8t7ig1-kwnxh",
+    "created_at": "2026-12-29T14:36:38.305Z",
+    "status": "nouveau",
+    "name": "TEST - Client Démo 2",
+    "phone": "0600000001",
+    "city": "Rabat",
+    "address": "TEST - adresse fictive",
+    "items": [
+      {
+        "slug": "lit-marrakech",
+        "name_fr": "Lit Marrakech",
+        "dims": "L160 x P200 x H110 cm (140/160/180 disponibles)",
+        "qty": 1,
+        "price": 6400
+      }
+    ],
+    "subtotal": 6400,
+    "delivery_fee": null,
+    "total": 6400
   }
 ]
