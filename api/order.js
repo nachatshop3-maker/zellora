@@ -38,7 +38,7 @@ function isNonEmptyString(v) {
   return typeof v === 'string' && v.trim().length > 0;
 }
 
-// (forced redeploy round 8, after kk set a matching test key on both sides)
+// (forced redeploy round 9, after kk added the API_KEY script property properly)
 // Best-effort mirror of the order into a Google Sheet (set up separately by
 // the shopkeeper, see /mnt/project-files/zellora-orders-sheet/Code.gs — not
 // part of this repo since it has no secrets of its own to protect, just a
