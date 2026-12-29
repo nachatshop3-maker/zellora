@@ -3,6 +3,7 @@
 // feature on this site already uses. The write-access GitHub token lives only
 // in this server-side environment variable (GITHUB_TOKEN) — it is never sent
 // to or readable by the browser, unlike the admin's own token which the
+// (forced redeploy so a newly-added GITHUB_TOKEN env var actually takes effect)
 // shopkeeper pastes in themselves.
 //
 // Requires a Vercel project environment variable:
