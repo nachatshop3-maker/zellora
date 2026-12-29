@@ -4,7 +4,7 @@ import { Button, Card, Field, PageHeader, StatusMessage, inputClass } from '../c
 import type { SiteSettings } from '../types'
 
 export default function Settings() {
-  const { data, status, save, saveMessage } = useJsonResource<SiteSettings>('data/site.json', {})
+  const { data, status, save, saveMessage, error: loadError } = useJsonResource<SiteSettings>('data/site.json', {})
   const [draft, setDraft] = useState<SiteSettings | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -30,6 +30,11 @@ export default function Settings() {
     <div>
       <PageHeader title="Paramètres du site" subtitle="Coordonnées, annonce du bandeau et texte de livraison, utilisés sur tout le site." />
       {status === 'loading' && <p className="text-sm text-walnut">Chargement…</p>}
+      {status === 'error' && (
+        <StatusMessage kind="err">
+          Impossible de charger les données : {loadError}. Vérifiez votre jeton GitHub (accès « Contents: Read and write »), puis rechargez la page.
+        </StatusMessage>
+      )}
       {saveMessage && !draft && <StatusMessage kind="ok">{saveMessage}</StatusMessage>}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
