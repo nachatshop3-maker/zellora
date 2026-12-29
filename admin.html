@@ -254,6 +254,34 @@
           <label class="full">Encadré livraison — arabe
             <input type="text" id="s-delivery_text_ar" dir="rtl">
           </label>
+          <label>Délai de livraison — minimum (jours) <span class="admin-note">— optionnel, avec le max affiche une estimation sur la fiche produit</span>
+            <input type="number" min="0" id="s-delivery_days_min">
+          </label>
+          <label>Délai de livraison — maximum (jours)
+            <input type="number" min="0" id="s-delivery_days_max">
+          </label>
+          <label><input type="checkbox" id="s-click_collect_enabled" style="width:auto;display:inline-block;margin-inline-end:.4rem">Proposer le retrait en magasin (click &amp; collect)</label>
+          <label class="full">Texte click &amp; collect — français
+            <input type="text" id="s-click_collect_text_fr" placeholder="ex. Retrait gratuit à notre showroom de Casablanca">
+          </label>
+          <label class="full">Texte click &amp; collect — arabe
+            <input type="text" id="s-click_collect_text_ar" dir="rtl">
+          </label>
+          <label><input type="checkbox" id="s-warranty_enabled" style="width:auto;display:inline-block;margin-inline-end:.4rem">Afficher un badge garantie / SAV <span class="admin-note">— désactivé par défaut, à remplir avec un texte réel</span></label>
+          <label class="full">Texte garantie / SAV — français
+            <input type="text" id="s-warranty_text_fr" placeholder="ex. Garantie 2 ans, SAV à Casablanca">
+          </label>
+          <label class="full">Texte garantie / SAV — arabe
+            <input type="text" id="s-warranty_text_ar" dir="rtl">
+          </label>
+          <label><input type="checkbox" id="s-assembly_enabled" style="width:auto;display:inline-block;margin-inline-end:.4rem">Afficher un badge montage / assemblage</label>
+          <label class="full">Texte montage — français
+            <input type="text" id="s-assembly_text_fr" placeholder="ex. Montage inclus par notre équipe">
+          </label>
+          <label class="full">Texte montage — arabe
+            <input type="text" id="s-assembly_text_ar" dir="rtl">
+          </label>
+          <p class="admin-note full">Le bandeau de réassurance (6 services, en bas de fiche produit) se configure dans admin-react, plus adapté à ce type de liste — ce formulaire garde les autres réglages en phase.</p>
           <label>Instagram <span class="admin-note">— URL complète, optionnel</span>
             <input type="text" id="s-instagram" placeholder="https://instagram.com/zellora">
           </label>
@@ -650,6 +678,17 @@ function renderSiteForm(){
   qs('#s-announcement_text').value = currentSite.announcement_text || '';
   qs('#s-delivery_text_fr').value = currentSite.delivery_text_fr || '';
   qs('#s-delivery_text_ar').value = currentSite.delivery_text_ar || '';
+  qs('#s-delivery_days_min').value = currentSite.delivery_days_min ?? '';
+  qs('#s-delivery_days_max').value = currentSite.delivery_days_max ?? '';
+  qs('#s-click_collect_enabled').checked = !!currentSite.click_collect_enabled;
+  qs('#s-click_collect_text_fr').value = currentSite.click_collect_text_fr || '';
+  qs('#s-click_collect_text_ar').value = currentSite.click_collect_text_ar || '';
+  qs('#s-warranty_enabled').checked = !!currentSite.warranty_enabled;
+  qs('#s-warranty_text_fr').value = currentSite.warranty_text_fr || '';
+  qs('#s-warranty_text_ar').value = currentSite.warranty_text_ar || '';
+  qs('#s-assembly_enabled').checked = !!currentSite.assembly_enabled;
+  qs('#s-assembly_text_fr').value = currentSite.assembly_text_fr || '';
+  qs('#s-assembly_text_ar').value = currentSite.assembly_text_ar || '';
   qs('#s-instagram').value = currentSite.instagram || '';
   qs('#s-facebook').value = currentSite.facebook || '';
   qs('#s-tiktok').value = currentSite.tiktok || '';
@@ -1036,6 +1075,18 @@ qs('#zl-site-save').addEventListener('click', async function(){
     announcement_text: qs('#s-announcement_text').value.trim(),
     delivery_text_fr: qs('#s-delivery_text_fr').value.trim(),
     delivery_text_ar: qs('#s-delivery_text_ar').value.trim(),
+    delivery_days_min: qs('#s-delivery_days_min').value === '' ? null : Number(qs('#s-delivery_days_min').value),
+    delivery_days_max: qs('#s-delivery_days_max').value === '' ? null : Number(qs('#s-delivery_days_max').value),
+    click_collect_enabled: qs('#s-click_collect_enabled').checked,
+    click_collect_text_fr: qs('#s-click_collect_text_fr').value.trim(),
+    click_collect_text_ar: qs('#s-click_collect_text_ar').value.trim(),
+    warranty_enabled: qs('#s-warranty_enabled').checked,
+    warranty_text_fr: qs('#s-warranty_text_fr').value.trim(),
+    warranty_text_ar: qs('#s-warranty_text_ar').value.trim(),
+    assembly_enabled: qs('#s-assembly_enabled').checked,
+    assembly_text_fr: qs('#s-assembly_text_fr').value.trim(),
+    assembly_text_ar: qs('#s-assembly_text_ar').value.trim(),
+    reassurance: currentSite.reassurance || [],
     instagram: qs('#s-instagram').value.trim(),
     facebook: qs('#s-facebook').value.trim(),
     tiktok: qs('#s-tiktok').value.trim(),
