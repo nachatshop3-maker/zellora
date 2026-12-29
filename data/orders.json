@@ -40,5 +40,26 @@
     "subtotal": 6400,
     "delivery_fee": null,
     "total": 6400
+  },
+  {
+    "id": "cmd-my8t7ny9-1lv1a",
+    "created_at": "2026-12-29T14:36:45.441Z",
+    "status": "nouveau",
+    "name": "TEST - Client Démo 3 (panier)",
+    "phone": "0600000002",
+    "city": "Marrakech",
+    "address": "TEST - adresse fictive 2",
+    "items": [
+      {
+        "slug": "table-manger-oudaya",
+        "name_fr": "Table à manger Oudaya",
+        "dims": "L180 x P90 x H75 cm",
+        "qty": 1,
+        "price": 7200
+      }
+    ],
+    "subtotal": 7200,
+    "delivery_fee": null,
+    "total": 7200
   }
 ]
