@@ -501,5 +501,33 @@
     "origin_ar": "المغرب (قيد التأكيد)",
     "desc_fr": "Un cercle fin cerclé de laiton, pour agrandir la lumière d'une entrée.",
     "desc_ar": "دائرة نحيفة محاطة بالنحاس، لتكبير الضوء في المدخل."
+  },
+  {
+    "slug": "ok",
+    "room": "salon",
+    "collection": "moderne",
+    "icon": "canape",
+    "tone": "a",
+    "name_fr": "ok",
+    "name_ar": "",
+    "price": 0,
+    "material_fr": "",
+    "material_ar": "",
+    "dims": "",
+    "care_fr": "",
+    "care_ar": "",
+    "origin_fr": "",
+    "origin_ar": "",
+    "desc_fr": "",
+    "desc_ar": "",
+    "reviews": [
+      {
+        "author": "merci ",
+        "rating": 5,
+        "date": "Décembre 2026\"",
+        "text_fr": "merci pour votre service ",
+        "text_ar": ""
+      }
+    ]
   }
 ]
