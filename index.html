@@ -915,10 +915,6 @@
         <span>♡</span>Favoris
         <b class="z-cart-count" data-badge="wishlist" hidden>0</b>
       </button>
-      <button class="z-action" aria-label="Panier" onclick="location.href='panier.html'">
-        <span>♧</span>Panier
-        <b class="z-cart-count" id="zCartCount" data-badge="cart" hidden>0</b>
-      </button>
     </div>
   </div>
 
@@ -1273,7 +1269,6 @@
         <a href="a-propos.html" style="margin:0">À propos</a>
         <a href="faq.html" style="margin:0">FAQ</a>
         <a href="contact.html" style="margin:0">Contact</a>
-        <a href="panier.html" style="margin:0">Panier</a>
       </div>
     </div>
   </div>
@@ -1485,7 +1480,6 @@ document.addEventListener('DOMContentLoaded', function(){
         + zBadgesRowHTML(p)
         + '<a href="produit.html?slug='+p.slug+'"><h3>'+p.name_fr+'</h3></a>'
         + zPriceHTML(p)
-        + '<button class="z-add" data-add="'+p.slug+'">Ajouter au panier</button>'
         + '</div></article>';
     }).join('');
     grid.querySelectorAll('[data-wish]').forEach(function(btn){
@@ -1495,9 +1489,6 @@ document.addEventListener('DOMContentLoaded', function(){
         btn.textContent = ZL_isWished(slug) ? '♥' : '♡';
         btn.setAttribute('aria-pressed', ZL_isWished(slug));
       });
-    });
-    grid.querySelectorAll('[data-add]').forEach(function(btn){
-      btn.addEventListener('click', function(){ ZL_addToCart(btn.getAttribute('data-add')); });
     });
 
     // Left/right browsing for "Les pièces incontournables" — same scroll-row
@@ -1554,20 +1545,8 @@ document.addEventListener('DOMContentLoaded', function(){
           + '</div>'
           + '<div class="z-look-foot">'
           + '<span class="z-look-total">'+l.items.length+' pi\u00e8ces \u00b7 <b>'+ZL_formatPrice(total)+'</b></span>'
-          + '<button class="z-look-add" type="button" data-look-add="'+l.room+'">Tout ajouter</button>'
           + '</div></article>';
       }).join('');
-
-      looksEl.querySelectorAll('[data-look-add]').forEach(function(btn){
-        btn.addEventListener('click', function(){
-          const room = btn.getAttribute('data-look-add');
-          const look = looks.find(function(l){ return l.room === room; });
-          if(!look) return;
-          look.items.forEach(function(p){ ZL_addToCart(p.slug, 1); });
-          btn.textContent = 'Ajout\u00e9 \u2713';
-          setTimeout(function(){ btn.textContent = 'Tout ajouter'; }, 1800);
-        });
-      });
     })();
 
     // Optional homepage offers (hero banner, the 2 side tiles, the weekly-picks panel),

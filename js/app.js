@@ -288,7 +288,6 @@ function productCardHTML(p){
     </a>
     <div class="p-row">
       ${priceBlockHTML(p)}
-      <button class="quick-add" data-add="${p.slug}" aria-label="Ajouter au panier">${icon('plus')}</button>
     </div>
   </article>`;
 }
@@ -309,10 +308,7 @@ function ensureDrawer(){
   const drawer = document.createElement('div'); drawer.className='drawer'; drawer.id='zl-drawer'; drawer.setAttribute('role','dialog'); drawer.setAttribute('aria-modal','true');
   drawer.innerHTML = `
     <div class="drawer-tabs">
-      <button class="drawer-tab" data-tab="cart" aria-selected="true">
-        <span class="i18n-fr">Panier</span><span class="i18n-ar">السلة</span>
-      </button>
-      <button class="drawer-tab" data-tab="wishlist" aria-selected="false">
+      <button class="drawer-tab" data-tab="wishlist" aria-selected="true">
         <span class="i18n-fr">Envies</span><span class="i18n-ar">المفضلة</span>
       </button>
       <button class="icon-btn" id="zl-drawer-close" style="margin-inline-start:auto" aria-label="Fermer">${icon('close')}</button>
@@ -606,7 +602,11 @@ function initHeader(){
     });
   }
 
-  qsa('[data-open-cart]').forEach(function(b){ b.addEventListener('click', function(){ openDrawer('cart'); }); });
+  /* No page offers "Ajouter au panier" anymore (kk: WhatsApp + Commander only) — hide the
+     now-dead cart entry points rather than delete the cart code, so any existing order-in-
+     progress via an old cart link still works. */
+  qsa('[data-open-cart]').forEach(function(b){ b.hidden = true; });
+  qsa('a[href="panier.html"]').forEach(function(a){ a.hidden = true; });
   qsa('[data-open-wishlist]').forEach(function(b){ b.addEventListener('click', function(){ openDrawer('wishlist'); }); });
   qsa('[data-lang-toggle]').forEach(function(b){ b.addEventListener('click', toggleLang); });
 
@@ -910,14 +910,13 @@ function initProductPage(){
           <div class="qty-stepper" id="zl-pdp-qty">
             <button data-pdp-dec aria-label="Moins">${icon('minus','icon-sm')}</button><span>1</span><button data-pdp-inc aria-label="Plus">${icon('plus','icon-sm')}</button>
           </div>
-          <button class="btn btn-primary" id="zl-pdp-add">${icon('bag','icon-sm')} <span class="i18n-fr">Ajouter au panier</span><span class="i18n-ar">أضف إلى السلة</span></button>
         </div>
         <div class="pdp-action-row">
           <button type="button" class="pdp-action-btn" data-wish="${p.slug}" aria-pressed="${isWished(p.slug)}">${icon('heart','icon-sm')} <span class="i18n-fr" data-save-label>${isWished(p.slug)?'Enregistré':'Enregistrer'}</span><span class="i18n-ar" data-save-label>${isWished(p.slug)?'محفوظ':'احفظ'}</span></button>
           <button type="button" class="pdp-action-btn" id="zl-pdp-share">${icon('share','icon-sm')} <span class="i18n-fr">Partager</span><span class="i18n-ar">شارك</span></button>
           <button type="button" class="pdp-action-btn" data-compare-toggle="${p.slug}" aria-pressed="${isCompared(p.slug)}">${icon('compare','icon-sm')} <span class="i18n-fr" data-compare-label>${isCompared(p.slug)?'Comparé':'Comparer'}</span><span class="i18n-ar" data-compare-label>${isCompared(p.slug)?'تمت المقارنة':'قارن'}</span></button>
         </div>
-        <button class="btn btn-outline btn-block" style="margin-top:.8rem" id="zl-pdp-order-toggle">${icon('check','icon-sm')} <span class="i18n-fr">Commander maintenant</span><span class="i18n-ar">اطلب الآن</span></button>
+        <button class="btn btn-primary btn-block" style="margin-top:.8rem" id="zl-pdp-order-toggle">${icon('check','icon-sm')} <span class="i18n-fr">Commander maintenant</span><span class="i18n-ar">اطلب الآن</span></button>
         <div id="zl-pdp-order-form" class="admin-card" style="margin-top:1rem" hidden></div>
         <a class="btn btn-whatsapp btn-block" style="margin-top:1rem" target="_blank" rel="noopener" id="zl-pdp-wa-order" href="${whatsappOrderIntentLink(p,1)}">${icon('whatsapp','icon-sm')} <span class="i18n-fr">Commander via WhatsApp</span><span class="i18n-ar">اطلب عبر واتساب</span></a>
         <div id="zl-trust-badges"></div>
@@ -937,7 +936,6 @@ function initProductPage(){
   function syncWaOrderLink(){ qs('#zl-pdp-wa-order', root).href = whatsappOrderIntentLink(p, qty); }
   qs('[data-pdp-inc]', root).addEventListener('click', function(){ qty++; qs('#zl-pdp-qty span').textContent = qty; syncWaOrderLink(); });
   qs('[data-pdp-dec]', root).addEventListener('click', function(){ qty = Math.max(1,qty-1); qs('#zl-pdp-qty span').textContent = qty; syncWaOrderLink(); });
-  qs('#zl-pdp-add').addEventListener('click', function(){ addToCart(p.slug, qty); });
   const orderFormBox = qs('#zl-pdp-order-form', root);
   const orderToggle = qs('#zl-pdp-order-toggle', root);
   let orderFormInited = false;

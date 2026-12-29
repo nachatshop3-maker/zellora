@@ -116,6 +116,7 @@ html[dir="rtl"] .logo-word{letter-spacing:0;text-transform:none;font-family:var(
 .mega-pick .p-price{display:block;font-size:.78rem;opacity:.7;margin-top:.1rem}
 .header-actions{display:flex;align-items:center;gap:var(--space-3)}
 .icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border-radius:50%;color:var(--espresso)}
+.icon-btn[hidden]{display:none}
 .icon-btn:hover{background:rgba(56,37,30,.08)}
 .count-badge{position:absolute;top:-2px;inset-inline-end:-2px;background:var(--bronze);color:var(--ivory);font-size:.62rem;font-weight:600;min-width:1.1rem;height:1.1rem;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 3px}
 .count-badge[hidden]{display:none}
