@@ -17,6 +17,9 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Organization","name":"ZELLORA","url":"https://zellora-n2vb.vercel.app/","description":"Meubles et décoration marocaine contemporaine.","slogan":"Il y a toujours une place."}
   </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebSite","name":"ZELLORA","url":"https://zellora-n2vb.vercel.app/"}
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -200,7 +203,7 @@
       grid-template-columns:repeat(4,1fr);
       gap:30px;
     }
-    .z-mega h4 {
+    .z-mega-h {
       font-size:12px;
       text-transform:uppercase;
       letter-spacing:1px;
@@ -240,8 +243,9 @@
     .z-hero-arrow.prev { left:18px; }
     .z-hero-arrow.next { right:18px; }
     .z-hero-dots { position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:8px; }
-    .z-hero-dot { width:8px;height:8px;border-radius:50%;border:none;background:rgba(255,255,255,.5);padding:0;cursor:pointer; }
-    .z-hero-dot.is-active { background:white;width:22px;border-radius:4px; }
+    .z-hero-dot { width:24px;height:24px;border:none;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center; }
+    .z-hero-dot::after { content:"";width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5); }
+    .z-hero-dot.is-active::after { background:white;width:22px;border-radius:4px; }
     @media(max-width:600px) { .z-hero-arrow { display:none; } }
     .z-hero-side { display:grid;grid-template-rows:1fr 1fr;gap:16px; }
     .z-hero-tile {
@@ -258,7 +262,7 @@
     .z-hero-tile.tone-a::before { background:linear-gradient(150deg,#8a6a46,#3a2a20); }
     .z-hero-tile.tone-b::before { background:linear-gradient(150deg,#38251e,#171615); }
     .z-hero-tile small { letter-spacing:1.5px;text-transform:uppercase;font-size:9px;color:var(--champagne); }
-    .z-hero-tile h4 { font-family:"Playfair Display",serif;font-size:22px;font-weight:500;margin:7px 0 6px; }
+    .z-hero-tile-h { font-family:"Playfair Display",serif;font-size:22px;font-weight:500;margin:7px 0 6px; }
     .z-hero-tile p { font-size:12px;opacity:.8;margin:0 0 14px;max-width:22ch; }
     .z-hero-tile .z-btn { min-height:38px;padding:0 18px;font-size:10px;background:white;color:var(--brown);border-color:white; }
 
@@ -346,7 +350,7 @@
     .z-stock-card .z-ph { aspect-ratio:1/.82;border-radius:8px;background:#f2f0ec;display:flex;align-items:center;justify-content:center;margin-bottom:14px;position:relative;overflow:hidden; }
     .z-stock-card .z-ph svg { width:36%;height:36%;color:var(--walnut);opacity:.55; }
     .z-stock-card .z-ph img { width:100%;height:100%;object-fit:contain;padding:9%; }
-    .z-stock-card h4 { font-size:13px;font-weight:500;margin:12px 0 4px;line-height:1.4; }
+    .z-stock-card h3 { font-size:13px;font-weight:500;margin:12px 0 4px;line-height:1.4; }
     .z-stock-card .z-dims { font-size:11px;color:var(--muted);margin:0 0 8px;display:block; }
     .z-stock-card .z-price { font-size:19px; }
     .z-photo-cap { position:absolute;bottom:6px;right:7px;font-size:8px;letter-spacing:.02em;background:rgba(255,255,255,.82);color:var(--muted);padding:2px 7px;border-radius:20px; }
@@ -490,7 +494,7 @@
       margin-bottom:38px;
     }
     .z-section-head small {
-      color:var(--champagne);
+      color:var(--brown);
       letter-spacing:2px;
       font-size:10px;
       text-transform:uppercase;
@@ -665,7 +669,7 @@
       padding:65px 12%;
     }
     .z-editorial-content small {
-      color:var(--champagne);
+      color:var(--brown);
       text-transform:uppercase;
       letter-spacing:2px;
       font-size:10px;
@@ -728,8 +732,8 @@
       border:0;
     }
     .z-newsletter-form button {
-      background:var(--champagne);
-      color:white;
+      background:#af8b64;
+      color:var(--brown);
       border:0;
       padding:0 22px;
       text-transform:uppercase;
@@ -751,7 +755,7 @@
     }
     .z-footer .z-logo { color:white; }
     .z-footer p { color:#aaa29a;font-size:12px;line-height:1.9;max-width:300px; }
-    .z-footer h4 {
+    .z-footer-h {
       font-size:11px;
       letter-spacing:1px;
       text-transform:uppercase;
@@ -905,8 +909,8 @@
     </form>
 
     <div class="z-actions">
-      <button class="z-action z-search-toggle" id="zSearchToggle" aria-label="Rechercher">
-        <span>⌕</span>Recherche
+      <button class="z-action z-search-toggle" id="zSearchToggle">
+        <span aria-hidden="true">⌕</span>Recherche
       </button>
       <button class="z-action" aria-label="Compte" onclick="location.href='contact.html'">
         <span>♙</span>Compte
@@ -925,10 +929,10 @@
         <a href="salon.html">Salon &amp; séjour</a>
         <div class="z-mega">
           <div class="z-container z-mega-grid">
-            <div><h4>Salon</h4><a href="salon.html">Canapés</a><a href="salon.html">Fauteuils</a><a href="salon.html">Tables basses</a><a href="salon.html">Meubles TV</a></div>
-            <div><h4>Séjour</h4><a href="salon.html">Tables de séjour</a><a href="salon.html">Consoles</a><a href="salon.html">Étagères</a></div>
-            <div><h4>Décoration</h4><a href="decoration.html">Miroirs</a><a href="luminaires.html">Luminaires</a><a href="decoration.html">Objets déco</a></div>
-            <div><h4>Inspirations</h4><a href="collection-moderne.html">Collections</a><a href="#nouveautes">Nouveautés</a></div>
+            <div><p class="z-mega-h">Salon</p><a href="salon.html">Canapés</a><a href="salon.html">Fauteuils</a><a href="salon.html">Tables basses</a><a href="salon.html">Meubles TV</a></div>
+            <div><p class="z-mega-h">Séjour</p><a href="salon.html">Tables de séjour</a><a href="salon.html">Consoles</a><a href="salon.html">Étagères</a></div>
+            <div><p class="z-mega-h">Décoration</p><a href="decoration.html">Miroirs</a><a href="luminaires.html">Luminaires</a><a href="decoration.html">Objets déco</a></div>
+            <div><p class="z-mega-h">Inspirations</p><a href="collection-moderne.html">Collections</a><a href="#nouveautes">Nouveautés</a></div>
           </div>
         </div>
       </div>
@@ -937,10 +941,10 @@
         <a href="salle-a-manger.html">Salle à manger</a>
         <div class="z-mega">
           <div class="z-container z-mega-grid">
-            <div><h4>Tables</h4><a href="salle-a-manger.html">Tables à manger</a><a href="salle-a-manger.html">Tables extensibles</a></div>
-            <div><h4>Assises</h4><a href="salle-a-manger.html">Chaises</a><a href="salle-a-manger.html">Tabourets</a></div>
-            <div><h4>Rangement</h4><a href="salle-a-manger.html">Buffets</a><a href="salle-a-manger.html">Vitrines</a></div>
-            <div><h4>Décoration</h4><a href="luminaires.html">Luminaires</a><a href="decoration.html">Miroirs</a></div>
+            <div><p class="z-mega-h">Tables</p><a href="salle-a-manger.html">Tables à manger</a><a href="salle-a-manger.html">Tables extensibles</a></div>
+            <div><p class="z-mega-h">Assises</p><a href="salle-a-manger.html">Chaises</a><a href="salle-a-manger.html">Tabourets</a></div>
+            <div><p class="z-mega-h">Rangement</p><a href="salle-a-manger.html">Buffets</a><a href="salle-a-manger.html">Vitrines</a></div>
+            <div><p class="z-mega-h">Décoration</p><a href="luminaires.html">Luminaires</a><a href="decoration.html">Miroirs</a></div>
           </div>
         </div>
       </div>
@@ -1004,7 +1008,7 @@
           <span class="z-offer-badge" id="zHeroTileABadge" hidden></span>
           <div>
             <small>Collection</small>
-            <h4>Moderne</h4>
+            <p class="z-hero-tile-h">Moderne</p>
             <span class="z-offer-enddate" id="zHeroTileAEndDate" hidden></span>
             <p>Architecture nette, lumière naturelle.</p>
             <span class="z-btn">Découvrir</span>
@@ -1014,7 +1018,7 @@
           <span class="z-offer-badge" id="zHeroTileBBadge" hidden></span>
           <div>
             <small>Collection</small>
-            <h4>Décoration &amp; Fusion</h4>
+            <p class="z-hero-tile-h">Décoration &amp; Fusion</p>
             <span class="z-offer-enddate" id="zHeroTileBEndDate" hidden></span>
             <p>70% calme, 20% Maroc, 10% signature.</p>
             <span class="z-btn">Découvrir</span>
@@ -1249,11 +1253,11 @@
         </div>
       </div>
       <div>
-        <h4>Nous trouver</h4>
+        <p class="z-footer-h">Nous trouver</p>
         <div class="z-footer-map" data-map-embed hidden></div>
       </div>
       <div>
-        <h4>Collections &amp; catégories</h4>
+        <p class="z-footer-h">Collections &amp; catégories</p>
         <a href="salon.html">Salon &amp; séjour</a>
         <a href="salle-a-manger.html">Salle à manger</a>
         <a href="chambre.html">Chambre</a>
@@ -1412,7 +1416,7 @@ document.addEventListener('DOMContentLoaded', function(){
     function stockCardHTML(p){
       return '<a class="z-stock-card" href="produit.html?slug='+p.slug+'">'
         + '<div class="z-ph'+(p.image?' has-photo':'')+'" data-fallback-icon="'+p.icon+'" data-fallback-tone="'+(p.tone||'a')+'">'+zPhotoHTML(p)+'</div>'
-        + '<h4>'+p.name_fr+'</h4>'
+        + '<h3>'+p.name_fr+'</h3>'
         + '<span class="z-dims">'+p.dims+'</span>'
         + zPriceHTML(p)
         + '</a>';
@@ -1657,5 +1661,6 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 
+<script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
 </html>

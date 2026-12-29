@@ -1,7 +1,7 @@
 [
   {
     "slug": "canape-nour",
-    "image": "assets/products/canape-nour.png",
+    "image": "assets/products/canape-nour.webp",
     "room": "salon",
     "collection": "moderne",
     "icon": "canape",
@@ -22,7 +22,7 @@
   },
   {
     "slug": "canape-safran",
-    "image": "assets/products/canape-safran.png",
+    "image": "assets/products/canape-safran.webp",
     "room": "salon",
     "collection": "fusion",
     "icon": "canape",
@@ -42,7 +42,7 @@
   },
   {
     "slug": "fauteuil-anfa",
-    "image": "assets/products/fauteuil-anfa.png",
+    "image": "assets/products/fauteuil-anfa.webp",
     "room": "salon",
     "collection": "traditionnel",
     "icon": "canape",
@@ -74,7 +74,7 @@
   },
   {
     "slug": "table-basse-cedre",
-    "image": "assets/products/table-basse-cedre.png",
+    "image": "assets/products/table-basse-cedre.webp",
     "room": "salon",
     "collection": "moderne",
     "icon": "table",
@@ -94,7 +94,7 @@
   },
   {
     "slug": "tapis-zellige",
-    "image": "assets/products/tapis-zellige.png",
+    "image": "assets/products/tapis-zellige.webp",
     "room": "salon",
     "collection": "traditionnel",
     "icon": "tapis",
@@ -126,7 +126,7 @@
   },
   {
     "slug": "table-manger-oudaya",
-    "image": "assets/products/table-manger-oudaya.png",
+    "image": "assets/products/table-manger-oudaya.webp",
     "room": "salle-a-manger",
     "collection": "traditionnel",
     "icon": "table",
@@ -147,7 +147,7 @@
   },
   {
     "slug": "chaise-fes",
-    "image": "assets/products/chaise-fes.png",
+    "image": "assets/products/chaise-fes.webp",
     "room": "salle-a-manger",
     "collection": "fusion",
     "icon": "canape",
@@ -167,7 +167,7 @@
   },
   {
     "slug": "buffet-anfa",
-    "image": "assets/products/buffet-anfa.png",
+    "image": "assets/products/buffet-anfa.webp",
     "room": "salle-a-manger",
     "collection": "moderne",
     "icon": "porte",
@@ -187,7 +187,7 @@
   },
   {
     "slug": "suspension-zellige",
-    "image": "assets/products/suspension-zellige.png",
+    "image": "assets/products/suspension-zellige.webp",
     "room": "salle-a-manger",
     "collection": "traditionnel",
     "icon": "lampe",
@@ -207,7 +207,7 @@
   },
   {
     "slug": "lit-marrakech",
-    "image": "assets/products/lit-marrakech.png",
+    "image": "assets/products/lit-marrakech.webp",
     "room": "chambre",
     "collection": "fusion",
     "icon": "lit",
@@ -245,7 +245,7 @@
   },
   {
     "slug": "table-chevet-rif",
-    "image": "assets/products/table-chevet-rif.png",
+    "image": "assets/products/table-chevet-rif.webp",
     "room": "chambre",
     "collection": "moderne",
     "icon": "table",
@@ -265,7 +265,7 @@
   },
   {
     "slug": "armoire-atlas",
-    "image": "assets/products/armoire-atlas.png",
+    "image": "assets/products/armoire-atlas.webp",
     "room": "chambre",
     "collection": "traditionnel",
     "icon": "porte",
@@ -285,7 +285,7 @@
   },
   {
     "slug": "miroir-arche",
-    "image": "assets/products/miroir-arche.png",
+    "image": "assets/products/miroir-arche.webp",
     "room": "chambre",
     "collection": "fusion",
     "icon": "miroir",
@@ -305,7 +305,7 @@
   },
   {
     "slug": "lampe-poser-ambre",
-    "image": "assets/products/lampe-poser-ambre.png",
+    "image": "assets/products/lampe-poser-ambre.webp",
     "room": "luminaires",
     "collection": "moderne",
     "icon": "lampe",
@@ -326,7 +326,7 @@
   },
   {
     "slug": "lampadaire-nuit",
-    "image": "assets/products/lampadaire-nuit.png",
+    "image": "assets/products/lampadaire-nuit.webp",
     "room": "luminaires",
     "collection": "moderne",
     "icon": "lampe",
@@ -346,7 +346,7 @@
   },
   {
     "slug": "suspension-arche",
-    "image": "assets/products/suspension-arche.png",
+    "image": "assets/products/suspension-arche.webp",
     "room": "luminaires",
     "collection": "traditionnel",
     "icon": "lampe",
@@ -366,7 +366,7 @@
   },
   {
     "slug": "applique-zellige",
-    "image": "assets/products/applique-zellige.png",
+    "image": "assets/products/applique-zellige.webp",
     "room": "luminaires",
     "collection": "traditionnel",
     "icon": "lampe",
@@ -386,7 +386,7 @@
   },
   {
     "slug": "vase-terre",
-    "image": "assets/products/vase-terre.png",
+    "image": "assets/products/vase-terre.webp",
     "room": "decoration",
     "collection": "traditionnel",
     "icon": "vase",
@@ -419,7 +419,7 @@
   },
   {
     "slug": "vase-dune",
-    "image": "assets/products/vase-dune.png",
+    "image": "assets/products/vase-dune.webp",
     "room": "decoration",
     "collection": "moderne",
     "icon": "vase",
@@ -439,7 +439,7 @@
   },
   {
     "slug": "panier-tresse",
-    "image": "assets/products/panier-tresse.png",
+    "image": "assets/products/panier-tresse.webp",
     "room": "decoration",
     "collection": "traditionnel",
     "icon": "tapis",
@@ -459,7 +459,7 @@
   },
   {
     "slug": "coussin-berbere",
-    "image": "assets/products/coussin-berbere.png",
+    "image": "assets/products/coussin-berbere.webp",
     "room": "decoration",
     "collection": "fusion",
     "icon": "tapis",
@@ -479,7 +479,7 @@
   },
   {
     "slug": "miroir-rond-laiton",
-    "image": "assets/products/miroir-rond-laiton.png",
+    "image": "assets/products/miroir-rond-laiton.webp",
     "room": "decoration",
     "collection": "moderne",
     "icon": "miroir",
