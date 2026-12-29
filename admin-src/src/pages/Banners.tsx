@@ -5,7 +5,7 @@ import { BANNER_SLOTS } from '../lib/constants'
 import type { BannerSlot } from '../types'
 
 export default function Banners() {
-  const { data, status, save, saveMessage } = useJsonResource<BannerSlot[]>('data/category-banners.json', [])
+  const { data, status, save, saveMessage, error: loadError } = useJsonResource<BannerSlot[]>('data/category-banners.json', [])
   const [draft, setDraft] = useState<BannerSlot[] | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -39,6 +39,11 @@ export default function Banners() {
         subtitle="Les 4 cartes photo « Salon / Chambre / Salle à manger / Luminaires » juste sous la bannière principale de l'accueil. Une carte désactivée garde la photo, le titre et le lien par défaut du site tel quel."
       />
       {status === 'loading' && <p className="text-sm text-walnut">Chargement…</p>}
+      {status === 'error' && (
+        <StatusMessage kind="err">
+          Impossible de charger les données : {loadError}. Vérifiez votre jeton GitHub (accès « Contents: Read and write »), puis rechargez la page.
+        </StatusMessage>
+      )}
       {saveMessage && !draft && <StatusMessage kind="ok">{saveMessage}</StatusMessage>}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

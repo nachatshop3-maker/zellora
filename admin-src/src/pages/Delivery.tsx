@@ -4,7 +4,7 @@ import { Button, Card, Field, PageHeader, StatusMessage, inputClass } from '../c
 import type { DeliveryZone } from '../types'
 
 export default function Delivery() {
-  const { data, save, status, saveMessage } = useJsonResource<DeliveryZone[]>('data/delivery.json', [])
+  const { data, save, status, saveMessage, error: loadError } = useJsonResource<DeliveryZone[]>('data/delivery.json', [])
   const [draft, setDraft] = useState<DeliveryZone[] | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -45,6 +45,11 @@ export default function Delivery() {
         subtitle="Frais et délais de livraison par ville, affichés sur chaque fiche produit. Aucune ville n'est ajoutée tant que vous ne cliquez pas sur « Ajouter une ville »."
       />
       {status === 'loading' && <p className="text-sm text-walnut">Chargement…</p>}
+      {status === 'error' && (
+        <StatusMessage kind="err">
+          Impossible de charger les données : {loadError}. Vérifiez votre jeton GitHub (accès « Contents: Read and write »), puis rechargez la page.
+        </StatusMessage>
+      )}
       {saveMessage && !draft && <StatusMessage kind="ok">{saveMessage}</StatusMessage>}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

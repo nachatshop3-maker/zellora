@@ -5,7 +5,7 @@ import { PAGE_KEYS } from '../lib/constants'
 import type { PagesContent } from '../types'
 
 export default function Pages() {
-  const { data, status, save, saveMessage } = useJsonResource<PagesContent>('data/pages.json', {})
+  const { data, status, save, saveMessage, error: loadError } = useJsonResource<PagesContent>('data/pages.json', {})
   const [draft, setDraft] = useState<PagesContent | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -36,6 +36,11 @@ export default function Pages() {
         subtitle="Titre et texte d'intro de chaque page — laissez vide pour garder le texte par défaut du site."
       />
       {status === 'loading' && <p className="text-sm text-walnut">Chargement…</p>}
+      {status === 'error' && (
+        <StatusMessage kind="err">
+          Impossible de charger les données : {loadError}. Vérifiez votre jeton GitHub (accès « Contents: Read and write »), puis rechargez la page.
+        </StatusMessage>
+      )}
       {saveMessage && !draft && <StatusMessage kind="ok">{saveMessage}</StatusMessage>}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

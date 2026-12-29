@@ -35,7 +35,7 @@ function slugify(s: string) {
 }
 
 export default function Products() {
-  const { data, status, save, saveMessage, setSaveMessage } = useJsonResource<Product[]>('data/products.json', [])
+  const { data, status, save, saveMessage, setSaveMessage, error: loadError } = useJsonResource<Product[]>('data/products.json', [])
   const [editing, setEditing] = useState<Product | null>(null)
   const [adding, setAdding] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -149,6 +149,11 @@ export default function Products() {
       />
 
       {status === 'loading' && <p className="text-sm text-walnut">Chargement…</p>}
+      {status === 'error' && (
+        <StatusMessage kind="err">
+          Impossible de charger les données : {loadError}. Vérifiez votre jeton GitHub (accès « Contents: Read and write »), puis rechargez la page.
+        </StatusMessage>
+      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {filtered.map((p) => (

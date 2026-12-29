@@ -4,7 +4,7 @@ import { Button, Card, Field, PageHeader, StatusMessage, inputClass } from '../c
 import { ORDER_STATUSES, type Order } from '../types'
 
 export default function Orders() {
-  const { data, save, status, saveMessage } = useJsonResource<Order[]>('data/orders.json', [])
+  const { data, save, status, saveMessage, error: loadError } = useJsonResource<Order[]>('data/orders.json', [])
   const [draft, setDraft] = useState<Order[] | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -36,6 +36,11 @@ export default function Orders() {
         subtitle="Les commandes passées depuis le bouton « Commander » du site et le panier. Changez le statut puis enregistrez."
       />
       {status === 'loading' && <p className="text-sm text-walnut">Chargement…</p>}
+      {status === 'error' && (
+        <StatusMessage kind="err">
+          Impossible de charger les commandes : {loadError}. Vérifiez que votre jeton GitHub (Paramètres de connexion) a bien l'accès « Contents: Read and write », puis rechargez la page.
+        </StatusMessage>
+      )}
       {saveMessage && !draft && <StatusMessage kind="ok">{saveMessage}</StatusMessage>}
 
       {!orders.length && status === 'ready' && <p className="text-sm text-walnut">Aucune commande pour le moment.</p>}
