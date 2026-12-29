@@ -39,7 +39,11 @@
     "origin_fr": "Maroc (à confirmer)",
     "origin_ar": "المغرب (قيد التأكيد)",
     "desc_fr": "Le confort du jour, un couchage d'appoint le soir venu.",
-    "desc_ar": "راحة النهار، وسرير إضافي عند حلول المساء."
+    "desc_ar": "راحة النهار، وسرير إضافي عند حلول المساء.",
+    "sku": "4",
+    "old_price": 418,
+    "low_stock": true,
+    "featured": true
   },
   {
     "slug": "fauteuil-anfa",
