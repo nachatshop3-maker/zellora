@@ -74,24 +74,8 @@
     </div>
   </div>
   <div class="container section">
-    <div class="filter-bar">
-      <div class="filter-group" role="group" aria-label="Filtrer par collection">
-        <button type="button" class="chip" aria-pressed="true" data-collection-filter="all"><span class="i18n-fr">Toutes les collections</span><span class="i18n-ar">كل المجموعات</span></button>
-        <button type="button" class="chip" aria-pressed="false" data-collection-filter="moderne"><span class="i18n-fr">Moderne</span><span class="i18n-ar">عصري</span></button>
-        <button type="button" class="chip" aria-pressed="false" data-collection-filter="traditionnel"><span class="i18n-fr">Traditionnel</span><span class="i18n-ar">تقليدي</span></button>
-        <button type="button" class="chip" aria-pressed="false" data-collection-filter="fusion"><span class="i18n-fr">Décoration &amp; Fusion</span><span class="i18n-ar">ديكور وانصهار</span></button>
-      </div>
-      <div>
-        <label class="sr-only" for="zl-sort"><span class="i18n-fr">Trier par</span><span class="i18n-ar">ترتيب حسب</span></label>
-        <select class="select-sort" id="zl-sort">
-          <option value="default">Trier : recommandés</option>
-          <option value="price-asc">Prix croissant</option>
-          <option value="price-desc">Prix décroissant</option>
-          <option value="name">Nom A-Z</option>
-        </select>
-      </div>
-    </div>
-    <p class="result-count" id="zl-result-count"></p>
+    <div id="zl-subcat-slider"></div>
+    <div id="zl-filter-bar"></div>
     <div class="product-grid" id="zl-grid"></div>
   </div>
 </main>

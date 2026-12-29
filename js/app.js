@@ -683,7 +683,10 @@ function initListingPage(spec, gridSel){
     let roomFilter = 'all', collectionFilter = 'all', sort = 'default', priceFilter = 'all';
     const sortSel = qs('#zl-sort');
     const availableBuckets = PRICE_BUCKETS.filter(function(b){ return baseProducts.some(function(p){ return priceBucketMatch(b.id, p.price); }); });
-    if(sortSel && availableBuckets.length){
+    const pillBarEl = qs('#zl-filter-bar');
+    if(pillBarEl){
+      renderPillFilterBar(pillBarEl, availableBuckets, function(coll){ collectionFilter = coll; apply(); }, function(price){ priceFilter = price; apply(); });
+    } else if(sortSel && availableBuckets.length){
       const priceSel = document.createElement('select');
       priceSel.className = 'select-sort';
       priceSel.id = 'zl-price-filter';
@@ -693,6 +696,15 @@ function initListingPage(spec, gridSel){
       sortSel.insertAdjacentElement('beforebegin', priceSel);
       priceSel.addEventListener('change', function(){ priceFilter = priceSel.value; apply(); });
     }
+    const subcatEl = qs('#zl-subcat-slider');
+    if(subcatEl && spec.room){
+      renderSubcatSlider(subcatEl, baseProducts, function(coll){
+        collectionFilter = coll;
+        if(pillBarEl) setPillFilterBarCollection(pillBarEl, coll);
+        apply();
+      });
+    }
+    if(spec.room) injectRoomHeroPhoto(zRoom(spec.room), baseProducts);
     function apply(){
       let list = baseProducts.filter(function(p){
         return (roomFilter==='all'||p.room===roomFilter) && (collectionFilter==='all'||p.collection===collectionFilter) && (priceFilter==='all'||priceBucketMatch(priceFilter, p.price));
@@ -701,7 +713,8 @@ function initListingPage(spec, gridSel){
       if(sort==='price-desc') list = list.slice().sort(function(a,b){ return b.price-a.price; });
       if(sort==='name') list = list.slice().sort(function(a,b){ return a.name_fr.localeCompare(b.name_fr); });
       renderGrid(gridSel, list);
-      const rc = qs('#zl-result-count'); if(rc) rc.textContent = list.length;
+      const rc = qs('#zl-result-count');
+      if(rc) rc.innerHTML = `<span class="i18n-fr">${list.length} produit${list.length>1?'s':''}</span><span class="i18n-ar">${list.length} منتج</span>`;
     }
     qsa('[data-room-filter]').forEach(function(chip){
       chip.addEventListener('click', function(){
@@ -720,6 +733,131 @@ function initListingPage(spec, gridSel){
     if(sortSel){ sortSel.addEventListener('change', function(){ sort = sortSel.value; apply(); }); }
     apply();
   });
+}
+
+/* Soft, honest "room photo" accent for the page hero: a real product photo already in the
+   catalogue (never a stock/invented lifestyle shot), faded into the background on desktop
+   only — these are product-cutout images, not room photography, so they're used as a muted
+   accent rather than a full-bleed background. */
+function injectRoomHeroPhoto(room, products){
+  const hero = qs('.page-hero');
+  if(!hero || !room) return;
+  const withPhoto = products.find(function(p){ return p.image; });
+  if(!withPhoto) return;
+  hero.classList.add('has-hero-image');
+  hero.style.setProperty('--hero-photo-url', 'url(' + new URL(withPhoto.image, document.baseURI).href + ')');
+}
+
+/* Sub-category tile slider — uses Zellora's real collection taxonomy (Moderne / Traditionnel /
+   Décoration & Fusion), the same data already used by the filter chips, not an invented
+   furniture-type taxonomy the catalogue doesn't have. */
+function renderSubcatSlider(container, products, onPick){
+  const groups = ZELLORA_COLLECTIONS.map(function(c){
+    const items = products.filter(function(p){ return p.collection===c.slug; });
+    return { collection:c, items:items };
+  }).filter(function(g){ return g.items.length; });
+  if(groups.length < 2){ container.hidden = true; return; }
+  container.innerHTML = `<div class="subcat-slider">
+    ${groups.map(function(g){
+      const photo = g.items.find(function(p){ return p.image; });
+      return `<button type="button" class="subcat-tile" data-subcat="${g.collection.slug}">
+        <span class="ph-shot tone-${g.collection.tone}">${photo?`<img src="${photo.image}" alt="${g.collection.name_fr}">`:icon(g.collection.icon,'icon-lg')}</span>
+        <span class="subcat-tile-label"><span class="i18n-fr">${g.collection.name_fr}</span><span class="i18n-ar">${g.collection.name_ar}</span></span>
+        <span class="subcat-tile-count"><span class="i18n-fr">${g.items.length} produit${g.items.length>1?'s':''}</span><span class="i18n-ar">${g.items.length} منتج</span></span>
+      </button>`;
+    }).join('')}
+  </div>`;
+  qsa('[data-subcat]', container).forEach(function(tile){
+    tile.addEventListener('click', function(){ onPick(tile.getAttribute('data-subcat')); });
+  });
+}
+
+/* Pill-style filter bar (Catégorie / Prix / Tous les filtres), KITEA-inspired chrome over the
+   exact same collection + price-bucket filtering logic the old chip row used. */
+function renderPillFilterBar(container, buckets, onCollection, onPrice){
+  const collections = [{ slug:'all', name_fr:'Toutes les collections', name_ar:'كل المجموعات' }].concat(
+    ZELLORA_COLLECTIONS.map(function(c){ return { slug:c.slug, name_fr:c.name_fr, name_ar:c.name_ar }; })
+  );
+  const priceOptions = [{ id:'all', label_fr:'Tous les prix' }].concat(buckets.map(function(b){ return { id:b.id, label_fr:b.label_fr }; }));
+  let activeCollection = 'all', activePrice = 'all';
+  function optionsListHTML(options, idKey, labelKey, active, dataAttr){
+    return options.map(function(o){
+      return `<button type="button" class="filter-option" aria-pressed="${o[idKey]===active}" data-${dataAttr}="${o[idKey]}">${o[labelKey]}</button>`;
+    }).join('');
+  }
+  container.innerHTML = `
+    <div class="pill-filter-bar">
+      <div class="pill-filter-group">
+        <div class="pill-dropdown">
+          <button type="button" class="filter-pill" data-pill-toggle="category">
+            <span class="i18n-fr">Catégorie</span><span class="i18n-ar">الفئة</span> ${icon('chevron','icon-sm')}
+          </button>
+          <div class="pill-panel" data-pill-panel="category" hidden>${optionsListHTML(collections,'slug','name_fr',activeCollection,'pill-collection')}</div>
+        </div>
+        ${buckets.length ? `<div class="pill-dropdown">
+          <button type="button" class="filter-pill" data-pill-toggle="price">
+            <span class="i18n-fr">Prix</span><span class="i18n-ar">السعر</span> ${icon('chevron','icon-sm')}
+          </button>
+          <div class="pill-panel" data-pill-panel="price" hidden>${optionsListHTML(priceOptions,'id','label_fr',activePrice,'pill-price')}</div>
+        </div>` : ''}
+        <button type="button" class="filter-pill filter-pill-all" data-filters-drawer-open>
+          ${icon('mesures','icon-sm')} <span class="i18n-fr">Tous les filtres</span><span class="i18n-ar">كل الفلاتر</span>
+        </button>
+      </div>
+      <div class="pill-filter-sort">
+        <span class="result-count-inline" id="zl-result-count"></span>
+        <label class="sr-only" for="zl-sort"><span class="i18n-fr">Trier par</span><span class="i18n-ar">ترتيب حسب</span></label>
+        <select class="select-sort" id="zl-sort">
+          <option value="default">Trier : recommandés</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="price-desc">Prix décroissant</option>
+          <option value="name">Nom A-Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="filters-drawer-overlay drawer-overlay" id="zl-filters-overlay"></div>
+    <div class="drawer filters-drawer" id="zl-filters-drawer" role="dialog" aria-modal="true">
+      <div class="drawer-tabs">
+        <span class="i18n-fr" style="font-weight:500">Tous les filtres</span><span class="i18n-ar" style="font-weight:500">كل الفلاتر</span>
+        <button class="icon-btn" id="zl-filters-drawer-close" style="margin-inline-start:auto" aria-label="Fermer">${icon('close')}</button>
+      </div>
+      <div class="drawer-body">
+        <p class="filters-drawer-label i18n-fr">Catégorie</p><p class="filters-drawer-label i18n-ar">الفئة</p>
+        <div class="filter-option-list" data-pill-panel="category-drawer">${optionsListHTML(collections,'slug','name_fr',activeCollection,'pill-collection')}</div>
+        ${buckets.length ? `<p class="filters-drawer-label i18n-fr">Prix</p><p class="filters-drawer-label i18n-ar">السعر</p>
+        <div class="filter-option-list" data-pill-panel="price-drawer">${optionsListHTML(priceOptions,'id','label_fr',activePrice,'pill-price')}</div>` : ''}
+      </div>
+    </div>`;
+  function closeAllPanels(){ qsa('.pill-panel', container).forEach(function(p){ p.hidden = true; }); }
+  qsa('[data-pill-toggle]', container).forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      const panel = qs('[data-pill-panel="'+btn.getAttribute('data-pill-toggle')+'"]', container);
+      const wasOpen = panel && !panel.hidden;
+      closeAllPanels();
+      if(panel) panel.hidden = wasOpen;
+    });
+  });
+  document.addEventListener('click', closeAllPanels);
+  function setActive(group, slugAttr, value){
+    qsa('['+slugAttr+']').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute(slugAttr)===value); });
+  }
+  container.addEventListener('click', function(e){
+    const collBtn = e.target.closest('[data-pill-collection]');
+    if(collBtn){ activeCollection = collBtn.getAttribute('data-pill-collection'); setActive(null,'data-pill-collection',activeCollection); closeAllPanels(); onCollection(activeCollection); return; }
+    const priceBtn = e.target.closest('[data-pill-price]');
+    if(priceBtn){ activePrice = priceBtn.getAttribute('data-pill-price'); setActive(null,'data-pill-price',activePrice); closeAllPanels(); onPrice(activePrice); return; }
+  });
+  const overlay = qs('#zl-filters-overlay', container);
+  const drawer = qs('#zl-filters-drawer', container);
+  qs('[data-filters-drawer-open]', container).addEventListener('click', function(){ overlay.classList.add('is-open'); drawer.classList.add('is-open'); });
+  function closeFiltersDrawer(){ overlay.classList.remove('is-open'); drawer.classList.remove('is-open'); }
+  overlay.addEventListener('click', closeFiltersDrawer);
+  qs('#zl-filters-drawer-close', container).addEventListener('click', closeFiltersDrawer);
+  container.__setCollection = function(slug){ activeCollection = slug; setActive(null,'data-pill-collection',slug); };
+}
+function setPillFilterBarCollection(container, slug){
+  if(container.__setCollection) container.__setCollection(slug);
 }
 
 /* ---------------- product detail page ---------------- */
