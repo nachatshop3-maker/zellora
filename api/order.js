@@ -38,6 +38,7 @@ function isNonEmptyString(v) {
   return typeof v === 'string' && v.trim().length > 0;
 }
 
+// (forced redeploy so newly-added SHEETS_WEBHOOK_URL/SHEETS_API_KEY env vars take effect)
 // Best-effort mirror of the order into a Google Sheet (set up separately by
 // the shopkeeper, see /mnt/project-files/zellora-orders-sheet/Code.gs — not
 // part of this repo since it has no secrets of its own to protect, just a
