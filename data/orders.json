@@ -117,26 +117,5 @@
     "subtotal": 23680,
     "delivery_fee": null,
     "total": 23680
-  },
-  {
-    "id": "cmd-my8yrtkg-dfam1",
-    "created_at": "2026-12-29T17:12:23.921Z",
-    "status": "nouveau",
-    "name": "TEST Claude - vérif suppression panier",
-    "phone": "0600000000",
-    "city": "Casablanca",
-    "address": "1 rue Test, Casablanca",
-    "items": [
-      {
-        "slug": "canape-nour",
-        "name_fr": "Canapé modulable Nour",
-        "dims": "L240 x P95 x H80 cm",
-        "qty": 1,
-        "price": 12900
-      }
-    ],
-    "subtotal": 12900,
-    "delivery_fee": null,
-    "total": 12900
   }
 ]
