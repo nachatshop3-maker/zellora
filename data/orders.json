@@ -82,5 +82,40 @@
     "subtotal": 6400,
     "delivery_fee": null,
     "total": 6400
+  },
+  {
+    "id": "cmd-my8wttp2-c11vl",
+    "created_at": "2026-12-29T16:17:58.166Z",
+    "status": "nouveau",
+    "name": "xalah",
+    "phone": "0717626967",
+    "city": "casa",
+    "address": "sas",
+    "items": [
+      {
+        "slug": "lampe-poser-ambre",
+        "name_fr": "Lampe à poser Ambre",
+        "dims": "Ø22 x H45 cm",
+        "qty": 1,
+        "price": 980
+      },
+      {
+        "slug": "canape-nour",
+        "name_fr": "Canapé modulable Nour",
+        "dims": "L240 x P95 x H80 cm",
+        "qty": 1,
+        "price": 12900
+      },
+      {
+        "slug": "canape-safran",
+        "name_fr": "Canapé convertible Safran",
+        "dims": "L210 x P90 x H78 cm",
+        "qty": 1,
+        "price": 9800
+      }
+    ],
+    "subtotal": 23680,
+    "delivery_fee": null,
+    "total": 23680
   }
 ]
