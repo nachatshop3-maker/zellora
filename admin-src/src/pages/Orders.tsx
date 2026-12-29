@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useJsonResource } from '../hooks/useJsonResource'
 import { Button, Card, Field, PageHeader, StatusMessage, inputClass } from '../components/ui'
 import { ORDER_STATUSES, type Order } from '../types'
+import { IconX } from '../lib/icons'
 
 export default function Orders() {
   const { data, save, status, saveMessage, error: loadError } = useJsonResource<Order[]>('data/orders.json', [])
@@ -29,6 +30,18 @@ export default function Orders() {
     }
   }
 
+  async function handleDelete(o: Order) {
+    if (!confirm(`Supprimer définitivement la commande de « ${o.name} » (${o.total} DH) ? Cette action commite directement sur GitHub et ne peut pas être annulée.`)) return
+    setError(null)
+    try {
+      const next = (draft ?? data).filter((x) => x.id !== o.id)
+      await save(next, 'Remove order: ' + o.name + ' (via admin)')
+      setDraft(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Échec de la suppression')
+    }
+  }
+
   return (
     <div>
       <PageHeader
@@ -50,7 +63,12 @@ export default function Orders() {
           <Card key={o.id}>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="font-medium text-espresso">{o.name}</h3>
-              <span className="text-xs text-walnut">{o.created_at ? new Date(o.created_at).toLocaleString('fr-FR') : ''}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-walnut">{o.created_at ? new Date(o.created_at).toLocaleString('fr-FR') : ''}</span>
+                <Button variant="reject" className="!px-2 !py-1" onClick={() => handleDelete(o)}>
+                  <IconX width={14} height={14} /> Supprimer
+                </Button>
+              </div>
             </div>
             <p className="mb-1 text-sm text-espresso">
               {o.items.map((it) => `${it.name_fr}${it.dims ? ` (${it.dims})` : ''} x${it.qty}`).join(', ')}

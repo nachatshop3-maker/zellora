@@ -173,15 +173,15 @@ function openCompareModal(){
   }
   modal.innerHTML = `
     <div class="compare-modal-backdrop" data-compare-close></div>
-    <div class="compare-modal-panel" role="dialog" aria-modal="true">
+    <div class="compare-modal-panel" role="dialog" aria-modal="true" aria-label="Comparer les produits">
       <button class="lightbox-close" data-compare-close aria-label="Fermer">${icon('close')}</button>
       <div class="compare-modal-scroll">
         <table class="compare-table">
-          <tr><td></td>${list.map(function(p){
-            return `<td class="compare-col-head"><a href="produit.html?slug=${p.slug}">${p.image?`<img src="${p.image}" alt="${p.name_fr}">`:icon(p.icon,'icon-lg')}</a><p><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></p></td>`;
+          <tr><th scope="col"></th>${list.map(function(p){
+            return `<th scope="col" class="compare-col-head"><a href="produit.html?slug=${p.slug}">${p.image?`<img src="${p.image}" alt="${p.name_fr}">`:icon(p.icon,'icon-lg')}</a><p><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></p></th>`;
           }).join('')}</tr>
           ${compareSpecRows().map(function(row){
-            return `<tr><td class="i18n-fr">${row.label_fr}</td><td class="i18n-ar">${row.label_ar}</td>${list.map(function(p){ return `<td>${row.get(p)}</td>`; }).join('')}</tr>`;
+            return `<tr><th scope="row" class="i18n-fr">${row.label_fr}</th><th scope="row" class="i18n-ar">${row.label_ar}</th>${list.map(function(p){ return `<td>${row.get(p)}</td>`; }).join('')}</tr>`;
           }).join('')}
         </table>
       </div>
@@ -238,13 +238,14 @@ function initImageFallback(){
 }
 
 /* ---------------- product card rendering ---------------- */
-function productPhotoHTML(p, extraCls, iconCls){
+function productPhotoHTML(p, extraCls, iconCls, eager){
   const ribbon = p.badge_fr ? `<span class="corner-badge">${p.badge_fr}</span>` : '';
   const newTag = p.is_new ? `<span class="corner-badge corner-badge-new i18n-fr">Nouveauté</span><span class="corner-badge corner-badge-new i18n-ar">جديد</span>` : '';
   if(p.image){
+    const loadAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
     return `<div class="ph-shot has-photo ${extraCls||''}" data-fallback-icon="${p.icon}" data-fallback-tone="${p.tone||'a'}">
       ${newTag}${ribbon}
-      <img src="${p.image}" alt="${p.name_fr}" loading="lazy">
+      <img src="${p.image}" alt="${p.name_fr}" width="1200" height="600" ${loadAttr}>
       <span class="photo-caption i18n-fr">Photo d'illustration</span>
       <span class="photo-caption i18n-ar">صورة توضيحية</span>
     </div>`;
@@ -272,11 +273,11 @@ function priceBlockHTML(p, size){
     ${savingsRow}
   </div>`;
 }
-function productCardHTML(p){
+function productCardHTML(p, eager){
   const wished = isWished(p.slug);
   return `<article class="product-card">
     <a class="card-link-wrap" href="produit.html?slug=${p.slug}">
-      ${productPhotoHTML(p)}
+      ${productPhotoHTML(p, null, null, eager)}
     </a>
     <button class="wish-toggle" data-wish="${p.slug}" aria-pressed="${wished}" aria-label="Liste d'envies">${icon('heart')}</button>
     <a class="p-link" href="produit.html?slug=${p.slug}">
@@ -298,14 +299,14 @@ function renderGrid(container, products){
     container.innerHTML = `<p class="empty-state i18n-fr">Aucun produit pour cette sélection.</p><p class="empty-state i18n-ar">لا توجد منتجات لهذا الاختيار.</p>`;
     return;
   }
-  container.innerHTML = products.map(productCardHTML).join('');
+  container.innerHTML = products.map(function(p, i){ return productCardHTML(p, i < 4); }).join('');
 }
 
 /* ---------------- cart / wishlist drawer ---------------- */
 function ensureDrawer(){
   if(qs('#zl-drawer')) return;
   const overlay = document.createElement('div'); overlay.className='drawer-overlay'; overlay.id='zl-overlay';
-  const drawer = document.createElement('div'); drawer.className='drawer'; drawer.id='zl-drawer'; drawer.setAttribute('role','dialog'); drawer.setAttribute('aria-modal','true');
+  const drawer = document.createElement('div'); drawer.className='drawer'; drawer.id='zl-drawer'; drawer.setAttribute('role','dialog'); drawer.setAttribute('aria-modal','true'); drawer.setAttribute('aria-label','Panier et liste d\'envies');
   drawer.innerHTML = `
     <div class="drawer-tabs">
       <button class="drawer-tab" data-tab="wishlist" aria-selected="true">
@@ -816,7 +817,7 @@ function renderPillFilterBar(container, buckets, onCollection, onPrice){
       </div>
     </div>
     <div class="filters-drawer-overlay drawer-overlay" id="zl-filters-overlay"></div>
-    <div class="drawer filters-drawer" id="zl-filters-drawer" role="dialog" aria-modal="true">
+    <div class="drawer filters-drawer" id="zl-filters-drawer" role="dialog" aria-modal="true" aria-label="Tous les filtres">
       <div class="drawer-tabs">
         <span class="i18n-fr" style="font-weight:500">Tous les filtres</span><span class="i18n-ar" style="font-weight:500">كل الفلاتر</span>
         <button class="icon-btn" id="zl-filters-drawer-close" style="margin-inline-start:auto" aria-label="Fermer">${icon('close')}</button>
@@ -869,6 +870,7 @@ function initProductPage(){
   if(!root) return;
   if(!p){ root.innerHTML = `<p class="i18n-fr">Produit introuvable.</p><p class="i18n-ar">المنتج غير موجود.</p><a class="btn btn-outline" href="index.html"><span class="i18n-fr">Retour à l'accueil</span><span class="i18n-ar">العودة إلى الصفحة الرئيسية</span></a>`; return; }
   document.title = p.name_fr + ' — ZELLORA';
+  updateProductMeta(p);
   const variantsHTML = p.variants ? `<div class="variant-row" id="zl-variants">${p.variants.map(function(v,i){
       return `<button class="variant-swatch" style="background:${v.hex}" aria-pressed="${i===0}" data-variant-label-fr="${v.label_fr}" data-variant-label-ar="${v.label_ar}" aria-label="${v.label_fr}"></button>`;
     }).join('')}</div><p class="p-meta" id="zl-variant-label"><span class="i18n-fr">${p.variants[0].label_fr}</span><span class="i18n-ar">${p.variants[0].label_ar}</span></p>` : '';
@@ -883,8 +885,8 @@ function initProductPage(){
     <div class="product-layout">
       <div>
         ${p.image
-          ? `<button type="button" class="ph-shot gallery-main has-photo square-sm" id="zl-gallery-main" data-gallery-open="0" aria-label="Agrandir la photo"><img src="${p.image}" alt="${p.name_fr}"><span class="photo-caption i18n-fr">Photo d'illustration</span><span class="photo-caption i18n-ar">صورة توضيحية</span><span class="gallery-zoom-hint">${icon('zoom-in','icon-sm')}</span></button>`
-          : `<button type="button" class="ph-shot gallery-main tone-${p.tone} square-sm" id="zl-gallery-main" data-gallery-open="0" aria-label="Agrandir">${icon(p.icon,'icon-xl')}<span class="ph-note i18n-fr">Pièce entière</span><span class="ph-note i18n-ar">القطعة كاملة</span><span class="gallery-zoom-hint">${icon('zoom-in','icon-sm')}</span></button>`}
+          ? `<button type="button" class="ph-shot gallery-main has-photo square-sm" id="zl-gallery-main" data-gallery-open="0" aria-label="Photo d'illustration — agrandir"><img src="${p.image}" alt="${p.name_fr}" width="1200" height="600" loading="eager" fetchpriority="high"><span class="photo-caption i18n-fr">Photo d'illustration</span><span class="photo-caption i18n-ar">صورة توضيحية</span><span class="gallery-zoom-hint">${icon('zoom-in','icon-sm')}</span></button>`
+          : `<button type="button" class="ph-shot gallery-main tone-${p.tone} square-sm" id="zl-gallery-main" data-gallery-open="0" aria-label="Pièce entière — agrandir">${icon(p.icon,'icon-xl')}<span class="ph-note i18n-fr">Pièce entière</span><span class="ph-note i18n-ar">القطعة كاملة</span><span class="gallery-zoom-hint">${icon('zoom-in','icon-sm')}</span></button>`}
         <div class="gallery-thumbs">
           <button type="button" class="ph-shot is-active ${p.image?'has-photo':'tone-'+p.tone}" data-gallery-open="0">${p.image?`<img src="${p.image}" alt="${p.name_fr}">`:icon(p.icon,'icon-lg')}</button>
           <button type="button" class="ph-shot tone-b" data-gallery-open="1"><span class="ph-note i18n-fr">Ambiance</span><span class="ph-note i18n-ar">أجواء</span></button>
@@ -901,10 +903,10 @@ function initProductPage(){
         <p class="i18n-fr">${p.desc_fr}</p><p class="i18n-ar">${p.desc_ar}</p>
         ${variantsHTML}
         <table class="spec-table">
-          <tr><td class="i18n-fr">Matière</td><td class="i18n-ar">الخامة</td><td><span class="i18n-fr">${p.material_fr}</span><span class="i18n-ar">${p.material_ar}</span></td></tr>
-          <tr><td class="i18n-fr">Dimensions</td><td class="i18n-ar">الأبعاد</td><td>${p.dims}</td></tr>
-          <tr><td class="i18n-fr">Entretien</td><td class="i18n-ar">العناية</td><td><span class="i18n-fr">${p.care_fr}</span><span class="i18n-ar">${p.care_ar}</span></td></tr>
-          <tr><td class="i18n-fr">Origine</td><td class="i18n-ar">المصدر</td><td><span class="i18n-fr">${p.origin_fr}</span><span class="i18n-ar">${p.origin_ar}</span></td></tr>
+          <tr><th scope="row" class="i18n-fr">Matière</th><th scope="row" class="i18n-ar">الخامة</th><td><span class="i18n-fr">${p.material_fr}</span><span class="i18n-ar">${p.material_ar}</span></td></tr>
+          <tr><th scope="row" class="i18n-fr">Dimensions</th><th scope="row" class="i18n-ar">الأبعاد</th><td>${p.dims}</td></tr>
+          <tr><th scope="row" class="i18n-fr">Entretien</th><th scope="row" class="i18n-ar">العناية</th><td><span class="i18n-fr">${p.care_fr}</span><span class="i18n-ar">${p.care_ar}</span></td></tr>
+          <tr><th scope="row" class="i18n-fr">Origine</th><th scope="row" class="i18n-ar">المصدر</th><td><span class="i18n-fr">${p.origin_fr}</span><span class="i18n-ar">${p.origin_ar}</span></td></tr>
         </table>
         <div class="hero-actions">
           <div class="qty-stepper" id="zl-pdp-qty">
@@ -994,7 +996,7 @@ function initProductPage(){
           <table class="spec-table">
             ${zones.map(function(z){
               return `<tr>
-                <td><span class="i18n-fr">${z.city_fr}</span><span class="i18n-ar">${z.city_ar||z.city_fr}</span></td>
+                <th scope="row"><span class="i18n-fr">${z.city_fr}</span><span class="i18n-ar">${z.city_ar||z.city_fr}</span></th>
                 <td>${z.fee!=null && z.fee!=='' ? formatPrice(z.fee) : ''}</td>
                 <td><span class="i18n-fr">${z.days_fr||''}</span><span class="i18n-ar">${z.days_ar||''}</span></td>
               </tr>`;
@@ -1132,6 +1134,42 @@ function openShareMenu(anchorBtn, title, url){
   });
   function outside(e){ if(!menu.contains(e.target) && e.target!==anchorBtn){ menu.remove(); document.removeEventListener('click', outside); } }
   setTimeout(function(){ document.addEventListener('click', outside); }, 0);
+}
+
+/* produit.html is one static template shared by every product — without this, every
+   product shares the same title/description/canonical/OG tags, which tells search
+   engines and link previews (WhatsApp, social) they're all duplicates of one page. */
+function updateProductMeta(p){
+  const desc = (p.desc_fr || '').slice(0, 160) || ('Détail produit ZELLORA — ' + p.name_fr + '.');
+  const url = location.origin + location.pathname + '?slug=' + p.slug;
+  const image = p.image ? (location.origin + location.pathname.replace('produit.html','') + p.image) : (location.origin + '/assets/og-image.png');
+  const setMeta = function(sel, attr, value){ const el = qs(sel); if(el) el.setAttribute(attr, value); };
+  setMeta('meta[name="description"]', 'content', desc);
+  setMeta('link[rel="canonical"]', 'href', url);
+  setMeta('meta[property="og:title"]', 'content', p.name_fr + ' — ZELLORA');
+  setMeta('meta[property="og:description"]', 'content', desc);
+  setMeta('meta[property="og:url"]', 'content', url);
+  setMeta('meta[property="og:image"]', 'content', image);
+  injectBreadcrumbSchema(p);
+}
+function injectBreadcrumbSchema(p){
+  const old = document.getElementById('zl-breadcrumb-schema');
+  if(old) old.remove();
+  const room = zRoom(p.room);
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: location.origin + '/index.html' },
+      { '@type': 'ListItem', position: 2, name: room ? room.name_fr : p.room, item: location.origin + '/' + p.room + '.html' },
+      { '@type': 'ListItem', position: 3, name: p.name_fr, item: location.origin + location.pathname + '?slug=' + p.slug }
+    ]
+  };
+  const el = document.createElement('script');
+  el.type = 'application/ld+json';
+  el.id = 'zl-breadcrumb-schema';
+  el.textContent = JSON.stringify(data);
+  document.head.appendChild(el);
 }
 
 /* Product structured data (schema.org/Product) for search engines — only real fields,
@@ -1381,22 +1419,22 @@ function initContactMap(){
 function trustStripHTML(){
   return `<section class="trust-strip">
     <div class="trust-item">${icon('whatsapp')}<div>
-      <h4 class="i18n-fr">Commande simple</h4><h4 class="i18n-ar">طلب سهل</h4>
+      <p class="trust-label i18n-fr">Commande simple</p><p class="trust-label i18n-ar">طلب سهل</p>
       <p class="i18n-fr">Choisissez vos pièces, on confirme tout par WhatsApp.</p>
       <p class="i18n-ar">اختاروا قطعكم، ونؤكد كل شيء عبر واتساب.</p>
     </div></div>
     <div class="trust-item">${icon('maison')}<div>
-      <h4 class="i18n-fr">Livraison au Maroc</h4><h4 class="i18n-ar">التوصيل بالمغرب</h4>
+      <p class="trust-label i18n-fr">Livraison au Maroc</p><p class="trust-label i18n-ar">التوصيل بالمغرب</p>
       <p class="i18n-fr">Partout au Maroc, directement chez vous.</p>
       <p class="i18n-ar">في جميع أنحاء المغرب، مباشرة إلى منزلكم.</p>
     </div></div>
     <div class="trust-item">${icon('mesures')}<div>
-      <h4 class="i18n-fr">Fabrication soignée</h4><h4 class="i18n-ar">صناعة متقنة</h4>
+      <p class="trust-label i18n-fr">Fabrication soignée</p><p class="trust-label i18n-ar">صناعة متقنة</p>
       <p class="i18n-fr">Des pièces pensées avec des ateliers marocains.</p>
       <p class="i18n-ar">قطع مصممة بالتعاون مع ورشات مغربية.</p>
     </div></div>
     <div class="trust-item">${icon('check')}<div>
-      <h4 class="i18n-fr">Conseil personnalisé</h4><h4 class="i18n-ar">استشارة شخصية</h4>
+      <p class="trust-label i18n-fr">Conseil personnalisé</p><p class="trust-label i18n-ar">استشارة شخصية</p>
       <p class="i18n-fr">Une question sur une pièce ? Notre équipe répond.</p>
       <p class="i18n-ar">سؤال حول قطعة؟ فريقنا يجيبكم.</p>
     </div></div>
@@ -1408,10 +1446,10 @@ function trustStripHTML(){
    grid usually appears on furniture-store product pages. Icon+label only, no paragraph. */
 function trustGridCompactHTML(){
   return `<section class="trust-strip is-compact">
-    <div class="trust-item">${icon('whatsapp','icon-sm')}<div><h4 class="i18n-fr">Commande simple</h4><h4 class="i18n-ar">طلب سهل</h4></div></div>
-    <div class="trust-item">${icon('maison','icon-sm')}<div><h4 class="i18n-fr">Livraison au Maroc</h4><h4 class="i18n-ar">التوصيل بالمغرب</h4></div></div>
-    <div class="trust-item">${icon('mesures','icon-sm')}<div><h4 class="i18n-fr">Fabrication soignée</h4><h4 class="i18n-ar">صناعة متقنة</h4></div></div>
-    <div class="trust-item">${icon('check','icon-sm')}<div><h4 class="i18n-fr">Conseil personnalisé</h4><h4 class="i18n-ar">استشارة شخصية</h4></div></div>
+    <div class="trust-item">${icon('whatsapp','icon-sm')}<div><p class="trust-label i18n-fr">Commande simple</p><p class="trust-label i18n-ar">طلب سهل</p></div></div>
+    <div class="trust-item">${icon('maison','icon-sm')}<div><p class="trust-label i18n-fr">Livraison au Maroc</p><p class="trust-label i18n-ar">التوصيل بالمغرب</p></div></div>
+    <div class="trust-item">${icon('mesures','icon-sm')}<div><p class="trust-label i18n-fr">Fabrication soignée</p><p class="trust-label i18n-ar">صناعة متقنة</p></div></div>
+    <div class="trust-item">${icon('check','icon-sm')}<div><p class="trust-label i18n-fr">Conseil personnalisé</p><p class="trust-label i18n-ar">استشارة شخصية</p></div></div>
   </section>`;
 }
 
@@ -1433,7 +1471,7 @@ function reassuranceStripHTML(site){
   return `<section class="reassurance-strip">
     ${items.map(function(i){
       return `<div class="reassurance-item">${icon(REASSURANCE_ICONS[i.key]||'check','icon-sm')}
-        <div><h4><span class="i18n-fr">${i.label_fr||''}</span><span class="i18n-ar">${i.label_ar||''}</span></h4>
+        <div><p class="trust-label"><span class="i18n-fr">${i.label_fr||''}</span><span class="i18n-ar">${i.label_ar||''}</span></p>
         ${(i.sub_fr||i.sub_ar) ? `<p><span class="i18n-fr">${i.sub_fr||''}</span><span class="i18n-ar">${i.sub_ar||''}</span></p>` : ''}</div>
       </div>`;
     }).join('')}
