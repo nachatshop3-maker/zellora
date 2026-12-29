@@ -89,6 +89,15 @@ export interface BannerSlot {
   link?: string
 }
 
+export interface ReassuranceItem {
+  key: string
+  enabled: boolean
+  label_fr?: string
+  label_ar?: string
+  sub_fr?: string
+  sub_ar?: string
+}
+
 export interface SiteSettings {
   whatsapp?: string
   whatsappDisplay?: string
@@ -99,6 +108,18 @@ export interface SiteSettings {
   announcement_text?: string
   delivery_text_fr?: string
   delivery_text_ar?: string
+  delivery_days_min?: number | null
+  delivery_days_max?: number | null
+  click_collect_enabled?: boolean
+  click_collect_text_fr?: string
+  click_collect_text_ar?: string
+  warranty_enabled?: boolean
+  warranty_text_fr?: string
+  warranty_text_ar?: string
+  assembly_enabled?: boolean
+  assembly_text_fr?: string
+  assembly_text_ar?: string
+  reassurance?: ReassuranceItem[]
   instagram?: string
   facebook?: string
   tiktok?: string

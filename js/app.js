@@ -30,6 +30,11 @@ const ICON_DEFS = `<svg aria-hidden="true" style="position:absolute;width:0;heig
 <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M14 21v-7.5h2.5l.5-3H14V8.3c0-.9.3-1.5 1.6-1.5H17V4.2A20 20 0 0 0 14.7 4C12.4 4 11 5.4 11 8v2.5H8.5v3H11V21"/></symbol>
 <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14 3v10.6a3 3 0 1 1-2.6-3V8a5.6 5.6 0 0 0 2.6 10.6A5.6 5.6 0 0 0 19.6 13V9.3a7 7 0 0 0 3.4 1V7a4.5 4.5 0 0 1-4.5-4z"/></symbol>
 <symbol id="i-youtube" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M10.5 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M19 19l-4-4M10.5 7.5v6M7.5 10.5h6"/></symbol>
+<symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M19 19l-4-4M7.5 10.5h6"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.3"/><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="19" r="2.3"/><path d="M8.1 10.8l7.8-4.6M8.1 13.2l7.8 4.6"/></symbol>
+<symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="M7 9v2M17 9v2"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="1.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
 </defs></svg>`;
 
 function icon(name,cls){ return `<svg class="icon ${cls||''}"><use href="#i-${name}"></use></svg>`; }
@@ -98,6 +103,97 @@ function toggleWishlist(slug){
   saveWishlist(w);
   qsa('[data-wish="'+slug+'"]').forEach(function(btn){ btn.setAttribute('aria-pressed', isWished(slug)); });
   renderWishlistDrawer();
+}
+
+/* ---------------- compare (product page only, max 4) ---------------- */
+const ZL_COMPARE_MAX = 4;
+function getCompare(){ try{ return JSON.parse(localStorage.getItem('zl-compare')||'[]'); }catch(e){ return []; } }
+function saveCompare(c){ localStorage.setItem('zl-compare', JSON.stringify(c)); renderCompareBar(); }
+function isCompared(slug){ return getCompare().indexOf(slug) > -1; }
+function toggleCompare(slug){
+  let c = getCompare();
+  if(c.indexOf(slug) > -1){ c = c.filter(function(s){ return s!==slug; }); }
+  else {
+    if(c.length >= ZL_COMPARE_MAX) c.shift();
+    c.push(slug);
+  }
+  saveCompare(c);
+  qsa('[data-compare-toggle="'+slug+'"]').forEach(function(btn){
+    const on = isCompared(slug);
+    btn.setAttribute('aria-pressed', on);
+    const label = btn.querySelector('[data-compare-label]');
+    if(label) label.textContent = on ? 'Comparé' : 'Comparer';
+  });
+}
+function renderCompareBar(){
+  let bar = qs('#zl-compare-bar');
+  const list = getCompare().map(zGetProduct).filter(Boolean);
+  if(!list.length){ if(bar) bar.remove(); return; }
+  if(!bar){
+    bar = document.createElement('div');
+    bar.id = 'zl-compare-bar';
+    bar.className = 'compare-bar';
+    document.body.appendChild(bar);
+  }
+  bar.innerHTML = `
+    <div class="compare-bar-items">
+      ${list.map(function(p){
+        return `<div class="compare-bar-item">
+          ${p.image?`<img src="${p.image}" alt="${p.name_fr}">`:icon(p.icon,'icon-sm')}
+          <button data-compare-remove="${p.slug}" aria-label="Retirer">${icon('close','icon-sm')}</button>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="compare-bar-actions">
+      <button class="btn btn-outline" data-compare-clear><span class="i18n-fr">Vider</span><span class="i18n-ar">إفراغ</span></button>
+      <button class="btn btn-primary" data-compare-open ${list.length<2?'disabled':''}><span class="i18n-fr">Comparer (${list.length})</span><span class="i18n-ar">قارن (${list.length})</span></button>
+    </div>`;
+  qsa('[data-compare-remove]', bar).forEach(function(b){ b.addEventListener('click', function(){ toggleCompare(b.getAttribute('data-compare-remove')); }); });
+  qs('[data-compare-clear]', bar).addEventListener('click', function(){ saveCompare([]); closeCompareModal(); });
+  qs('[data-compare-open]', bar).addEventListener('click', openCompareModal);
+}
+function compareSpecRows(){
+  return [
+    { label_fr:'Matière', label_ar:'الخامة', get:function(p){ return p.material_fr; } },
+    { label_fr:'Dimensions', label_ar:'الأبعاد', get:function(p){ return p.dims||''; } },
+    { label_fr:'Entretien', label_ar:'العناية', get:function(p){ return p.care_fr; } },
+    { label_fr:'Origine', label_ar:'المصدر', get:function(p){ return p.origin_fr; } },
+    { label_fr:'Prix', label_ar:'الثمن', get:function(p){ return formatPrice(p.price); } }
+  ];
+}
+function openCompareModal(){
+  const list = getCompare().map(zGetProduct).filter(Boolean);
+  if(list.length < 2) return;
+  let modal = qs('#zl-compare-modal');
+  if(!modal){
+    modal = document.createElement('div');
+    modal.id = 'zl-compare-modal';
+    modal.className = 'compare-modal';
+    document.body.appendChild(modal);
+  }
+  modal.innerHTML = `
+    <div class="compare-modal-backdrop" data-compare-close></div>
+    <div class="compare-modal-panel" role="dialog" aria-modal="true">
+      <button class="lightbox-close" data-compare-close aria-label="Fermer">${icon('close')}</button>
+      <div class="compare-modal-scroll">
+        <table class="compare-table">
+          <tr><td></td>${list.map(function(p){
+            return `<td class="compare-col-head"><a href="produit.html?slug=${p.slug}">${p.image?`<img src="${p.image}" alt="${p.name_fr}">`:icon(p.icon,'icon-lg')}</a><p><span class="i18n-fr">${p.name_fr}</span><span class="i18n-ar">${p.name_ar}</span></p></td>`;
+          }).join('')}</tr>
+          ${compareSpecRows().map(function(row){
+            return `<tr><td class="i18n-fr">${row.label_fr}</td><td class="i18n-ar">${row.label_ar}</td>${list.map(function(p){ return `<td>${row.get(p)}</td>`; }).join('')}</tr>`;
+          }).join('')}
+        </table>
+      </div>
+    </div>`;
+  qsa('[data-compare-close]', modal).forEach(function(b){ b.addEventListener('click', closeCompareModal); });
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeCompareModal(){
+  const modal = qs('#zl-compare-modal');
+  if(modal) modal.hidden = true;
+  document.body.style.overflow = '';
 }
 
 function updateBadges(){
@@ -518,7 +614,11 @@ function initHeader(){
     const add = e.target.closest('[data-add]');
     if(add){ addToCart(add.getAttribute('data-add'), 1); }
     const wish = e.target.closest('[data-wish]');
-    if(wish){ toggleWishlist(wish.getAttribute('data-wish')); }
+    if(wish){
+      toggleWishlist(wish.getAttribute('data-wish'));
+      const on = isWished(wish.getAttribute('data-wish'));
+      qsa('[data-save-label]', wish).forEach(function(l){ l.textContent = l.classList.contains('i18n-ar') ? (on?'محفوظ':'احفظ') : (on?'Enregistré':'Enregistrer'); });
+    }
   });
 
   qsa('[data-wish]').forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
@@ -645,12 +745,12 @@ function initProductPage(){
     <div class="product-layout">
       <div>
         ${p.image
-          ? `<div class="ph-shot gallery-main has-photo square-sm" id="zl-gallery-main"><img src="${p.image}" alt="${p.name_fr}"><span class="photo-caption i18n-fr">Photo d'illustration</span><span class="photo-caption i18n-ar">صورة توضيحية</span></div>`
-          : `<div class="ph-shot gallery-main tone-${p.tone} square-sm" id="zl-gallery-main">${icon(p.icon,'icon-xl')}<span class="ph-note i18n-fr">Pièce entière</span><span class="ph-note i18n-ar">القطعة كاملة</span></div>`}
+          ? `<button type="button" class="ph-shot gallery-main has-photo square-sm" id="zl-gallery-main" data-gallery-open="0" aria-label="Agrandir la photo"><img src="${p.image}" alt="${p.name_fr}"><span class="photo-caption i18n-fr">Photo d'illustration</span><span class="photo-caption i18n-ar">صورة توضيحية</span><span class="gallery-zoom-hint">${icon('zoom-in','icon-sm')}</span></button>`
+          : `<button type="button" class="ph-shot gallery-main tone-${p.tone} square-sm" id="zl-gallery-main" data-gallery-open="0" aria-label="Agrandir">${icon(p.icon,'icon-xl')}<span class="ph-note i18n-fr">Pièce entière</span><span class="ph-note i18n-ar">القطعة كاملة</span><span class="gallery-zoom-hint">${icon('zoom-in','icon-sm')}</span></button>`}
         <div class="gallery-thumbs">
-          <div class="ph-shot is-active ${p.image?'has-photo':'tone-'+p.tone}">${p.image?`<img src="${p.image}" alt="${p.name_fr}">`:icon(p.icon,'icon-lg')}</div>
-          <div class="ph-shot tone-b"><span class="ph-note i18n-fr">Ambiance</span><span class="ph-note i18n-ar">أجواء</span></div>
-          <div class="ph-shot tone-c"><span class="ph-note i18n-fr">Matière</span><span class="ph-note i18n-ar">الخامة</span></div>
+          <button type="button" class="ph-shot is-active ${p.image?'has-photo':'tone-'+p.tone}" data-gallery-open="0">${p.image?`<img src="${p.image}" alt="${p.name_fr}">`:icon(p.icon,'icon-lg')}</button>
+          <button type="button" class="ph-shot tone-b" data-gallery-open="1"><span class="ph-note i18n-fr">Ambiance</span><span class="ph-note i18n-ar">أجواء</span></button>
+          <button type="button" class="ph-shot tone-c" data-gallery-open="2"><span class="ph-note i18n-fr">Matière</span><span class="ph-note i18n-ar">الخامة</span></button>
         </div>
       </div>
       <div>
@@ -673,15 +773,19 @@ function initProductPage(){
             <button data-pdp-dec aria-label="Moins">${icon('minus','icon-sm')}</button><span>1</span><button data-pdp-inc aria-label="Plus">${icon('plus','icon-sm')}</button>
           </div>
           <button class="btn btn-primary" id="zl-pdp-add">${icon('bag','icon-sm')} <span class="i18n-fr">Ajouter au panier</span><span class="i18n-ar">أضف إلى السلة</span></button>
-          <button class="wish-toggle" style="position:static" data-wish="${p.slug}" aria-pressed="${isWished(p.slug)}" aria-label="Liste d'envies">${icon('heart')}</button>
+        </div>
+        <div class="pdp-action-row">
+          <button type="button" class="pdp-action-btn" data-wish="${p.slug}" aria-pressed="${isWished(p.slug)}">${icon('heart','icon-sm')} <span class="i18n-fr" data-save-label>${isWished(p.slug)?'Enregistré':'Enregistrer'}</span><span class="i18n-ar" data-save-label>${isWished(p.slug)?'محفوظ':'احفظ'}</span></button>
+          <button type="button" class="pdp-action-btn" id="zl-pdp-share">${icon('share','icon-sm')} <span class="i18n-fr">Partager</span><span class="i18n-ar">شارك</span></button>
+          <button type="button" class="pdp-action-btn" data-compare-toggle="${p.slug}" aria-pressed="${isCompared(p.slug)}">${icon('compare','icon-sm')} <span class="i18n-fr" data-compare-label>${isCompared(p.slug)?'Comparé':'Comparer'}</span><span class="i18n-ar" data-compare-label>${isCompared(p.slug)?'تمت المقارنة':'قارن'}</span></button>
         </div>
         <button class="btn btn-outline btn-block" style="margin-top:.8rem" id="zl-pdp-order-toggle">${icon('check','icon-sm')} <span class="i18n-fr">Commander maintenant</span><span class="i18n-ar">اطلب الآن</span></button>
         <div id="zl-pdp-order-form" class="admin-card" style="margin-top:1rem" hidden></div>
         <a class="btn btn-whatsapp btn-block" style="margin-top:1rem" target="_blank" rel="noopener" id="zl-pdp-wa-order" href="${whatsappOrderIntentLink(p,1)}">${icon('whatsapp','icon-sm')} <span class="i18n-fr">Commander via WhatsApp</span><span class="i18n-ar">اطلب عبر واتساب</span></a>
+        <div id="zl-trust-badges"></div>
         ${trustGridCompactHTML()}
         <a class="btn" style="margin-top:.6rem;font-size:.85rem" target="_blank" rel="noopener" href="${whatsappProductLink(p)}">${icon('whatsapp','icon-sm')} <span class="i18n-fr">Une question ? WhatsApp</span><span class="i18n-ar">سؤال؟ واتساب</span></a>
         <div id="zl-delivery-box"></div>
-        <div id="zl-delivery-zones"></div>
       </div>
     </div>
     ${trustStripHTML()}
@@ -689,7 +793,8 @@ function initProductPage(){
     <section class="related-strip">
       <h2><span class="i18n-fr">On aime aussi</span><span class="i18n-ar">يعجبنا أيضاً</span></h2>
       <div class="product-grid" id="zl-related"></div>
-    </section>`;
+    </section>
+    <div id="zl-reassurance"></div>`;
   let qty = 1;
   function syncWaOrderLink(){ qs('#zl-pdp-wa-order', root).href = whatsappOrderIntentLink(p, qty); }
   qs('[data-pdp-inc]', root).addEventListener('click', function(){ qty++; qs('#zl-pdp-qty span').textContent = qty; syncWaOrderLink(); });
@@ -707,7 +812,17 @@ function initProductPage(){
       orderFormBox.scrollIntoView({ behavior:'smooth', block:'nearest' });
     }
   });
-  qsa('[data-wish]', root).forEach(function(b){ b.addEventListener('click', function(){ toggleWishlist(p.slug); }); });
+  qs('#zl-pdp-share', root).addEventListener('click', function(e){ openShareMenu(e.currentTarget, p.name_fr+' — ZELLORA', location.href); });
+  qsa('[data-compare-toggle]', root).forEach(function(b){ b.addEventListener('click', function(){ toggleCompare(b.getAttribute('data-compare-toggle')); }); });
+  renderCompareBar();
+  const gallerySlides = [
+    p.image ? { photo:true, src:p.image, alt:p.name_fr } : { tone:p.tone, icon:p.icon, label_fr:"Pièce entière", label_ar:"القطعة كاملة" },
+    { tone:'b', icon:'vase', label_fr:'Ambiance', label_ar:'أجواء' },
+    { tone:'c', icon:'tapis', label_fr:'Matière', label_ar:'الخامة' }
+  ];
+  qsa('[data-gallery-open]', root).forEach(function(b){
+    b.addEventListener('click', function(){ openLightbox(gallerySlides, Number(b.getAttribute('data-gallery-open'))); });
+  });
   if(p.variants){
     qsa('.variant-swatch', root).forEach(function(sw){
       sw.addEventListener('click', function(){
@@ -722,27 +837,165 @@ function initProductPage(){
   qsa('[data-wish]').forEach(function(b){ b.setAttribute('aria-pressed', isWished(b.getAttribute('data-wish'))); });
   injectProductSchema(p);
   ZELLORA_SITE_READY.then(function(site){
+    qs('#zl-trust-badges').innerHTML = trustBadgesHTML(site);
+    qs('#zl-reassurance').innerHTML = reassuranceStripHTML(site);
+    const box = qs('#zl-delivery-box');
+    const hasEstimate = site.delivery_days_min != null && site.delivery_days_max != null;
     const text = getLang()==='ar' ? site.delivery_text_ar : site.delivery_text_fr;
-    if(text) qs('#zl-delivery-box').innerHTML = `<div class="delivery-box">${text}</div>`;
+    const parts = [];
+    if(hasEstimate){
+      parts.push(`<p class="delivery-estimate">${icon('maison','icon-sm')} <span class="i18n-fr">Livraison estimée : entre ${site.delivery_days_min} et ${site.delivery_days_max} jours</span><span class="i18n-ar">التوصيل المقدر: بين ${site.delivery_days_min} و${site.delivery_days_max} أيام</span></p>`);
+    }
+    if(text) parts.push(`<p>${text}</p>`);
+    if(site.click_collect_enabled && (site.click_collect_text_fr || site.click_collect_text_ar)){
+      parts.push(`<p class="delivery-click-collect">${icon('check','icon-sm')} <span class="i18n-fr">${site.click_collect_text_fr||''}</span><span class="i18n-ar">${site.click_collect_text_ar||''}</span></p>`);
+    }
+    ZELLORA_DELIVERY_READY.then(function(zones){
+      const zonesHTML = zones.length ? `<button type="button" class="delivery-zones-toggle" id="zl-delivery-zones-toggle">
+          <span class="i18n-fr">Vérifier les délais pour votre ville</span><span class="i18n-ar">تحقق من آجال التوصيل لمدينتك</span> ${icon('chevron','icon-sm')}
+        </button>
+        <div class="delivery-zones" id="zl-delivery-zones-table" hidden>
+          <table class="spec-table">
+            ${zones.map(function(z){
+              return `<tr>
+                <td><span class="i18n-fr">${z.city_fr}</span><span class="i18n-ar">${z.city_ar||z.city_fr}</span></td>
+                <td>${z.fee!=null && z.fee!=='' ? formatPrice(z.fee) : ''}</td>
+                <td><span class="i18n-fr">${z.days_fr||''}</span><span class="i18n-ar">${z.days_ar||''}</span></td>
+              </tr>`;
+            }).join('')}
+          </table>
+        </div>` : '';
+      if(!parts.length && !zonesHTML){ box.innerHTML = ''; return; }
+      box.innerHTML = `<div class="delivery-box">${parts.join('')}${zonesHTML}</div>`;
+      const toggle = qs('#zl-delivery-zones-toggle');
+      if(toggle){
+        const table = qs('#zl-delivery-zones-table');
+        toggle.addEventListener('click', function(){
+          table.hidden = !table.hidden;
+          toggle.classList.toggle('is-open', !table.hidden);
+        });
+      }
+    });
   });
-  ZELLORA_DELIVERY_READY.then(function(zones){
-    const box = qs('#zl-delivery-zones');
-    if(!box || !zones.length) return;
-    box.innerHTML = `<div class="delivery-box delivery-zones">
-      <p class="i18n-fr"><strong>Livraison par ville</strong></p>
-      <p class="i18n-ar"><strong>التوصيل حسب المدينة</strong></p>
-      <table class="spec-table">
-        ${zones.map(function(z){
-          return `<tr>
-            <td><span class="i18n-fr">${z.city_fr}</span><span class="i18n-ar">${z.city_ar||z.city_fr}</span></td>
-            <td>${z.fee!=null && z.fee!=='' ? formatPrice(z.fee) : ''}</td>
-            <td><span class="i18n-fr">${z.days_fr||''}</span><span class="i18n-ar">${z.days_ar||''}</span></td>
-          </tr>`;
-        }).join('')}
-      </table>
-    </div>`;
   });
+}
+
+/* ---------------- product gallery lightbox (zoom/pan/swipe) ---------------- */
+let ZL_LB_SLIDES = [];
+let ZL_LB_INDEX = 0;
+let ZL_LB_SCALE = 1;
+function lightboxSlideHTML(slide){
+  if(slide.photo) return `<img src="${slide.src}" alt="${slide.alt}" draggable="false">`;
+  return `<div class="ph-shot tone-${slide.tone}">${icon(slide.icon,'icon-xl')}<span class="ph-note i18n-fr">${slide.label_fr}</span><span class="ph-note i18n-ar">${slide.label_ar}</span></div>`;
+}
+function ensureLightbox(){
+  let lb = qs('#zl-lightbox');
+  if(lb) return lb;
+  lb = document.createElement('div');
+  lb.id = 'zl-lightbox';
+  lb.className = 'lightbox';
+  lb.hidden = true;
+  lb.innerHTML = `
+    <div class="lightbox-backdrop" data-lb-close></div>
+    <button class="lightbox-close" data-lb-close aria-label="Fermer">${icon('close')}</button>
+    <button class="lightbox-nav lightbox-prev" data-lb-prev aria-label="Précédent">${icon('chevron','icon-lg')}</button>
+    <button class="lightbox-nav lightbox-next" data-lb-next aria-label="Suivant">${icon('chevron','icon-lg')}</button>
+    <div class="lightbox-stage" id="zl-lb-stage"></div>
+    <div class="lightbox-zoom-controls">
+      <button data-lb-zoom-out aria-label="Dézoomer">${icon('zoom-out')}</button>
+      <button data-lb-zoom-in aria-label="Zoomer">${icon('zoom-in')}</button>
+    </div>
+    <div class="lightbox-dots" id="zl-lb-dots"></div>`;
+  document.body.appendChild(lb);
+  qsa('[data-lb-close]', lb).forEach(function(b){ b.addEventListener('click', closeLightbox); });
+  qs('[data-lb-prev]', lb).addEventListener('click', function(){ lbGo(-1); });
+  qs('[data-lb-next]', lb).addEventListener('click', function(){ lbGo(1); });
+  qs('[data-lb-zoom-in]', lb).addEventListener('click', function(){ lbSetScale(ZL_LB_SCALE + 0.5); });
+  qs('[data-lb-zoom-out]', lb).addEventListener('click', function(){ lbSetScale(ZL_LB_SCALE - 0.5); });
+  document.addEventListener('keydown', function(e){
+    if(lb.hidden) return;
+    if(e.key === 'Escape') closeLightbox();
+    if(e.key === 'ArrowLeft') lbGo(-1);
+    if(e.key === 'ArrowRight') lbGo(1);
   });
+  const stage = qs('#zl-lb-stage', lb);
+  let touchStartX = 0, touchStartY = 0, pinchStartDist = 0, pinchStartScale = 1, panning = false;
+  stage.addEventListener('touchstart', function(e){
+    if(e.touches.length === 2){
+      pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      pinchStartScale = ZL_LB_SCALE;
+    } else if(e.touches.length === 1){
+      touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; panning = true;
+    }
+  }, { passive:true });
+  stage.addEventListener('touchmove', function(e){
+    if(e.touches.length === 2 && pinchStartDist){
+      const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      lbSetScale(pinchStartScale * (dist / pinchStartDist));
+    }
+  }, { passive:true });
+  stage.addEventListener('touchend', function(e){
+    if(panning && ZL_LB_SCALE <= 1 && e.changedTouches.length){
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) lbGo(dx < 0 ? 1 : -1);
+    }
+    panning = false; pinchStartDist = 0;
+  });
+  return lb;
+}
+function lbSetScale(scale){
+  ZL_LB_SCALE = Math.max(1, Math.min(3, scale));
+  const stage = qs('#zl-lb-stage');
+  if(stage) stage.style.setProperty('--lb-scale', ZL_LB_SCALE);
+}
+function lbRenderSlide(){
+  const stage = qs('#zl-lb-stage');
+  stage.innerHTML = lightboxSlideHTML(ZL_LB_SLIDES[ZL_LB_INDEX]);
+  lbSetScale(1);
+  const dots = qs('#zl-lb-dots');
+  dots.innerHTML = ZL_LB_SLIDES.map(function(s,i){ return `<button class="lightbox-dot ${i===ZL_LB_INDEX?'is-active':''}" data-lb-dot="${i}" aria-label="Image ${i+1}"></button>`; }).join('');
+  qsa('[data-lb-dot]', dots).forEach(function(d){ d.addEventListener('click', function(){ ZL_LB_INDEX = Number(d.getAttribute('data-lb-dot')); lbRenderSlide(); }); });
+}
+function lbGo(delta){
+  ZL_LB_INDEX = (ZL_LB_INDEX + delta + ZL_LB_SLIDES.length) % ZL_LB_SLIDES.length;
+  lbRenderSlide();
+}
+function openLightbox(slides, index){
+  ZL_LB_SLIDES = slides;
+  ZL_LB_INDEX = index || 0;
+  const lb = ensureLightbox();
+  lb.hidden = false;
+  document.body.style.overflow = 'hidden';
+  lbRenderSlide();
+}
+function closeLightbox(){
+  const lb = qs('#zl-lightbox');
+  if(lb) lb.hidden = true;
+  document.body.style.overflow = '';
+}
+
+/* ---------------- share menu (Web Share API, with WhatsApp/copy fallback) ---------------- */
+function openShareMenu(anchorBtn, title, url){
+  if(navigator.share){ navigator.share({ title:title, url:url }).catch(function(){}); return; }
+  qsa('.share-menu').forEach(function(m){ m.remove(); });
+  const menu = document.createElement('div');
+  menu.className = 'share-menu';
+  menu.innerHTML = `
+    <a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(title+' — '+url)}">${icon('whatsapp','icon-sm')} <span class="i18n-fr">Partager via WhatsApp</span><span class="i18n-ar">مشاركة عبر واتساب</span></a>
+    <button type="button" data-share-copy>${icon('copy','icon-sm')} <span class="i18n-fr">Copier le lien</span><span class="i18n-ar">نسخ الرابط</span></button>`;
+  document.body.appendChild(menu);
+  const r = anchorBtn.getBoundingClientRect();
+  menu.style.top = (window.scrollY + r.bottom + 6) + 'px';
+  menu.style.insetInlineStart = (window.scrollX + r.left) + 'px';
+  qs('[data-share-copy]', menu).addEventListener('click', function(){
+    navigator.clipboard.writeText(url).then(function(){
+      menu.querySelector('[data-share-copy]').innerHTML = `${icon('check','icon-sm')} <span class="i18n-fr">Lien copié</span><span class="i18n-ar">تم نسخ الرابط</span>`;
+      setTimeout(function(){ menu.remove(); }, 1000);
+    });
+  });
+  function outside(e){ if(!menu.contains(e.target) && e.target!==anchorBtn){ menu.remove(); document.removeEventListener('click', outside); } }
+  setTimeout(function(){ document.addEventListener('click', outside); }, 0);
 }
 
 /* Product structured data (schema.org/Product) for search engines — only real fields,
@@ -1023,6 +1276,31 @@ function trustGridCompactHTML(){
     <div class="trust-item">${icon('maison','icon-sm')}<div><h4 class="i18n-fr">Livraison au Maroc</h4><h4 class="i18n-ar">التوصيل بالمغرب</h4></div></div>
     <div class="trust-item">${icon('mesures','icon-sm')}<div><h4 class="i18n-fr">Fabrication soignée</h4><h4 class="i18n-ar">صناعة متقنة</h4></div></div>
     <div class="trust-item">${icon('check','icon-sm')}<div><h4 class="i18n-fr">Conseil personnalisé</h4><h4 class="i18n-ar">استشارة شخصية</h4></div></div>
+  </section>`;
+}
+
+/* Warranty/assembly badges near the buy box — only real, admin-enabled claims, never shown by default. */
+function trustBadgesHTML(site){
+  const badges = [];
+  if(site.warranty_enabled && (site.warranty_text_fr || site.warranty_text_ar)){
+    badges.push(`<div class="trust-badge">${icon('check','icon-sm')}<p><span class="i18n-fr">${site.warranty_text_fr||''}</span><span class="i18n-ar">${site.warranty_text_ar||''}</span></p></div>`);
+  }
+  if(site.assembly_enabled && (site.assembly_text_fr || site.assembly_text_ar)){
+    badges.push(`<div class="trust-badge">${icon('mesures','icon-sm')}<p><span class="i18n-fr">${site.assembly_text_fr||''}</span><span class="i18n-ar">${site.assembly_text_ar||''}</span></p></div>`);
+  }
+  return badges.length ? `<div class="trust-badges-row">${badges.join('')}</div>` : '';
+}
+const REASSURANCE_ICONS = { financing:'check', delivery:'maison', assembly:'mesures', choice:'tapis', payment:'check', clickcollect:'maison' };
+function reassuranceStripHTML(site){
+  const items = (site.reassurance||[]).filter(function(i){ return i.enabled && (i.label_fr || i.label_ar); });
+  if(!items.length) return '';
+  return `<section class="reassurance-strip">
+    ${items.map(function(i){
+      return `<div class="reassurance-item">${icon(REASSURANCE_ICONS[i.key]||'check','icon-sm')}
+        <div><h4><span class="i18n-fr">${i.label_fr||''}</span><span class="i18n-ar">${i.label_ar||''}</span></h4>
+        ${(i.sub_fr||i.sub_ar) ? `<p><span class="i18n-fr">${i.sub_fr||''}</span><span class="i18n-ar">${i.sub_ar||''}</span></p>` : ''}</div>
+      </div>`;
+    }).join('')}
   </section>`;
 }
 
