@@ -117,5 +117,26 @@
     "subtotal": 23680,
     "delivery_fee": null,
     "total": 23680
+  },
+  {
+    "id": "cmd-my93exgd-is2nc",
+    "created_at": "2026-12-29T19:22:20.509Z",
+    "status": "nouveau",
+    "name": "TEST - Sheets verification 5",
+    "phone": "0600000004",
+    "city": "Tanger",
+    "address": "TEST - ignore, Google Sheets check round 5 (openById fix)",
+    "items": [
+      {
+        "slug": "canape-nour",
+        "name_fr": "Canapé modulable Nour",
+        "dims": "L240 x P95 x H80 cm",
+        "qty": 1,
+        "price": 1
+      }
+    ],
+    "subtotal": 1,
+    "delivery_fee": 0,
+    "total": 1
   }
 ]
