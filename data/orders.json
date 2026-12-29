@@ -117,5 +117,26 @@
     "subtotal": 23680,
     "delivery_fee": null,
     "total": 23680
+  },
+  {
+    "id": "cmd-my95wx69-rijs8",
+    "created_at": "2026-12-29T20:32:19.185Z",
+    "status": "nouveau",
+    "name": "TEST - Verification Sheets (Claude)",
+    "phone": "0600000099",
+    "city": "Test",
+    "address": "TEST - a supprimer apres verification",
+    "items": [
+      {
+        "slug": "test-item",
+        "name_fr": "Article de test",
+        "dims": "N/A",
+        "qty": 1,
+        "price": 1
+      }
+    ],
+    "subtotal": 1,
+    "delivery_fee": null,
+    "total": 1
   }
 ]
