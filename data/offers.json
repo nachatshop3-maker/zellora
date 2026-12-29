@@ -23,11 +23,13 @@
   },
   {
     "slot": "hero-tile-b",
-    "enabled": false
+    "enabled": false,
+    "image": "assets/uploads/1798570284677-photo-6033001597480583634-y.jpg"
   },
   {
     "slot": "promo-panel",
-    "enabled": false
+    "enabled": false,
+    "image": "assets/uploads/1798570281424-photo-6033001597480583634-y.jpg"
   },
   {
     "slot": "offer-card-1",
