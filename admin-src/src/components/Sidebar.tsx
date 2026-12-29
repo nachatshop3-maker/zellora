@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { IconDashboard, IconBox, IconPercent, IconImage, IconSettings, IconTag, IconTruck, IconBag } from '../lib/icons'
+import { useAuthStore } from '../store/authStore'
 
 const items = [
   { to: '/', label: 'Tableau de bord', icon: IconDashboard, end: true },
@@ -13,6 +14,7 @@ const items = [
 ]
 
 export default function Sidebar() {
+  const disconnectGithub = useAuthStore((s) => s.disconnectGithub)
   return (
     <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col gap-5 border-l-0 border-r border-stone/40 bg-white py-5">
       <div className="flex items-center gap-3 border-b border-stone/40 px-5 pb-5">
@@ -42,6 +44,20 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <div className="border-t border-stone/40 px-5 pt-4">
+        <button
+          type="button"
+          className="text-xs font-medium text-walnut underline hover:text-espresso"
+          onClick={() => {
+            if (confirm('Déconnecter le jeton GitHub actuel ? Vous devrez en coller un nouveau sur l\'écran suivant.')) {
+              disconnectGithub()
+            }
+          }}
+        >
+          Changer le jeton GitHub
+        </button>
+      </div>
     </aside>
   )
 }
