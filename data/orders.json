@@ -138,5 +138,26 @@
     "subtotal": 3400,
     "delivery_fee": null,
     "total": 3400
+  },
+  {
+    "id": "cmd-my9wqej8-1oyuw",
+    "created_at": "2026-12-30T09:03:04.724Z",
+    "status": "nouveau",
+    "name": "ssad",
+    "phone": "0961524378",
+    "city": "casa",
+    "address": "casa",
+    "items": [
+      {
+        "slug": "table-manger-oudaya",
+        "name_fr": "Table à manger Oudaya",
+        "dims": "L180 x P90 x H75 cm",
+        "qty": 1,
+        "price": 7200
+      }
+    ],
+    "subtotal": 7200,
+    "delivery_fee": null,
+    "total": 7200
   }
 ]
